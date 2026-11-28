@@ -37,8 +37,8 @@ afterwards.
   draws its own "carry on" or "go back" button, and nothing floats over the
   stage — corner controls belong to the status bar, the toolbar or the
   inspector; what must stand over the stage hangs from the bar
-  (`StatusBarPortal` slot `float`, the class list's jump to its ends) and moves
-  with it. Offline, a quiet cloud beside the toolbar's switch says so, in place
+  (`StatusBarPortal` slot `float`, the class list's jump to its ends, which
+  keeps left of the rows' unfold arrows) and moves with it. Offline, a quiet cloud beside the toolbar's switch says so, in place
   of the floating badge the pages without a bar keep (`OfflineIndicator`,
   `hooks/ui/statusBarPresence`). While writes to storage fail, "Nicht
   gespeichert" stands in the same place, a button in the alert's ink that tries
@@ -327,7 +327,8 @@ afterwards.
   right-click, a long press, Shift+F10 or the menu key opens the entry's menu
   after choosing it. Below `lg` only the last columns that fit side by side
   stand, each at least 16rem wide and sharing the card's width (`fit`) — one on
-  a phone, two on an iPad in portrait — rather than a row that scrolls sideways
+  a phone, two on an iPad in portrait — in a card that fills the height the
+  header and the status bar leave (`workspaceFitLayerClass`), rather than a row that scrolls sideways
   under the finger; while columns are left out, a head above them leads up to
   them, as a phone's file manager does (`LibraryPathHead`): on the left the
   folder one step up, named ("‹ 7b"), which cuts the path back by one step, as ←

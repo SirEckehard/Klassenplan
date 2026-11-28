@@ -18,6 +18,7 @@ import InspectorPortal from '@/components/shell/InspectorPortal';
 import { ENTITY_ICONS } from '@/components/shell/entityIcons';
 import {
   workspaceLayerClass,
+  workspaceFitLayerClass,
   workspaceStageClass,
 } from '@/components/shell/shellTokens';
 import SeatingPlanHeader from '@/components/SeatingPlanGenerator/SeatingPlanHeader';
@@ -1398,7 +1399,9 @@ function PlanLibraryPage() {
           description: metadata.description,
         }}
       />
-      <div className={workspaceLayerClass}>
+      {/* Below `lg` the folders fill what the header and the status bar
+          leave, as the plan does, instead of stopping at their minimum. */}
+      <div className={`${workspaceLayerClass} ${workspaceFitLayerClass}`}>
         <SmartSidebar>
           {({ isExpanded }) => (
             <LibraryToolPanel
@@ -1414,7 +1417,9 @@ function PlanLibraryPage() {
 
         {/* The folders lie on paper on the sunken stage, as the sheet does on
             the export page; nothing floats over them. */}
-        <div className={`${workspaceStageClass} flex flex-col`}>
+        <div
+          className={`${workspaceStageClass} flex flex-col max-lg:self-stretch`}
+        >
           <div
             data-tour={TOUR_ANCHORS.libraryColumns}
             className={`${cardSurfaceClass} flex min-h-96 flex-1 overflow-hidden lg:min-h-0`}
