@@ -510,7 +510,8 @@ afterwards.
   the mixing reads the room: tables pushed together round a corner or face
   to face are one, and each join of desks pushed together in a row is a
   table of two. "Bibliothek", which has no stage, has the same row under
-  "Genutzt" with a switch for every table of two or more, named by its
+  "Genutzt", by the same rule (`canSayHowPlanWent`), with a switch for every
+  table of two or more, named by its
   students' first names, and a sentence under them says the feedback waits
   while "Erfahrung" is off.
 - **"Mischen" asks how the plan in use went, once.** Before it mixes over a

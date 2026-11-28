@@ -21,6 +21,7 @@ import {
   collectSeatingPairKeys,
   computePlanFingerprint,
 } from '@/utils/data/planUsage';
+import { toIsoDate } from '@/utils';
 import PlanPanel from '../PlanPanel';
 
 const usageRecords = {
@@ -184,6 +185,14 @@ describe('PlanPanel', () => {
       screen.getByRole('button', {
         name: /^(Nicht gut|Not good)$/i,
       });
+
+    it('asks nothing of a plan saved today, as the plan layer does', () => {
+      renderPanel({ plan: { ...plan, date: toIsoDate() } });
+
+      expect(
+        screen.queryByRole('button', { name: /^(Gut|Good)$/i }),
+      ).toBeNull();
+    });
 
     it('says a plan went well, dated the day it was made', async () => {
       const user = userEvent.setup();

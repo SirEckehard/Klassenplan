@@ -31,6 +31,7 @@ import {
   type NameProblem,
 } from '@/utils';
 import {
+  canSayHowPlanWent,
   findPlanUsage,
   isCountedUsage,
   storedPlanDateToTimestamp,
@@ -245,18 +246,25 @@ export default function PlanPanel({
               size="sm"
             />
           </InspectorRow>
-          {seated > 0 && (
-            <PlanFeedbackRows
-              seating={plan.seating}
-              scene={plan.scene}
-              records={planUsage}
-              students={students}
-              counts={experienceCounts}
-              onChange={(feedback) =>
-                setFeedback(plan.seating, plan.scene, feedback, madeAt())
-              }
-            />
-          )}
+          {/* From the day after the plan was first in use, as on the plan
+              layer: a plan saved a minute ago has not been in a classroom
+              yet, and an answer would count it as used (N48). */}
+          {seated > 0 &&
+            canSayHowPlanWent(
+              usage,
+              storedPlanDateToTimestamp(plan.date ?? ''),
+            ) && (
+              <PlanFeedbackRows
+                seating={plan.seating}
+                scene={plan.scene}
+                records={planUsage}
+                students={students}
+                counts={experienceCounts}
+                onChange={(feedback) =>
+                  setFeedback(plan.seating, plan.scene, feedback, madeAt())
+                }
+              />
+            )}
           <InspectorRow
             label={t('library.plan.detect')}
             icon={<InspectorIcon icon={MagicWandIcon} />}

@@ -8,11 +8,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PlanUsage } from '@/types';
 import {
-  inUseBeforeToday,
   noteAskedPlanFeedback,
   planToAskBeforeMix,
   readAskedPlanFeedback,
 } from '../planFeedbackPrompt';
+import { canSayHowPlanWent, inUseBeforeToday } from '../planUsage';
 
 // Local times, so the day boundary is this machine's as it is the teacher's.
 const NOW = new Date(2026, 10, 24, 8, 0);
@@ -28,6 +28,44 @@ const record = (patch: Partial<PlanUsage> = {}): PlanUsage => ({
   sources: ['presented'],
   confidence: 1,
   ...patch,
+});
+
+describe('canSayHowPlanWent', () => {
+  const record = (firstSeenAt: string, extra: Partial<PlanUsage> = {}) =>
+    ({
+      id: 'u1',
+      fingerprint: 'fp',
+      pairs: ['a::b'],
+      firstSeenAt,
+      lastSeenAt: firstSeenAt,
+      sources: ['presented'],
+      confidence: 1,
+      ...extra,
+    }) as PlanUsage;
+
+  it('asks from the day after a plan was first in use, by its record', () => {
+    expect(canSayHowPlanWent(record(at(23, 9)), null, undefined, NOW)).toBe(
+      true,
+    );
+    expect(canSayHowPlanWent(record(at(24, 7)), null, undefined, NOW)).toBe(
+      false,
+    );
+  });
+
+  it('goes by the day a plan was saved where no record counts', () => {
+    // Saved today: no class has sat in it yet, wherever it is asked.
+    expect(canSayHowPlanWent(undefined, at(24, 7), undefined, NOW)).toBe(false);
+    expect(canSayHowPlanWent(undefined, at(20, 7), undefined, NOW)).toBe(true);
+    const outOfCount = record(at(24, 7), { confirmed: false });
+    expect(canSayHowPlanWent(outOfCount, at(20, 7), undefined, NOW)).toBe(true);
+  });
+
+  it('keeps asking a plan that already said how it went', () => {
+    const rated = record(at(24, 7), {
+      feedback: { rating: 'good', at: at(24, 7) },
+    });
+    expect(canSayHowPlanWent(rated, null, undefined, NOW)).toBe(true);
+  });
 });
 
 describe('inUseBeforeToday', () => {

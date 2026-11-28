@@ -9,32 +9,13 @@
  */
 import type { PlanUsage } from '@/types';
 import { LOCAL_STORAGE_KEYS } from '@/utils/data/storageKeys';
-import { isCountedUsage } from '@/utils/data/planUsage';
+import { inUseBeforeToday, isCountedUsage } from '@/utils/data/planUsage';
 import { logWarn } from '@/utils';
 
 /** How many records the "asked already" list remembers. */
 const ASKED_LIMIT = 60;
 
 const SOURCE = 'planFeedbackPrompt';
-
-/**
- * Whether a plan first in use at `since` was in use before today, on this
- * device's calendar: a plan saved a minute ago has not been in a classroom
- * yet, so nobody can say how it went.
- *
- * @param since When the plan was first in use (ISO 8601), if known
- * @param now The moment of asking
- */
-export function inUseBeforeToday(
-  since: string | null | undefined,
-  now: Date = new Date(),
-): boolean {
-  if (!since) return false;
-  const time = Date.parse(since);
-  if (!Number.isFinite(time)) return false;
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return time < today.getTime();
-}
 
 /**
  * The plan on the stage to ask about before it is mixed over, or null: its

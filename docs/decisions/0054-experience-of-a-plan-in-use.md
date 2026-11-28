@@ -181,6 +181,10 @@ only once another plan stood there, so it could not ask for tables at all.
   section "Plan", from the day after the plan was first in use
   (`inUseBeforeToday`) or once it has feedback; with "Nicht gut" it says how
   many tables were chosen and offers "Tische wählen".
+- **"Bibliothek" asks by the same rule** (review of 2026-11-28, N48): it
+  showed the row on every plan with students, so a plan saved a minute ago
+  could be rated there — and an answer confirms the record, so the plan
+  counted as used. Both places now read `canSayHowPlanWent`.
 - **An answer that is not kept says so** (review of 2026-11-28, N47): unlike
   a usage signal it is something the teacher said, so a write that fails
   raises "Speicherfehler" (`useSetPlanFeedback`), and the buttons go back to

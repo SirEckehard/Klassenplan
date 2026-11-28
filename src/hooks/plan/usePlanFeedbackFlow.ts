@@ -33,8 +33,8 @@ import { usePlanSaveState } from '@/hooks/plan/usePlanSaveState';
 import { useSetPlanFeedback } from '@/hooks/plan/useSetPlanFeedback';
 import type { MixOutcome } from '@/hooks/useSeatingMixHandler';
 import {
+  canSayHowPlanWent,
   findPlanUsage,
-  isCountedUsage,
   isRecordOf,
   planPairsOf,
   poorTableKey,
@@ -42,7 +42,6 @@ import {
   withPoorTable,
 } from '@/utils/data/planUsage';
 import {
-  inUseBeforeToday,
   noteAskedPlanFeedback,
   planToAskBeforeMix,
   readAskedPlanFeedback,
@@ -173,14 +172,12 @@ export function usePlanFeedbackFlow({
       : null;
   const feedback = pending ? (pending.feedback ?? undefined) : stored;
 
-  const since =
-    record && isCountedUsage(record)
-      ? record.firstSeenAt
-      : savedAsShown
-        ? madeAt
-        : undefined;
-  const available =
-    hasPlan && (feedback !== undefined || inUseBeforeToday(since));
+  // The same rule as "Bibliothek" (`canSayHowPlanWent`, N48).
+  const savedAt = savedAsShown ? madeAt : undefined;
+  const available = useMemo(
+    () => hasPlan && canSayHowPlanWent(record, savedAt, feedback),
+    [feedback, hasPlan, record, savedAt],
+  );
 
   // A mix asked for waits until what was said is in the records it reads.
   const [mixPending, setMixPending] = useState(false);

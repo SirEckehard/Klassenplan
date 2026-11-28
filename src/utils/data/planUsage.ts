@@ -545,6 +545,47 @@ export function resolvePlanUsageMode(
 }
 
 /**
+ * Whether a plan first in use at `since` was in use before today, on this
+ * device's calendar: a plan saved a minute ago has not been in a classroom
+ * yet, so nobody can say how it went.
+ *
+ * @param since When the plan was first in use (ISO 8601), if known
+ * @param now The moment of asking
+ */
+export function inUseBeforeToday(
+  since: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!since) return false;
+  const time = Date.parse(since);
+  if (!Number.isFinite(time)) return false;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return time < today.getTime();
+}
+
+/**
+ * Whether a plan can say how it went (decision 0054): once it was in use
+ * before today — by its record where that counts, otherwise by the day it was
+ * saved — or it already did. One rule for the plan layer and "Bibliothek",
+ * which asked about a plan saved a minute ago (review of 2026-11-28, N48).
+ *
+ * @param record The plan's usage record, if it has one
+ * @param savedAt When the plan was saved (ISO 8601), if it was
+ * @param feedback What it says so far; the record's by default
+ * @param now The moment of asking
+ */
+export function canSayHowPlanWent(
+  record: PlanUsage | undefined,
+  savedAt: string | null | undefined,
+  feedback: PlanFeedback | undefined = record?.feedback,
+  now: Date = new Date(),
+): boolean {
+  if (feedback !== undefined) return true;
+  const since = record && isCountedUsage(record) ? record.firstSeenAt : savedAt;
+  return inUseBeforeToday(since, now);
+}
+
+/**
  * Whether a record counts towards the neighbourhood evaluation and the
  * repetition scoring. One definition for both, so the number a teacher reads
  * and the number the algorithm optimizes cannot drift apart.
