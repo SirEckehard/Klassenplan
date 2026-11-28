@@ -41,6 +41,12 @@ const PERSIST_RETRY_MAX_MS = 30_000;
  * after them the next edit or the status bar's button tries again.
  */
 const PERSIST_RETRY_LIMIT = 8;
+/**
+ * How long after an explicit save the queue writes at once instead of when
+ * the browser is idle: long enough for the effects that queue the save's
+ * changes, short enough that typing afterwards is batched again.
+ */
+const PROMPT_WRITE_WINDOW_MS = 1000;
 
 export interface PersistQueueReturn {
   /** Add a job to the persist queue */
@@ -54,6 +60,12 @@ export interface PersistQueueReturn {
   clearQueue: () => void;
   /** Increment all persist versions to invalidate queued jobs */
   incrementAllVersions: () => void;
+  /**
+   * Writes what is queued now and what is queued within the next second at
+   * once rather than when the browser is idle — for what the teacher saves
+   * on purpose, which the screen then calls saved.
+   */
+  flushSoon: () => void;
   /** Queue refs for external access */
   refs: PersistQueueRefs;
 }
@@ -92,6 +104,9 @@ export function usePersistQueue(
   // Failed writes in a row, and the attempt waiting for its turn.
   const failureCountRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Until when a queued job is written at once, and the write waiting for it.
+  const promptUntilRef = useRef(0);
+  const promptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
    * Says whether a change has yet to reach storage (`isPersistPending`): the
@@ -135,6 +150,33 @@ export function usePersistQueue(
       logError('Persist flush failed', { error }, 'usePersistQueue');
     });
   }, []);
+
+  /**
+   * Starts a write for what is queued: when the browser is idle, which
+   * batches a run of edits into one write, or at once after an explicit save
+   * (`flushSoon`). A running write schedules what arrived once it is done.
+   */
+  const scheduleFlush = useCallback(() => {
+    if (isFlushingRef.current) return;
+    if (Date.now() < promptUntilRef.current) {
+      if (promptTimerRef.current !== null) return;
+      // An idle write already scheduled finds the queue empty.
+      promptTimerRef.current = setTimeout(() => {
+        promptTimerRef.current = null;
+        runFlush();
+      }, 0);
+      return;
+    }
+    if (flushScheduledRef.current) return;
+    flushScheduledRef.current = true;
+    scheduleIdleTask(
+      () => {
+        flushScheduledRef.current = false;
+        runFlush();
+      },
+      { timeout: 250, fallbackDelay: 80 },
+    );
+  }, [runFlush]);
 
   /**
    * Puts the jobs of a failed write back, each unless a newer job for its
@@ -302,19 +344,8 @@ export function usePersistQueue(
     // What arrived during the write goes next — unless a write failed: the
     // retry takes it along, and storage that just refused gets no second
     // round at once.
-    if (
-      Object.keys(persistQueueRef.current).length > 0 &&
-      !flushScheduledRef.current &&
-      !failed
-    ) {
-      flushScheduledRef.current = true;
-      scheduleIdleTask(
-        () => {
-          flushScheduledRef.current = false;
-          runFlush();
-        },
-        { timeout: 250, fallbackDelay: 80 },
-      );
+    if (Object.keys(persistQueueRef.current).length > 0 && !failed) {
+      scheduleFlush();
     }
   }, [
     activeClassIdRef,
@@ -324,7 +355,7 @@ export function usePersistQueue(
     reportPersistFailure,
     repository,
     requeue,
-    runFlush,
+    scheduleFlush,
     scheduleRetry,
   ]);
 
@@ -367,20 +398,27 @@ export function usePersistQueue(
   useEffect(
     () => () => {
       cancelRetry();
+      if (promptTimerRef.current !== null) {
+        clearTimeout(promptTimerRef.current);
+        promptTimerRef.current = null;
+      }
       setPersistPending(false);
     },
     [cancelRetry],
   );
 
   // Queued writes wait for an idle callback that never arrives once the tab is
-  // hidden or torn down, so the last edit before closing would be lost. Both
-  // lifecycle events start the write immediately instead.
+  // hidden, so both lifecycle events start the write at once.
   //
-  // `visibilitychange` is the one that reliably fires on mobile, and the page
-  // usually stays alive long enough for the write to finish; `pagehide` covers
-  // desktop tab closes and bfcache entry. Neither can be awaited, but starting
-  // the transaction is what matters — the browser lets an open IndexedDB write
-  // run to completion in the common cases.
+  // `visibilitychange` is the one that reliably fires on mobile, where a page
+  // sent to the background stays alive long enough for the write to finish;
+  // `pagehide` covers bfcache entry. A page that is torn down — a reload, a
+  // closed tab — does not finish it: a class is read and written in one
+  // transaction, and the read's answer comes after the page is gone. In
+  // Chromium a plan saved a moment before a reload was lost every time
+  // (review of 2026-11-28, H5). So leaving the page asks while a change is
+  // pending (`usePersistErrorHandling`), and an explicit save is written at
+  // once (`flushSoon`), which keeps that window to the write itself.
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       return;
@@ -435,22 +473,15 @@ export function usePersistQueue(
         >
       )[key] = job as PersistJob<PersistKey>;
       notePending();
-
-      if (isFlushingRef.current || flushScheduledRef.current) {
-        return;
-      }
-
-      flushScheduledRef.current = true;
-      scheduleIdleTask(
-        () => {
-          flushScheduledRef.current = false;
-          runFlush();
-        },
-        { timeout: 250, fallbackDelay: 80 },
-      );
+      scheduleFlush();
     },
-    [activeClassIdRef, isRestoringRef, notePending, runFlush],
+    [activeClassIdRef, isRestoringRef, notePending, scheduleFlush],
   );
+
+  const flushSoon = useCallback(() => {
+    promptUntilRef.current = Date.now() + PROMPT_WRITE_WINDOW_MS;
+    if (Object.keys(persistQueueRef.current).length > 0) scheduleFlush();
+  }, [scheduleFlush]);
 
   const refs = useMemo(
     () => ({
@@ -475,8 +506,16 @@ export function usePersistQueue(
       flushPersistQueue,
       clearQueue,
       incrementAllVersions,
+      flushSoon,
       refs,
     }),
-    [queuePersist, flushPersistQueue, clearQueue, incrementAllVersions, refs],
+    [
+      queuePersist,
+      flushPersistQueue,
+      clearQueue,
+      incrementAllVersions,
+      flushSoon,
+      refs,
+    ],
   );
 }

@@ -14,7 +14,11 @@ import {
 } from '@/repositories';
 import type { PersistKey } from './types';
 import { PERSIST_CONTEXT_LABELS } from './types';
-import { getPersistStatus, setPersistStatus } from './persistStatus';
+import {
+  getPersistStatus,
+  isPersistPending,
+  setPersistStatus,
+} from './persistStatus';
 
 /** At most one error toast in this time, however many writes fail. */
 const PERSIST_ERROR_TOAST_INTERVAL_MS = 4000;
@@ -139,12 +143,13 @@ export function usePersistErrorHandling(
   );
 
   // Changes that never reached storage are lost with the page: the browser
-  // asks before leaving while writes fail. Its own wording, which a page
-  // cannot replace.
+  // asks before leaving while writes fail, and while a change is still on its
+  // way — a reload or a closed tab does not let the write finish (H5 of the
+  // review of 2026-11-28). Its own wording, which a page cannot replace.
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (getPersistStatus() !== 'failed') return;
+      if (getPersistStatus() !== 'failed' && !isPersistPending()) return;
       event.preventDefault();
       // Older browsers only ask when a return value is set.
       event.returnValue = '';

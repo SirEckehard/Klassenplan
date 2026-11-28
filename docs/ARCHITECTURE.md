@@ -399,14 +399,14 @@ Without a server there are no service level objectives to promise. These
 budgets take their place; measurements and details are in
 [PERFORMANCE.md](PERFORMANCE.md#budgets).
 
-| Quality                         | Budget                                                        | Status                                                                                        |
-| ------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Load size                       | Initial payload ≤ 220 KB brotli                               | 212.7 KB on 2026-11-25; enforced in CI and the Docker build                                   |
-| Response to _Mischen_           | ≤ 500 ms for 36 students on the slowest supported device      | About 72 ms on an Apple M1 Pro under Vitest 5; measured by hand with `npm run bench`          |
-| Page experience                 | Core Web Vitals "good"                                        | Logged in the browser only; no field data; layout shift guarded by `e2e/layout-shift.spec.ts` |
-| Offline use                     | The generator works without a connection after the first load | In place since v1.2.0; not tested automatically                                               |
-| No lost edits when a tab closes | Pending writes start on `visibilitychange` and `pagehide`     | Implemented in `usePersistQueue`                                                              |
-| No silent hang of the algorithm | A worker that stays silent for 120 s fails visibly            | Enforced in `algorithmWorkerClient`                                                           |
+| Quality                         | Budget                                                                  | Status                                                                                                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Load size                       | Initial payload ≤ 220 KB brotli                                         | 212.7 KB on 2026-11-25; enforced in CI and the Docker build                                                                                                        |
+| Response to _Mischen_           | ≤ 500 ms for 36 students on the slowest supported device                | About 72 ms on an Apple M1 Pro under Vitest 5; measured by hand with `npm run bench`                                                                               |
+| Page experience                 | Core Web Vitals "good"                                                  | Logged in the browser only; no field data; layout shift guarded by `e2e/layout-shift.spec.ts`                                                                      |
+| Offline use                     | The generator works without a connection after the first load           | In place since v1.2.0; not tested automatically                                                                                                                    |
+| No lost edits when a tab closes | Leaving asks while a change is pending; an explicit save writes at once | Implemented in `usePersistQueue` and `usePersistErrorHandling`; a reload ~30 ms after "Plan speichern" asks, one after 100 ms keeps the plan (probe of 2026-11-28) |
+| No silent hang of the algorithm | A worker that stays silent for 120 s fails visibly                      | Enforced in `algorithmWorkerClient`                                                                                                                                |
 
 ## Monitoring without telemetry
 

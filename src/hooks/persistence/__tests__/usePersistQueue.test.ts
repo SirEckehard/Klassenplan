@@ -542,6 +542,81 @@ describe('pending changes', () => {
   });
 });
 
+describe('flushSoon', () => {
+  it('writes what an explicit save queues without waiting for idle time', async () => {
+    vi.useFakeTimers();
+    idleTasks.immediate = false;
+    try {
+      const { result, harness } = renderQueue();
+      const seatingHistory: never[] = [];
+
+      act(() => {
+        result.current.flushSoon();
+        // The save's changes arrive through the effects after it.
+        result.current.queuePersist('seatingHistory', seatingHistory);
+        result.current.queuePersist('activePlanId', 'plan-1');
+      });
+      // The idle callback never comes; the write does not wait for it.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      expect(harness.repository.saveClassSnapshot).toHaveBeenCalledTimes(1);
+      expect(harness.repository.saveClassSnapshot).toHaveBeenCalledWith(
+        'class-1',
+        { seatingHistory, activePlanId: 'plan-1' },
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('writes what is queued already at once', async () => {
+    vi.useFakeTimers();
+    idleTasks.immediate = false;
+    try {
+      const { result, harness } = renderQueue();
+
+      act(() => {
+        result.current.queuePersist('students', []);
+        result.current.flushSoon();
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      expect(harness.repository.saveClassSnapshot).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leaves edits after its second to the idle callback again', async () => {
+    vi.useFakeTimers();
+    idleTasks.immediate = false;
+    try {
+      const { result, harness } = renderQueue();
+
+      act(() => {
+        result.current.flushSoon();
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      act(() => {
+        result.current.queuePersist('students', []);
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      expect(harness.repository.saveClassSnapshot).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('clearQueue', () => {
   it('empties queue and snapshot so the next write is not deduplicated away', async () => {
     const { result, harness } = renderQueue();

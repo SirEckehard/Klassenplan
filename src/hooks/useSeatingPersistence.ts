@@ -141,6 +141,7 @@ export function useSeatingPersistence(state: SeatingState) {
     activeClassIdRef,
     isRestoringRef,
   );
+  const { flushSoon } = queue;
 
   const mapActiveClass = useCallback(
     (record?: ClassRecord | null): ActiveClassState => {
@@ -610,6 +611,10 @@ export function useSeatingPersistence(state: SeatingState) {
 
       setActivePlanId(base.id);
       setPlanName(trimmed);
+      // What the screen now calls saved is written at once, not when the
+      // browser is idle: a reload a moment later lost it (H5 of the review
+      // of 2026-11-28).
+      flushSoon();
       return true;
     },
     [
@@ -622,6 +627,7 @@ export function useSeatingPersistence(state: SeatingState) {
       setSeatingHistory,
       setActivePlanId,
       setPlanName,
+      flushSoon,
     ],
   );
 

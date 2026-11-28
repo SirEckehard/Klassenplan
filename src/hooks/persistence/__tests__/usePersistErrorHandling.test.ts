@@ -7,7 +7,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { usePersistErrorHandling } from '../usePersistErrorHandling';
-import { getPersistStatus, setPersistStatus } from '../persistStatus';
+import {
+  getPersistStatus,
+  setPersistPending,
+  setPersistStatus,
+} from '../persistStatus';
 import {
   subscribeToToasts,
   TOAST_MESSAGES,
@@ -139,6 +143,23 @@ describe('usePersistErrorHandling', () => {
     act(() => {
       result.current.persistSnapshotResult(success, ['students']);
     });
+    expect(leave()).toBe(false);
+  });
+
+  it('asks before the page is left while a change is on its way', () => {
+    renderHook(() => usePersistErrorHandling(true));
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    setPersistPending(true);
+    try {
+      expect(leave()).toBe(true);
+    } finally {
+      setPersistPending(false);
+    }
     expect(leave()).toBe(false);
   });
 });

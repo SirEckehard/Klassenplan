@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - Tables pushed together now count as sitting together: for "Repetition", under "How did the plan go?" and as table neighbours in the seating circle
+- A plan saved just before closing or reloading the page is no longer lost, and the browser asks before leaving while a change is still being saved
 - Other small fixes
 
 ## [3.5.0] - 2026-11-25

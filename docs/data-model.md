@@ -228,8 +228,13 @@ every render and queues the ones that changed. `usePersistQueue` then:
 
 1. keeps only the newest job per key, each tagged with a version and the class
    it belongs to;
-2. flushes in an idle callback, and immediately on `visibilitychange` (hidden)
-   and `pagehide`, so the last edit before closing a tab is not lost;
+2. flushes in an idle callback — at once for a second after an explicit save
+   (`flushSoon`, "Plan speichern"), which the screen calls saved right
+   away — and immediately on `visibilitychange` (hidden) and `pagehide`. A
+   page that is torn down, a reload or a closed tab, does not finish that
+   write, since a class is read and written in one transaction; so leaving
+   the page asks first while a change is pending (`isPersistPending`), and the
+   status bar carries `data-persist-status="saving"` until it is stored;
 3. drops jobs whose version is outdated or whose class is no longer active,
    skips values identical to the last successful write, and writes the rest
    with `repository.saveClassSnapshot(classId, changes)`.
@@ -250,7 +255,7 @@ for the same key arrived, and the queue tries again after one second, then
 twice as long each time up to half a minute, eight times on its own; the next
 edit and the status bar's "Nicht gespeichert" — a button, shown until a write
 succeeds (`hooks/persistence/persistStatus.ts`) — try again at once. While
-writes fail, leaving the page asks first. When the browser closed the
+writes fail or a change is pending, leaving the page asks first. When the browser closed the
 database connection under the page — Safari does after a while in the
 background — `idbClient` opens the default store anew and repeats the call
 once.
