@@ -24,6 +24,7 @@ import { useOnlineStatus } from '@/hooks/ui/useOnlineStatus';
 import { useRegisterStatusBar } from '@/hooks/ui/statusBarPresence';
 import {
   retryPersistNow,
+  usePersistPending,
   usePersistStatus,
 } from '@/hooks/persistence/persistStatus';
 import {
@@ -214,6 +215,7 @@ export default function StatusBarFrame({
   const { setFloatNode } = useStatusBarSlot();
   const isOnline = useOnlineStatus();
   const persistStatus = usePersistStatus();
+  const persistPending = usePersistPending();
   const unsaved = persistStatus === 'failed';
   const newerData = persistStatus === 'newer';
   const updateReady = useUpdateReady();
@@ -269,6 +271,9 @@ export default function StatusBarFrame({
       role="region"
       aria-label={t('shell.statusBarLabel')}
       data-shell-status-bar=""
+      // Where the class data stands, for whoever has to wait for it (the
+      // E2E specs before a reload): `saving` until a change is stored.
+      data-persist-status={persistPending ? 'saving' : persistStatus}
       className="sticky bottom-0 z-30 shrink-0 border-t border-(--border-card) bg-(--surface-card) pb-[env(safe-area-inset-bottom)]"
     >
       {/* What stands over the stage but belongs to the bar — the class list's

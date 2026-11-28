@@ -11,6 +11,7 @@
     "src/vite-env.d.ts",
     "e2e/**/*.spec.ts",
     "e2e/**/*.perf.ts",
+    "e2e/persistence.ts",
     "playwright.config.ts",
     "playwright.slow-device.config.ts"
   ],

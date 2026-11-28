@@ -244,6 +244,7 @@ export default defineConfig([
       'src/setupTests.ts',
       'e2e/**/*.spec.ts',
       'e2e/**/*.perf.ts',
+      'e2e/persistence.ts',
     ],
     languageOptions: {
       parserOptions: {

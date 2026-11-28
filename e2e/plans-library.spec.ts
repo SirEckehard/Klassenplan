@@ -10,6 +10,7 @@
  * The locale is pinned to German, as in the core flow.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { waitForSaved } from './persistence';
 
 test.use({ locale: 'de-DE' });
 
@@ -155,6 +156,7 @@ test('a plan is found in its room, and a lab is a room of its own', async ({
 
   await test.step('both rooms keep their plans, also after a reload', async () => {
     await openLibrary(page);
+    await waitForSaved(page);
     await page.reload();
 
     await expect(
@@ -221,6 +223,7 @@ test('how a plan went is said in its inspector, and "Erfahrung" follows', async 
   });
 
   await test.step('two days on, the tables are chosen on the plan', async () => {
+    await waitForSaved(page);
     await page.clock.setFixedTime(new Date(Date.now() + 2 * 864e5));
     await page.reload();
     await page.getByRole('button', { name: 'Weiter zum Raum' }).click();
@@ -354,6 +357,7 @@ test('a preset of your own is kept and found in "Bibliothek"', async ({
     // The class keeps which preset its criteria came from. The way to the
     // plan waits for the class to be read back: before its students are
     // there, the plan layer refuses (no students) and the page stays put.
+    await waitForSaved(page);
     await page.reload();
     await expect(
       page.getByRole('button', { name: `${STUDENTS[0]} im Inspektor öffnen` }),
@@ -366,6 +370,7 @@ test('a preset of your own is kept and found in "Bibliothek"', async ({
 
   await test.step('"Bibliothek" lists it, also after a reload', async () => {
     await openLibrary(page);
+    await waitForSaved(page);
     await page.reload();
     await page.getByRole('option', { name: /^Voreinstellungen/ }).click();
     await page.getByRole('option', { name: /^Stillarbeit/ }).click();

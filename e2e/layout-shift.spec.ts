@@ -11,6 +11,7 @@
  * shifts a click caused (`hadRecentInput`). Only a real browser lays out.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { waitForSaved } from './persistence';
 
 test.use({ locale: 'de-DE', viewport: { width: 1280, height: 720 } });
 
@@ -103,6 +104,7 @@ test('a reload with a class draws the workspace in place', async ({ page }) => {
   ).toContainText('24 Schüler');
 
   // A reload opens the class layer, the class read back from storage.
+  await waitForSaved(page);
   await page.reload();
   await expect(
     page.getByRole('button', { name: /^Emma Becker im Inspektor/ }),

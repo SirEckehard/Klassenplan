@@ -14,6 +14,7 @@
  * would be unreadable. `/en` coverage belongs in its own spec.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { waitForSaved } from './persistence';
 
 test.use({ locale: 'de-DE' });
 
@@ -217,11 +218,11 @@ test('the class and its plan survive a reload', async ({ page }) => {
   await createClass(page, 'Persistenz 8c');
   await addStudents(page, ['Ada Lovelace', 'Grace Hopper']);
 
-  // Writes are queued behind an idle callback, so give the flush a beat before
-  // pulling the page out from under it.
   await expect(
     page.getByRole('button', { name: /Aktive Klasse: Persistenz 8c/ }),
   ).toContainText('2 Schüler');
+  // Writes are queued behind an idle callback: the reload waits for them.
+  await waitForSaved(page);
 
   await page.reload();
 

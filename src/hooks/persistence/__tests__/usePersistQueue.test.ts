@@ -12,7 +12,7 @@ import { useRef } from 'react';
 import type { MutableRefObject } from 'react';
 import { usePersistQueue } from '../usePersistQueue';
 import type { PersistErrorHandlingReturn } from '../usePersistErrorHandling';
-import { retryPersistNow } from '../persistStatus';
+import { isPersistPending, retryPersistNow } from '../persistStatus';
 import type { ISeatingPlanRepository } from '@/repositories';
 import { createMockStudent } from '@/__tests__/utils';
 
@@ -464,6 +464,81 @@ describe('flushPersistQueue while a write is running', () => {
       'class-1',
       { students: second },
     );
+  });
+});
+
+describe('pending changes', () => {
+  it('holds from the change until the write is in storage', async () => {
+    idleTasks.immediate = false;
+    const { result, harness } = renderQueue();
+    let finishWrite!: () => void;
+    harness.repository.saveClassSnapshot.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishWrite = () => resolve({ success: true, data: undefined });
+        }),
+    );
+    expect(isPersistPending()).toBe(false);
+
+    act(() => {
+      result.current.queuePersist('students', []);
+    });
+    // Queued, not written: the idle callback has not come.
+    expect(isPersistPending()).toBe(true);
+
+    let flush!: Promise<void>;
+    act(() => {
+      flush = result.current.flushPersistQueue();
+    });
+    // Writing, not stored.
+    expect(isPersistPending()).toBe(true);
+
+    await act(async () => {
+      finishWrite();
+      await flush;
+    });
+    expect(isPersistPending()).toBe(false);
+  });
+
+  it('holds while a failed write waits for its retry', async () => {
+    vi.useFakeTimers();
+    try {
+      const { result, harness } = renderQueue();
+      harness.repository.saveClassSnapshot.mockResolvedValueOnce(
+        storageFailure,
+      );
+
+      await act(async () => {
+        result.current.queuePersist('students', []);
+      });
+      expect(isPersistPending()).toBe(true);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+      expect(isPersistPending()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ends with the queue cleared and with the hook unmounted', () => {
+    idleTasks.immediate = false;
+    const { result, unmount } = renderQueue();
+
+    act(() => {
+      result.current.queuePersist('students', []);
+    });
+    act(() => {
+      result.current.clearQueue();
+    });
+    expect(isPersistPending()).toBe(false);
+
+    act(() => {
+      result.current.queuePersist('students', []);
+    });
+    unmount();
+    expect(isPersistPending()).toBe(false);
   });
 });
 

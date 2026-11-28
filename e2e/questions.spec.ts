@@ -8,6 +8,7 @@
  * The locale is pinned to German, as in the core flow.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { waitForSaved } from './persistence';
 
 test.use({ locale: 'de-DE' });
 test.setTimeout(120_000);
@@ -143,6 +144,7 @@ test('a plan goes at once and comes back, a class asks in a dialog that counts',
 
   await test.step('what came back is still there after a reload', async () => {
     await expect(statusBar(page)).toBeVisible();
+    await waitForSaved(page);
     await page.reload();
     await expect(page.getByRole('option', { name: /^Woche 1/ })).toBeVisible();
   });

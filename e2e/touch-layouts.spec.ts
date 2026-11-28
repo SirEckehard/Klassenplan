@@ -20,6 +20,7 @@
  * and the projection, which has to fill the wall.
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { waitForSaved } from './persistence';
 
 test.use({ locale: 'de-DE' });
 test.setTimeout(120_000);
@@ -875,6 +876,7 @@ test(
   { tag: ['@phone', '@tablet'] },
   async ({ page }) => {
     await loadSampleClass(page);
+    await waitForSaved(page);
     await page.clock.setFixedTime(new Date(Date.now() + 13 * 7 * 864e5));
     await page.reload();
     await expect(

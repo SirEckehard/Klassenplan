@@ -24,8 +24,18 @@ import {
 export type PersistStatus = 'saved' | 'failed' | 'newer';
 
 let status: PersistStatus = 'saved';
+/**
+ * Whether the queue holds a change or is writing one: from the change until
+ * it is in storage. The status above says how the last write went; this says
+ * that the next one has not landed yet.
+ */
+let pending = false;
 const listeners = new Set<() => void>();
 let retryHandler: (() => void) | null = null;
+
+const notify = () => {
+  for (const listener of [...listeners]) listener();
+};
 
 export function getPersistStatus(): PersistStatus {
   return hasNewerStoredData() ? 'newer' : status;
@@ -34,7 +44,19 @@ export function getPersistStatus(): PersistStatus {
 export function setPersistStatus(next: PersistStatus): void {
   if (next === status) return;
   status = next;
-  for (const listener of [...listeners]) listener();
+  notify();
+}
+
+/** Whether a change of the open class has not reached storage yet. */
+export function isPersistPending(): boolean {
+  return pending;
+}
+
+/** Set by the persist queue whenever it gains, writes or loses jobs. */
+export function setPersistPending(next: boolean): void {
+  if (next === pending) return;
+  pending = next;
+  notify();
 }
 
 function subscribePersistStatus(listener: () => void): () => void {
@@ -52,6 +74,15 @@ export function usePersistStatus(): PersistStatus {
     subscribePersistStatus,
     getPersistStatus,
     getPersistStatus,
+  );
+}
+
+/** {@link isPersistPending}, re-rendering whoever reads it. */
+export function usePersistPending(): boolean {
+  return useSyncExternalStore(
+    subscribePersistStatus,
+    isPersistPending,
+    isPersistPending,
   );
 }
 

@@ -29,7 +29,7 @@ import {
   isNewerDataPersistError,
   type PersistErrorHandlingReturn,
 } from './usePersistErrorHandling';
-import { registerPersistRetry } from './persistStatus';
+import { registerPersistRetry, setPersistPending } from './persistStatus';
 
 /** The first attempt after a failed write waits this long… */
 const PERSIST_RETRY_BASE_MS = 1000;
@@ -93,6 +93,16 @@ export function usePersistQueue(
   const failureCountRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  /**
+   * Says whether a change has yet to reach storage (`isPersistPending`): the
+   * queue holds a job, or a write is running. Called wherever either changes.
+   */
+  const notePending = useCallback(() => {
+    setPersistPending(
+      isFlushingRef.current || Object.keys(persistQueueRef.current).length > 0,
+    );
+  }, []);
+
   const cancelRetry = useCallback(() => {
     if (retryTimerRef.current !== null) {
       clearTimeout(retryTimerRef.current);
@@ -109,7 +119,8 @@ export function usePersistQueue(
     // What failed belonged to the queue just emptied.
     cancelRetry();
     failureCountRef.current = 0;
-  }, [cancelRetry]);
+    notePending();
+  }, [cancelRetry, notePending]);
 
   const incrementAllVersions = useCallback(() => {
     (Object.keys(persistVersionsRef.current) as PersistKey[]).forEach((key) => {
@@ -162,6 +173,7 @@ export function usePersistQueue(
     isFlushingRef.current = true;
     const queuedJobs = persistQueueRef.current;
     persistQueueRef.current = {};
+    notePending();
     // Whether a write of this flush failed: then the retry, the next edit or
     // the status bar's button go on, not an immediate second round.
     let failed = false;
@@ -284,6 +296,7 @@ export function usePersistQueue(
       scheduleRetry();
     } finally {
       isFlushingRef.current = false;
+      notePending();
     }
 
     // What arrived during the write goes next — unless a write failed: the
@@ -306,6 +319,7 @@ export function usePersistQueue(
   }, [
     activeClassIdRef,
     cancelRetry,
+    notePending,
     persistSnapshotResult,
     reportPersistFailure,
     repository,
@@ -349,8 +363,14 @@ export function usePersistQueue(
     [cancelRetry, runFlush],
   );
 
-  // A retry must not outlive the queue it belongs to.
-  useEffect(() => cancelRetry, [cancelRetry]);
+  // A retry must not outlive the queue it belongs to, nor what it said.
+  useEffect(
+    () => () => {
+      cancelRetry();
+      setPersistPending(false);
+    },
+    [cancelRetry],
+  );
 
   // Queued writes wait for an idle callback that never arrives once the tab is
   // hidden or torn down, so the last edit before closing would be lost. Both
@@ -414,6 +434,7 @@ export function usePersistQueue(
           PersistJob<PersistKey> | undefined
         >
       )[key] = job as PersistJob<PersistKey>;
+      notePending();
 
       if (isFlushingRef.current || flushScheduledRef.current) {
         return;
@@ -428,7 +449,7 @@ export function usePersistQueue(
         { timeout: 250, fallbackDelay: 80 },
       );
     },
-    [activeClassIdRef, isRestoringRef, runFlush],
+    [activeClassIdRef, isRestoringRef, notePending, runFlush],
   );
 
   const refs = useMemo(
