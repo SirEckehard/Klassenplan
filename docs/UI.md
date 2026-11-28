@@ -515,10 +515,12 @@ afterwards.
   while "Erfahrung" is off.
 - **"Mischen" asks how the plan in use went, once.** Before it mixes over a
   plan in use before today without feedback, while "Erfahrung" counts, a
-  question stands over the status bar's button — "Gut", "Nicht gut",
-  "Überspringen & mischen" with the focus, so Enter mixes as it always did —
-  and Escape or a press elsewhere puts it away; the button, Ctrl/⌘+Enter and
-  "Jetzt neu mischen" all go through it (`usePlanFeedbackFlow`). The mix
+  question stands at the button that asked — the status bar's, which
+  Ctrl/⌘+Enter takes too, or "Jetzt neu mischen" in a notice over the plan
+  (`requestMix(anchor)`, `MixFeedbackQuestion` in a `FloatingDropdown`) —
+  with "Gut", "Nicht gut", "Überspringen & mischen" with the focus, so Enter
+  mixes as it always did, and Escape or a press elsewhere puts it away
+  (`usePlanFeedbackFlow`). The mix
   waits until the class's records carry the answer, so it counts at once.
   "Nicht gut", here or in the inspector, turns the stage into a choice of
   tables: a band over the plan asks for them, and a drawing of its own over

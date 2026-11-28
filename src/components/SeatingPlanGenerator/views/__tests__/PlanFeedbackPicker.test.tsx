@@ -108,23 +108,37 @@ describe('MixFeedbackQuestion', () => {
       confidence: 1,
     },
     planName: 'Deutsch 7b',
+    anchor: null,
   };
   const renderQuestion = () => {
     const onAnswer = vi.fn();
+    const anchor = document.createElement('button');
+    anchor.textContent = 'Jetzt neu mischen';
+    anchor.dataset.testAnchor = '';
+    document.body.appendChild(anchor);
     render(
       <MixFeedbackQuestion
-        question={question}
+        question={{ ...question, anchor }}
         onAnswer={onAnswer}
-        insideRef={{ current: null }}
+        anchor={anchor}
       />,
     );
-    return onAnswer;
+    return { onAnswer, anchor };
   };
 
-  it('names the plan and starts on mixing without an answer', () => {
+  afterEach(() => {
+    cleanup();
+    document.querySelectorAll('[data-test-anchor]').forEach((node) => {
+      node.remove();
+    });
+  });
+
+  it('names the plan and starts on mixing without an answer', async () => {
     renderQuestion();
 
-    expect(screen.getByRole('alertdialog')).toHaveAccessibleName(/Deutsch 7b/);
+    // It stands at the button that asked, once the dropdown placed it.
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveAccessibleName(/Deutsch 7b/);
     expect(
       screen.getByRole('button', {
         name: /Überspringen & mischen|Skip & mix/i,
@@ -132,9 +146,21 @@ describe('MixFeedbackQuestion', () => {
     ).toHaveFocus();
   });
 
+  it('counts the button that asked as its own, and a press elsewhere puts it away', async () => {
+    const user = userEvent.setup();
+    const { onAnswer, anchor } = renderQuestion();
+    await screen.findByRole('alertdialog');
+
+    await user.click(anchor);
+    expect(onAnswer).not.toHaveBeenCalled();
+    await user.click(document.body);
+    expect(onAnswer).toHaveBeenLastCalledWith('dismiss');
+  });
+
   it('answers by its buttons and goes away on Escape', async () => {
     const user = userEvent.setup();
-    const onAnswer = renderQuestion();
+    const { onAnswer } = renderQuestion();
+    await screen.findByRole('alertdialog');
 
     await user.click(screen.getByRole('button', { name: /^(Gut|Good)$/i }));
     expect(onAnswer).toHaveBeenLastCalledWith('good');

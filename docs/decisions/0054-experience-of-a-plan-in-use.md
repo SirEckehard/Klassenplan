@@ -156,10 +156,14 @@ only once another plan stood there, so it could not ask for tables at all.
 - **"Mischen" asks** (`usePlanFeedbackFlow`, `planToAskBeforeMix`): before it
   mixes over the plan on the stage, while "Erfahrung" counts, once that plan
   was in use before today, has no feedback and was not asked about on this
-  device (`spg.planFeedbackAsked`). The question stands over the button,
+  device (`spg.planFeedbackAsked`). The question stands at the button that
+  asked (`requestMix(anchor)`, a `FloatingDropdown`), "Mischen" in the status
+  bar or "Jetzt neu mischen" in a notice over the plan, which first stood it
+  over the status bar's far from the press (review of 2026-11-28, N46);
   with "Gut", "Nicht gut" and "Überspringen & mischen", which has the focus,
   so Enter mixes as before; Escape or a press elsewhere puts it away. The
-  button, Ctrl/⌘+Enter and the notice "Jetzt neu mischen" all go through it.
+  button, Ctrl/⌘+Enter (at the status bar's button) and the notice all go
+  through it.
   It is the one moment the teacher knows how the plan went, the plan is
   still there to point at, and the answer counts in the mix that follows,
   which waits until the class's records carry it. The card of 2026-11-24

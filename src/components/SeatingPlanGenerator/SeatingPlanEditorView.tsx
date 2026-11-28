@@ -766,7 +766,19 @@ export default function SeatingPlanEditorView({
     () => new Set((feedbackFlow.feedback?.poorTables ?? []).map(poorTableKey)),
     [feedbackFlow.feedback],
   );
-  const mixAnchorRef = React.useRef<HTMLSpanElement | null>(null);
+  // A button that asks passes itself as where the question stands
+  // (`requestMix(anchor)`); the status bar's "Mischen" stands in for the
+  // keyboard.
+  const mixButtonRef = React.useRef<HTMLButtonElement | null>(null);
+  const requestMixFrom = React.useCallback(
+    (event: React.MouseEvent<HTMLElement>) => requestMix(event.currentTarget),
+    [requestMix],
+  );
+  // From the keyboard the question stands at the status bar's "Mischen".
+  const requestMixByKey = React.useCallback(
+    () => requestMix(mixButtonRef.current),
+    [requestMix],
+  );
   // Escape ends choosing the tables, without mixing.
   React.useEffect(() => {
     if (!picking) return undefined;
@@ -781,7 +793,7 @@ export default function SeatingPlanEditorView({
   usePlanShortcuts({
     onSave: handleSaveShortcut,
     onExport: exportPlan,
-    onMix: requestMix,
+    onMix: requestMixByKey,
   });
 
   // What "all criteria off" cleared, for "all on" to bring back — shared by the
@@ -865,11 +877,12 @@ export default function SeatingPlanEditorView({
             beside undo/redo, which take a mix back; below `md` it hangs over
             the bar's middle instead, where its word has room. */}
         <StatusBarPortal slot="action">
-          <span ref={mixAnchorRef} className="relative flex">
+          <span className="relative flex">
             <button
+              ref={mixButtonRef}
               type="button"
               data-tour={TOUR_ANCHORS.mixButton}
-              onClick={requestMix}
+              onClick={requestMixFrom}
               disabled={mixingLocked}
               title={t('mixButton.shortcut')}
               aria-label={t('actions.mixAgain')}
@@ -880,15 +893,17 @@ export default function SeatingPlanEditorView({
               <ShuffleIcon className="h-4 w-4" aria-hidden="true" />
               <span>{t('actions.mixAgain')}</span>
             </button>
-            {feedbackFlow.question && (
-              <MixFeedbackQuestion
-                question={feedbackFlow.question}
-                onAnswer={feedbackFlow.answer}
-                insideRef={mixAnchorRef}
-              />
-            )}
           </span>
         </StatusBarPortal>
+        {/* The question before a mix stands at the button that asked, over
+            the stage or over the status bar (review of 2026-11-28, N46). */}
+        {feedbackFlow.question?.anchor && (
+          <MixFeedbackQuestion
+            question={feedbackFlow.question}
+            onAnswer={feedbackFlow.answer}
+            anchor={feedbackFlow.question.anchor}
+          />
+        )}
 
         {/* How well the plan meets the criteria, at the bar's left end where
             the other layers state their numbers. The chart icon of the values
@@ -1002,7 +1017,7 @@ export default function SeatingPlanEditorView({
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={requestMix}
+                      onClick={requestMixFrom}
                       disabled={mixingLocked}
                       className={planNoticeActionClass}
                     >

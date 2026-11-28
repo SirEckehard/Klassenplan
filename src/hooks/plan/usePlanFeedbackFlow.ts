@@ -64,6 +64,11 @@ export interface PlanFeedbackQuestion {
   record: PlanUsage;
   /** The name the plan was saved under, where it was. */
   planName: string | null;
+  /**
+   * The button that asked, which the question stands at; none for the
+   * keyboard, and then it stands at "Mischen" in the status bar.
+   */
+  anchor: HTMLElement | null;
 }
 
 export type PlanFeedbackAnswer = PlanFeedbackRating | 'skip' | 'dismiss';
@@ -89,8 +94,12 @@ export interface PlanFeedbackFlow {
   /** The question standing at "Mischen", if any. */
   question: PlanFeedbackQuestion | null;
   answer: (answer: PlanFeedbackAnswer) => void;
-  /** What "Mischen" does: asks first where a plan in use is due, or mixes. */
-  requestMix: () => void;
+  /**
+   * What "Mischen" does: asks first where a plan in use is due, or mixes.
+   *
+   * @param anchor The button pressed, where the question stands
+   */
+  requestMix: (anchor?: HTMLElement | null) => void;
 }
 
 export function usePlanFeedbackFlow({
@@ -250,41 +259,44 @@ export function usePlanFeedbackFlow({
     [seatingHistory],
   );
 
-  const requestMix = useCallback(() => {
-    if (mixingLocked) return;
-    // While the tables are chosen, "Mischen" ends that and mixes.
-    if (picking) {
-      finishPicking(true);
-      return;
-    }
-    // Pressed again, it puts the question away.
-    if (question) {
-      setQuestion(null);
-      return;
-    }
-    const due =
-      (mixSettings.considerPlanFeedback ?? 0) > 0 && !pending
-        ? planToAskBeforeMix(
-            record,
-            new Set([...readAskedPlanFeedback(), ...answered]),
-          )
-        : null;
-    if (due) {
-      setQuestion({ record: due, planName: planNameOf(due) });
-      return;
-    }
-    setMixPending(true);
-  }, [
-    answered,
-    finishPicking,
-    mixSettings.considerPlanFeedback,
-    mixingLocked,
-    pending,
-    picking,
-    planNameOf,
-    question,
-    record,
-  ]);
+  const requestMix = useCallback(
+    (anchor: HTMLElement | null = null) => {
+      if (mixingLocked) return;
+      // While the tables are chosen, "Mischen" ends that and mixes.
+      if (picking) {
+        finishPicking(true);
+        return;
+      }
+      // Pressed again, it puts the question away.
+      if (question) {
+        setQuestion(null);
+        return;
+      }
+      const due =
+        (mixSettings.considerPlanFeedback ?? 0) > 0 && !pending
+          ? planToAskBeforeMix(
+              record,
+              new Set([...readAskedPlanFeedback(), ...answered]),
+            )
+          : null;
+      if (due) {
+        setQuestion({ record: due, planName: planNameOf(due), anchor });
+        return;
+      }
+      setMixPending(true);
+    },
+    [
+      answered,
+      finishPicking,
+      mixSettings.considerPlanFeedback,
+      mixingLocked,
+      pending,
+      picking,
+      planNameOf,
+      question,
+      record,
+    ],
+  );
 
   const answer = useCallback(
     (reply: PlanFeedbackAnswer) => {
