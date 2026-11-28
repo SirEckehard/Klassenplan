@@ -26,7 +26,7 @@
       "eyebrow": "For the school day",
       "title": "More than a seating plan",
       "intro": "Klassenplan helps you beyond the seating plan too – from the first day of school to a substitute lesson.",
-      "cards": "Print cards to stand on the desk or to wear, with pictures, colours and writing lines for first graders.",
+      "cards": "Print cards to stand on the desk or to wear, with pictures, colors and writing lines for first graders.",
       "nameGame": "Learn your students' names playfully with a photo quiz and memory.",
       "whoIsNext": "Call on students at random – everyone has a turn before anyone comes up again.",
       "groups": "Split the class into groups of the size you choose and keep distance partners apart where possible.",
@@ -365,8 +365,8 @@
         "a": "On the seating plan, the status bar shows the fulfilment of the plan at its bottom left. A click on it adds a bar with a percentage under every criterion in the inspector."
       },
       "colors": {
-        "q": "What do the fulfilment colours mean?",
-        "intro": "The bars take their colour from how far a criterion is met:",
+        "q": "What do the fulfilment colors mean?",
+        "intro": "The bars take their color from how far a criterion is met:",
         "green": "Green",
         "red": "Red",
         "orange": "Orange"
@@ -433,7 +433,7 @@
       "description": "Interactive whiteboard, seating circle, printing and classroom tools.",
       "present": {
         "q": "How does presentation mode work?",
-        "a": "“Present” at the right of the status bar – on a phone in the toolbar – shows the seating plan or circle large on the interactive whiteboard. Every control sits in one bar below the plan: teacher or student view (which turns the plan to the class’s point of view), plan or circle, photos, colours, room elements, a contrast mode for bright rooms and the size. In fullscreen (key F) the bar disappears and comes back as soon as the pointer nears the bottom edge or you tap there. If someone is missing, tap their seat: it fades, and \"Who’s next?\", \"Build groups\" and \"Hand out duties\" leave them out. It lasts for today and is never stored."
+        "a": "“Present” at the right of the status bar – on a phone in the toolbar – shows the seating plan or circle large on the interactive whiteboard. Every control sits in one bar below the plan: teacher or student view (which turns the plan to the class’s point of view), plan or circle, photos, colors, room elements, a contrast mode for bright rooms and the size. In fullscreen (key F) the bar disappears and comes back as soon as the pointer nears the bottom edge or you tap there. If someone is missing, tap their seat: it fades, and \"Who’s next?\", \"Build groups\" and \"Hand out duties\" leave them out. It lasts for today and is never stored."
       },
       "tools": {
         "q": "What are “Who’s next?”, “Where does who sit?”, “Build groups” and “Hand out duties”?",
@@ -461,7 +461,7 @@
       },
       "nameCards": {
         "q": "Can I print name cards for the desks?",
-        "a": "Yes. “Print name cards” on the class layer or “Name cards” on the export page makes a card for every child: tent cards to fold, two per page or one large, or eight badges to wear. The first name stands in a font for beginning readers on writing lines like a first exercise book, beside it a motif – animals, vehicles, nature or food –, the child's photo or a picture of your own, on coloured or white paper. “For colouring in” prints motif and name as outlines. You load a font of your own in the inspector; it stays on the device and goes into the backup."
+        "a": "Yes. “Print name cards” on the class layer or “Name cards” on the export page makes a card for every child: tent cards to fold, two per page or one large, or eight badges to wear. The first name stands in a font for beginning readers on writing lines like a first exercise book, beside it a motif – animals, vehicles, nature or food –, the child's photo or a picture of your own, on colored or white paper. “For coloring in” prints motif and name as outlines. You load a font of your own in the inspector; it stays on the device and goes into the backup."
       },
       "names": {
         "q": "The names on the plan are too long and too small – what can I do?",
@@ -485,7 +485,7 @@
       },
       "dark": {
         "q": "Is there a Dark Mode?",
-        "a": "Yes. Switch between the light and dark colour scheme with the gear at the top right, in the app and on the information pages alike. Your choice is stored locally in the browser and loaded automatically on your next visit."
+        "a": "Yes. Switch between the light and dark color scheme with the gear at the top right, in the app and on the information pages alike. Your choice is stored locally in the browser and loaded automatically on your next visit."
       },
       "tablet": {
         "q": "Can I use Klassenplan on a tablet or whiteboard?",

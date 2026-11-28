@@ -60,7 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Name cards for desks or to wear, in fonts for beginning readers, with motifs, coloured paper and writing lines
+- Name cards for desks or to wear, in fonts for beginning readers, with motifs, colored paper and writing lines
 - In the presentation, a tap on a seat marks who is missing today and the bar lists them; "Who's next?", "Build groups" and "Hand out duties" leave them out
 - A student can need the seat beside them free, and left-handers sit with nobody writing right-handed to their left
 - After twelve weeks without a change, the seating plan asks whether a class's markers still hold
@@ -87,7 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - In the seating plan, the presentation, "Where does who sit?", "Who's next?" and the export the room steps back behind the students: furniture only as an outline, thinner lines, no grid
 - The lock on a seat always sits in its upper left, however the table is turned, and never covers the name
-- The seats of a table now meet without a gap, and tables, the circle and the printed sheets take the app's calmer colours
+- The seats of a table now meet without a gap, and tables, the circle and the printed sheets take the app's calmer colors
 - Room elements have the same thin outline in the room editor as in the seating plan
 
 ### Fixed
@@ -205,7 +205,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Improved
 
-- A locked seat keeps its gender colour and shows the lock as a blue edge
+- A locked seat keeps its gender color and shows the lock as a blue edge
 - Marks on the seats follow the tables' rounded corners and are no longer cut off
 - On the export sheet, the board, windows and door are lighter, so the seats stand out
 
@@ -319,7 +319,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - A table can be taken out of the mix: it stays in the room but is left empty when mixing
 - A room can be filled from the front, leaving the spare seats at the back
-- The gender colours can be switched off in the export
+- The gender colors can be switched off in the export
 - The class list can be walked with the arrow keys
 
 ### Improved
@@ -648,7 +648,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Improved
 
-- Colour-coded statistics right in the seating plan, and a compact class list
+- Color-coded statistics right in the seating plan, and a compact class list
 - Many small improvements to usability and stability
 
 ## [1.1.3] - 2025-11-08

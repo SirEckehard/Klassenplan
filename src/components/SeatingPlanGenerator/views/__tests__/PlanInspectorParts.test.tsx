@@ -370,11 +370,18 @@ describe('PlanSection: feedback', () => {
       { rating: 'poor', at: expect.any(String) },
       expect.any(String),
     );
+    // The stage asks for the tables now, and its band says so: the
+    // inspector keeps quiet, offering neither "Tische wählen" nor a count.
+    expect(wentPoorly()).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.getByText(
-        /Wähle die Tische auf dem Plan|Choose the tables on the plan/i,
-      ),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: /Tische wählen|Choose tables/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByText(/Ohne ausgewählten Tisch|With no table chosen/i),
+    ).toBeNull();
+    expect(
+      screen.queryByText(/Wähle die Tische|Choose the tables/i),
+    ).toBeNull();
   });
 
   it('asks nothing in the circle, where no tables are named', () => {

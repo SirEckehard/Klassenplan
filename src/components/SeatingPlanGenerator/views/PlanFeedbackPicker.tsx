@@ -123,7 +123,7 @@ export default function PlanFeedbackPicker({
       viewBox={`0 0 ${width} ${height}`}
       className="absolute inset-0 z-10 h-full w-full touch-none select-none"
       role="group"
-      aria-label={t('planFeedback.pickTitle')}
+      aria-label={t('planFeedback.tables')}
       data-plan-feedback-picker=""
     >
       <rect width={width} height={height} fill="transparent" />

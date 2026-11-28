@@ -1063,7 +1063,7 @@ export default function SeatingPlanEditorView({
                   </button>
                 }
               >
-                <p className="font-semibold">{t('planFeedback.pickTitle')}</p>
+                <p className="font-semibold">{t('planFeedback.tables')}</p>
                 <p className="text-(--text-muted)">
                   {chosenFeedbackTables.size > 0
                     ? t('planFeedback.picked', {

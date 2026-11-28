@@ -506,7 +506,9 @@ afterwards.
   counts as use, and a plan saved a minute ago has not been in a classroom)
   or one that already says how it went; a fresh mix and the circle have none.
   With "Nicht gut" the tables where it did not work are chosen on the stage,
-  and the row says how many with "Tische wählen" beside it. A table is one as
+  and the row says how many with "Tische wählen" beside it; while the stage
+  asks, its band says what to do ("Wähle die Tische, an denen es Probleme
+  gab.", the words "Bibliothek" uses too) and the row keeps quiet. A table is one as
   the mixing reads the room: tables pushed together round a corner or face
   to face are one, and each join of desks pushed together in a row is a
   table of two. "Bibliothek", which has no stage, has the same row under

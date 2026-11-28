@@ -143,7 +143,7 @@
       },
       "display": {
         "title": "Showing and hiding",
-        "body": "Switch attributes, photos, names, room and colours in the bar at the bottom."
+        "body": "Switch attributes, photos, names, room and colors in the bar at the bottom."
       },
       "contrast": {
         "title": "Contrast",
@@ -802,7 +802,7 @@
       "imageLoaded": "“{{name}}” is on every card.",
       "paper": "Paper",
       "tones": {
-        "mixed": "Colourful",
+        "mixed": "Colorful",
         "paper": "White",
         "sand": "Sand",
         "mint": "Mint",
@@ -818,7 +818,7 @@
         "wave": "Wave"
       },
       "writingLines": "Writing lines",
-      "colouring": "For colouring in",
+      "colouring": "For coloring in",
       "lastName": "Last name",
       "placeRow": "Table",
       "place": "Table {{table}}",
@@ -1284,26 +1284,24 @@
   },
   "planFeedback": {
     "label": "How did the plan go?",
-    "good": "Who sat next to each other may sit together again sooner.",
-    "poor": "Who sat at the chosen tables stays apart for longer.",
-    "hint": "“Good”: who sat next to each other may sit together again sooner. “Not good”: who sat at the chosen tables stays apart for longer.",
+    "good": "Those who sat next to each other may sit together again sooner.",
+    "poor": "Those who sat at the chosen tables stay apart longer.",
+    "hint": "“Good”: those who sat next to each other may sit together again sooner. “Not good”: those who sat at the chosen tables stay apart longer.",
     "tables": "Choose the tables where there were problems.",
     "table": "Table with {{names}}",
     "off": "Takes effect when mixing once the “Experience” criterion is on.",
     "atTheirTable": "at their table",
     "ratedGood": "Good",
     "ratedPoor": "Not good",
-    "pickTitle": "Tap the tables where it did not work.",
-    "picking": "Choose the tables on the plan.",
     "picked_one": "{{count}} table chosen",
     "picked_other": "{{count}} tables chosen",
-    "pickedNone": "Without a chosen table, “Not good” counts for the whole plan, only less.",
+    "pickedNone": "With no table chosen, “Not good” applies to the whole plan, but less strongly.",
     "pickTables": "Choose tables",
     "pickDone": "Done"
   },
   "planFeedbackPrompt": {
-    "named": "You used “{{name}}” since {{since}}. How did it go?",
-    "unnamed": "You used a plan since {{since}}. How did it go?",
+    "named": "You have been using “{{name}}” since {{since}}. How did it go?",
+    "unnamed": "You have been using a plan since {{since}}. How did it go?",
     "effect": "Your assessment influences the result of the next mix.",
     "skip": "Skip & mix"
   },

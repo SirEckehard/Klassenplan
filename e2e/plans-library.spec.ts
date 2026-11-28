@@ -232,7 +232,7 @@ test('how a plan went is said in its inspector, and "Erfahrung" follows', async 
 
     await wentPoorly.click();
     await expect(
-      page.getByText('Tippe die Tische an, an denen es nicht lief.'),
+      page.getByText('Wähle die Tische, an denen es Probleme gab.'),
     ).toBeVisible();
     const tables = page.getByRole('button', { name: /^Tisch mit / });
     await expect(tables).toHaveCount(2);

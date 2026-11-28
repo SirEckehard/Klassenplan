@@ -123,17 +123,17 @@ export default function PlanFeedbackRows({
       {feedback?.rating === 'poor' &&
         tables.length > 0 &&
         (onPickTables ? (
-          // On the name's edge, as a row's description: the icon's 14px
-          // and the row's gap.
-          <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-5.5 text-xs text-(--text-muted)">
-            <span>
-              {picking
-                ? t('planFeedback.picking')
-                : poorTables.length > 0
+          // While the stage asks for the tables, its band says what to do
+          // and how many are chosen; the inspector beside it keeps quiet.
+          !picking && (
+            // On the name's edge, as a row's description: the icon's 14px
+            // and the row's gap.
+            <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-5.5 text-xs text-(--text-muted)">
+              <span>
+                {poorTables.length > 0
                   ? t('planFeedback.picked', { count: poorTables.length })
                   : t('planFeedback.pickedNone')}
-            </span>
-            {!picking && (
+              </span>
               <button
                 type="button"
                 onClick={onPickTables}
@@ -141,8 +141,8 @@ export default function PlanFeedbackRows({
               >
                 {t('planFeedback.pickTables')}
               </button>
-            )}
-          </p>
+            </p>
+          )
         ) : (
           <div
             role="group"

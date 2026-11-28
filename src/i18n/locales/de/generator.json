@@ -1293,8 +1293,6 @@
     "atTheirTable": "an ihrem Tisch",
     "ratedGood": "Gut",
     "ratedPoor": "Nicht gut",
-    "pickTitle": "Tippe die Tische an, an denen es nicht lief.",
-    "picking": "Wähle die Tische auf dem Plan.",
     "picked_one": "{{count}} Tisch gewählt",
     "picked_other": "{{count}} Tische gewählt",
     "pickedNone": "Ohne ausgewählten Tisch gilt „Nicht gut“ für den ganzen Plan, nur schwächer.",
