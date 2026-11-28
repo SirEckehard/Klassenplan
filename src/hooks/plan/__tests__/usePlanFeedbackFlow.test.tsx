@@ -36,7 +36,14 @@ const inUse = (feedback?: PlanFeedback): PlanUsage => ({
 
 const mocks = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
-  setFeedback: vi.fn(),
+  setFeedback: vi.fn(
+    async (
+      _seating: SeatingArrangement,
+      _scene: unknown,
+      _feedback: PlanFeedback | null,
+      _at: string,
+    ) => true,
+  ),
   handleMix: vi.fn(async () => 'mixed' as const),
 }));
 
@@ -77,6 +84,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
+  mocks.setFeedback.mockImplementation(async () => true);
 });
 
 describe('usePlanFeedbackFlow', () => {
@@ -213,5 +221,28 @@ describe('usePlanFeedbackFlow', () => {
     expect(result.current.available).toBe(false);
     act(() => result.current.requestMix());
     expect(result.current.question).toBeNull();
+  });
+});
+
+describe('feedback that cannot be kept', () => {
+  it('goes back to what the store holds', async () => {
+    mocks.setFeedback.mockImplementation(async () => false);
+    const { result } = renderFlow();
+
+    act(() => result.current.give({ rating: 'good', at: 'now' }));
+    // Shown at once…
+    expect(result.current.feedback?.rating).toBe('good');
+    // …and let go once the store said it did not keep it.
+    await waitFor(() => expect(result.current.feedback).toBeUndefined());
+  });
+
+  it('lets a mix waiting for it go on', async () => {
+    mocks.setFeedback.mockImplementation(async () => false);
+    const { result } = renderFlow();
+
+    act(() => result.current.requestMix());
+    act(() => result.current.answer('good'));
+
+    await waitFor(() => expect(mocks.handleMix).toHaveBeenCalledTimes(1));
   });
 });

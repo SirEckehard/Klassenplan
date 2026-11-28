@@ -210,13 +210,27 @@ export function usePlanFeedbackFlow({
 
   const give = useCallback(
     (next: PlanFeedback | null) => {
-      setGiven({ feedback: next, seating: currentSeating });
+      const seating = currentSeating;
+      setGiven({ feedback: next, seating });
       setFeedback(
-        currentSeating,
+        seating,
         classroomScene,
         next,
         madeAt ?? new Date().toISOString(),
-      );
+      )
+        .then((kept) => {
+          if (kept) return;
+          // Not kept, which the toast said: the buttons go back to what the
+          // store holds, and a mix waiting for it goes on without (N47).
+          setGiven((current) =>
+            current?.seating === seating && current.feedback === next
+              ? null
+              : current,
+          );
+        })
+        .catch((error: unknown) => {
+          logError('Failed to take back feedback', { error }, LOG_SOURCE);
+        });
       if (next?.rating !== 'poor') setPicking(null);
     },
     [classroomScene, currentSeating, madeAt, setFeedback],

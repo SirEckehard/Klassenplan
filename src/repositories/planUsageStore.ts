@@ -135,8 +135,9 @@ function isManual(data: PlanUsageData, classId: string): boolean {
   return data.manualClassIds?.includes(classId) ?? false;
 }
 
-async function writeData(data: PlanUsageData): Promise<void> {
-  if (!hasIndexedDB()) return;
+/** Writes the record; says whether it is stored, a failure logged. */
+async function writeData(data: PlanUsageData): Promise<boolean> {
+  if (!hasIndexedDB()) return false;
   const result = await tryWriteValue(DB_KEYS.planUsage, data);
   if (!result.success) {
     logError(
@@ -144,9 +145,10 @@ async function writeData(data: PlanUsageData): Promise<void> {
       { error: result.error },
       LOG_SOURCE,
     );
-    return;
+    return false;
   }
   noteDataChanged();
+  return true;
 }
 
 /** Run `task` behind the chain, swallowing and logging failures. */
@@ -165,18 +167,22 @@ function enqueue(task: () => Promise<void>): Promise<void> {
 /**
  * Run a read-modify-write behind the chain. Nothing is written while the
  * stored record cannot be read.
+ *
+ * @returns Whether the change was written; false for one that asked for no
+ *   write as for one that failed, which the chain logs
  */
 function mutate(
   change: (data: PlanUsageData) => PlanUsageData | null,
-): Promise<void> {
+): Promise<boolean> {
+  let written = false;
   return enqueue(async () => {
     const data = await readStoredData();
     const next = data && change(data);
     if (next) {
-      await writeData(next);
+      written = await writeData(next);
       notifyListeners();
     }
-  });
+  }).then(() => written);
 }
 
 /** Replace the whole record behind the chain — a full restore reads nothing. */
@@ -283,6 +289,8 @@ export async function markPlanUsed(
  * @param scene The room it was made in
  * @param feedback What the teacher said, or null to take it back
  * @param at When the plan was made (ISO 8601); dates a record it creates
+ * @returns Whether it is kept: false where it could not be written, which
+ *   the teacher has to hear, since it is a deliberate answer and no signal
  */
 export async function setPlanFeedback(
   classId: string | null | undefined,
@@ -290,14 +298,14 @@ export async function setPlanFeedback(
   scene: PlanRoom,
   feedback: PlanFeedback | null,
   at: string,
-): Promise<void> {
-  if (!classId || !hasIndexedDB()) return;
+): Promise<boolean> {
+  if (!classId || !hasIndexedDB()) return false;
 
   const plan = planPairsOf(seating, scene);
-  if (!plan) return;
+  if (!plan) return false;
   const signal = { ...plan, at, id: generateId() };
 
-  await mutate((data) => ({
+  return mutate((data) => ({
     ...data,
     byClass: {
       ...data.byClass,

@@ -181,3 +181,8 @@ only once another plan stood there, so it could not ask for tables at all.
   section "Plan", from the day after the plan was first in use
   (`inUseBeforeToday`) or once it has feedback; with "Nicht gut" it says how
   many tables were chosen and offers "Tische wählen".
+- **An answer that is not kept says so** (review of 2026-11-28, N47): unlike
+  a usage signal it is something the teacher said, so a write that fails
+  raises "Speicherfehler" (`useSetPlanFeedback`), and the buttons go back to
+  what the store holds — before, they stayed pressed, and a mix waiting for
+  the answer went on without it after two seconds.

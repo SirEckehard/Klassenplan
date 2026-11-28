@@ -34,7 +34,7 @@ import {
   undoPlanUsageReset,
 } from '../planUsageStore';
 import type { SavedPlan, SeatingArrangement, Student } from '@/types';
-import { get } from 'idb-keyval';
+import { get, set } from 'idb-keyval';
 import { DB_KEYS } from '@/utils/data/storageKeys';
 
 const student = (id: string): Student => ({ id, name: id }) as Student;
@@ -621,6 +621,24 @@ describe('setPlanFeedback', () => {
 
     await undoPlanUsageReset('c1', snapshot!);
     expect((await loadPlanUsage('c1'))[0]?.feedback).toEqual(poor);
+  });
+
+  it('says whether it was kept', async () => {
+    const seating = seatingOf([['c', 'd']]);
+    expect(await setPlanFeedback('c1', seating, null, poor, poor.at)).toBe(
+      true,
+    );
+
+    vi.mocked(set).mockRejectedValueOnce(new Error('disk full'));
+    expect(await setPlanFeedback('c1', seating, null, null, poor.at)).toBe(
+      false,
+    );
+    // What was kept before stays.
+    expect((await loadPlanUsage('c1'))[0]?.feedback).toEqual(poor);
+
+    expect(await setPlanFeedback(null, seating, null, poor, poor.at)).toBe(
+      false,
+    );
   });
 
   it('travels with a backup', async () => {

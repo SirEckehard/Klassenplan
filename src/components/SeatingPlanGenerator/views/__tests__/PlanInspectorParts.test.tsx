@@ -47,7 +47,7 @@ const mocks = vi.hoisted(() => ({
   seatingMode: 'table' as 'table' | 'circle',
   planUsage: [] as PlanUsage[],
   considerPlanFeedback: 6,
-  setFeedback: vi.fn(),
+  setFeedback: vi.fn(async () => true),
   handleMix: vi.fn(async () => 'mixed' as const),
   handleSaveSeatingPlan: vi.fn((..._args: unknown[]) => true),
   handleHistoryLoad: vi.fn(),
