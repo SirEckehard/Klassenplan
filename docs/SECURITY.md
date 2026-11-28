@@ -115,7 +115,7 @@ Content-Security-Policy: ...        # see above
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: geolocation=(), microphone=(), camera=(), browsing-topics=(), interest-cohort=()
+Permissions-Policy: geolocation=(), microphone=(), camera=()
 ```
 
 **What each header does:**
@@ -124,7 +124,7 @@ Permissions-Policy: geolocation=(), microphone=(), camera=(), browsing-topics=()
 2. **X-Content-Type-Options**: Prevents MIME-sniffing attacks
 3. **X-Frame-Options**: Prevents clickjacking via iframes
 4. **Referrer-Policy**: Controls referrer information sent with requests
-5. **Permissions-Policy**: Disables unnecessary browser APIs (geolocation, camera, mic) and opts out of FLoC/Topics (`browsing-topics`, `interest-cohort`)
+5. **Permissions-Policy**: Disables unnecessary browser APIs (geolocation, camera, mic). The opt-outs of FLoC and Topics (`interest-cohort`, `browsing-topics`) are gone since 2026-11-28: browsers retired both APIs, and Chromium warned about the unknown features in the console on every page load
 
 ## Code Security
 
