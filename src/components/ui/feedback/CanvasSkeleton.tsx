@@ -16,6 +16,10 @@ export default function CanvasSkeleton() {
   return (
     <div
       className="flex flex-col gap-6 lg:flex-row"
+      // A named placeholder needs a role to carry the name; an indeterminate
+      // progress bar is what it is, and its boxes are decoration (axe:
+      // aria-prohibited-attr, review of 2026-11-28).
+      role="progressbar"
       aria-label={t('loading.canvas')}
       aria-busy="true"
       {...{ [LAYER_LOADING_ATTRIBUTE]: '' }}
