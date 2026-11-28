@@ -1322,7 +1322,8 @@
       "savedYesterday": "Gestern gespeichert",
       "autoSaved": "Automatisch gesichert",
       "changed": "Geändert, nicht gespeichert",
-      "new": "Noch nicht gespeichert"
+      "new": "Noch nicht gespeichert",
+      "saving": "Wird gespeichert …"
     }
   },
   "tools": {

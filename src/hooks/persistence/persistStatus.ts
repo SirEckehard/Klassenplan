@@ -25,11 +25,11 @@ export type PersistStatus = 'saved' | 'failed' | 'newer';
 
 let status: PersistStatus = 'saved';
 /**
- * Whether the queue holds a change or is writing one: from the change until
- * it is in storage. The status above says how the last write went; this says
- * that the next one has not landed yet.
+ * The fields of the open class (`PersistKey`) the queue holds or is writing:
+ * each from its change until it is in storage. The status above says how the
+ * last write went; this says what has not landed yet.
  */
-let pending = false;
+let pendingKeys: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
 let retryHandler: (() => void) | null = null;
 
@@ -47,16 +47,66 @@ export function setPersistStatus(next: PersistStatus): void {
   notify();
 }
 
+/** The fields that make a saved plan: the plans and which one is open. */
+export const PLAN_PERSIST_KEYS = ['seatingHistory', 'activePlanId'] as const;
+
 /** Whether a change of the open class has not reached storage yet. */
 export function isPersistPending(): boolean {
-  return pending;
+  return pendingKeys.size > 0;
+}
+
+/** Whether a change of one of these fields has not reached storage yet. */
+export function isPersistPendingFor(keys: readonly string[]): boolean {
+  return keys.some((key) => pendingKeys.has(key));
 }
 
 /** Set by the persist queue whenever it gains, writes or loses jobs. */
-export function setPersistPending(next: boolean): void {
-  if (next === pending) return;
-  pending = next;
+export function setPersistPending(keys: Iterable<string>): void {
+  const next = new Set(keys);
+  if (
+    next.size === pendingKeys.size &&
+    [...next].every((key) => pendingKeys.has(key))
+  ) {
+    return;
+  }
+  pendingKeys = next;
   notify();
+}
+
+/**
+ * Resolves once a change of these fields is in storage: after they were
+ * pending and are no more. A change that is queued only by the effects after
+ * the call counts too; when none arrives within `graceMs`, there was nothing
+ * to wait for. While writes fail it waits — the status bar says so instead.
+ *
+ * @param keys The fields a change touched
+ * @param graceMs How long a change may take to be queued
+ */
+export function whenStored(
+  keys: readonly string[],
+  graceMs = 1000,
+): Promise<void> {
+  return new Promise((resolve) => {
+    let seen = isPersistPendingFor(keys);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const done = () => {
+      if (timer !== null) clearTimeout(timer);
+      listeners.delete(check);
+      resolve();
+    };
+    function check() {
+      if (isPersistPendingFor(keys)) {
+        seen = true;
+        return;
+      }
+      if (seen) done();
+    }
+    listeners.add(check);
+    timer = setTimeout(() => {
+      timer = null;
+      if (!seen) done();
+    }, graceMs);
+  });
 }
 
 function subscribePersistStatus(listener: () => void): () => void {
@@ -84,6 +134,16 @@ export function usePersistPending(): boolean {
     isPersistPending,
     isPersistPending,
   );
+}
+
+/**
+ * {@link isPersistPendingFor}, re-rendering whoever reads it.
+ *
+ * @param keys The fields, a constant such as {@link PLAN_PERSIST_KEYS}
+ */
+export function usePersistPendingFor(keys: readonly string[]): boolean {
+  const read = () => isPersistPendingFor(keys);
+  return useSyncExternalStore(subscribePersistStatus, read, read);
 }
 
 /**

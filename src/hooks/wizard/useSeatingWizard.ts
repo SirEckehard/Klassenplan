@@ -3,7 +3,6 @@
 import { useCallback, useRef, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
-  announcePlanSaved,
   createTimestampPlanName,
   showToast,
   TOAST_MESSAGES,
@@ -11,6 +10,7 @@ import {
   logError,
   withoutUnavailableWeights,
 } from '@/utils';
+import { announcePlanStored } from '@/hooks/persistence/announcePlanStored';
 import { confirmDialog } from '@/services/ui/dialogs';
 import { WarningIcon } from '@phosphor-icons/react';
 import i18n from '@/i18n';
@@ -193,7 +193,7 @@ export function useSeatingWizard(
     });
 
     if (ok) {
-      announcePlanSaved(finalName);
+      announcePlanStored(finalName);
       // The name as saved, which the one on screen takes only with the
       // next render.
       syncSeatingSnapshot({ planName: finalName });

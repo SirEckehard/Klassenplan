@@ -32,6 +32,10 @@ import {
   toIsoDate,
   uniqueName,
 } from '@/utils';
+import {
+  PLAN_PERSIST_KEYS,
+  usePersistPendingFor,
+} from '@/hooks/persistence/persistStatus';
 import PlanFeedbackRows from './PlanFeedbackRows';
 
 /** The day a plan was saved, "heute" and "gestern" by name. */
@@ -105,6 +109,9 @@ export function usePlanStateMeta(): InspectorMeta {
   const { classroomScene, currentSeating, rooms, activeRoomId } =
     useSeatingPlanState();
   const { openPlan, hasUnsavedChanges } = usePlanSaveState();
+  // A plan just saved says so once it is in storage, not before (I21 of
+  // the review of 2026-11-28); until then, a moment, it is being saved.
+  const planStoring = usePersistPendingFor(PLAN_PERSIST_KEYS);
 
   const mark = (className: string) => (
     <span
@@ -129,9 +136,11 @@ export function usePlanStateMeta(): InspectorMeta {
       ? [mark('border border-current'), t('planSave.state.new')]
       : hasUnsavedChanges()
         ? [mark('bg-(--text-page)'), t('planSave.state.changed')]
-        : openPlan.autoSaved
-          ? [check, t('planSave.state.autoSaved')]
-          : [check, savedOn(openPlan.date, t)];
+        : planStoring
+          ? [mark('bg-(--text-muted)'), t('planSave.state.saving')]
+          : openPlan.autoSaved
+            ? [check, t('planSave.state.autoSaved')]
+            : [check, savedOn(openPlan.date, t)];
   const roomName =
     rooms.length > 1
       ? rooms.find((room) => room.id === activeRoomId)?.name

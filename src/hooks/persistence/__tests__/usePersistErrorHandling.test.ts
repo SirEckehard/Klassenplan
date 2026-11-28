@@ -154,11 +154,11 @@ describe('usePersistErrorHandling', () => {
       return event.defaultPrevented;
     };
 
-    setPersistPending(true);
+    setPersistPending(['students']);
     try {
       expect(leave()).toBe(true);
     } finally {
-      setPersistPending(false);
+      setPersistPending([]);
     }
     expect(leave()).toBe(false);
   });

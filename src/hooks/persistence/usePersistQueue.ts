@@ -100,6 +100,8 @@ export function usePersistQueue(
   const persistQueueRef = useRef<PersistJobMap>({});
   const flushScheduledRef = useRef(false);
   const isFlushingRef = useRef(false);
+  // The fields the running write carries, which are not stored yet either.
+  const writingKeysRef = useRef<string[]>([]);
   const lastPersistedSnapshotRef = useRef<PersistSnapshot>({});
   // Failed writes in a row, and the attempt waiting for its turn.
   const failureCountRef = useRef(0);
@@ -109,13 +111,15 @@ export function usePersistQueue(
   const promptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
-   * Says whether a change has yet to reach storage (`isPersistPending`): the
-   * queue holds a job, or a write is running. Called wherever either changes.
+   * Says which fields have yet to reach storage (`isPersistPending`): those
+   * the queue holds and those the running write carries. Called wherever
+   * either changes.
    */
   const notePending = useCallback(() => {
-    setPersistPending(
-      isFlushingRef.current || Object.keys(persistQueueRef.current).length > 0,
-    );
+    setPersistPending([
+      ...Object.keys(persistQueueRef.current),
+      ...writingKeysRef.current,
+    ]);
   }, []);
 
   const cancelRetry = useCallback(() => {
@@ -215,6 +219,7 @@ export function usePersistQueue(
     isFlushingRef.current = true;
     const queuedJobs = persistQueueRef.current;
     persistQueueRef.current = {};
+    writingKeysRef.current = Object.keys(queuedJobs);
     notePending();
     // Whether a write of this flush failed: then the retry, the next edit or
     // the status bar's button go on, not an immediate second round.
@@ -338,6 +343,7 @@ export function usePersistQueue(
       scheduleRetry();
     } finally {
       isFlushingRef.current = false;
+      writingKeysRef.current = [];
       notePending();
     }
 
@@ -402,7 +408,7 @@ export function usePersistQueue(
         clearTimeout(promptTimerRef.current);
         promptTimerRef.current = null;
       }
-      setPersistPending(false);
+      setPersistPending([]);
     },
     [cancelRetry],
   );

@@ -478,8 +478,11 @@ afterwards.
   inspector is the plan itself, as the room's is the room: headed by the plan's
   name with whether the stage is what was saved under it — a check with "Heute
   gespeichert", "Gestern gespeichert" or "Gespeichert am …", a dot with
-  "Geändert, nicht gespeichert", a ring with "Noch nicht gespeichert"; never
-  "Nicht gespeichert" alone, the status bar's word for a failed write
+  "Geändert, nicht gespeichert", a ring with "Noch nicht gespeichert", and a
+  muted dot with "Wird gespeichert …" for the moment from a save until the
+  plan is in storage (`usePersistPendingFor(PLAN_PERSIST_KEYS)`), whose line in
+  the status bar waits as long (`announcePlanStored`); never "Nicht
+  gespeichert" alone, the status bar's word for a failed write
   (`PlanInspectorHeader`, `usePlanSaveState`), the name renamed there as every
   inspector's is, and giving it — Enter, the tick, leaving the field — saves the
   plan under it: a plan never saved is kept as its first save, a saved plan the

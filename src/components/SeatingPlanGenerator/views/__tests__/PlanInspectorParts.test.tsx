@@ -3,6 +3,7 @@
 import '@testing-library/jest-dom/vitest';
 import type React from 'react';
 import {
+  act,
   render,
   screen,
   cleanup,
@@ -20,6 +21,7 @@ import { getButton } from '@/__tests__/utils';
 import { PlanFeedbackContext } from '@/contexts/PlanFeedbackContext';
 import { usePlanFeedbackFlow } from '@/hooks/plan/usePlanFeedbackFlow';
 import { toIsoDate } from '@/utils';
+import { setPersistPending } from '@/hooks/persistence/persistStatus';
 import type {
   PlanUsage,
   RoomRecord,
@@ -396,6 +398,20 @@ describe('PlanInspectorHeader', () => {
     render(<PlanInspectorHeader />);
 
     expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  it('says the plan is being saved until it is in storage', () => {
+    mocks.seatingHistory = [savedPlan('Deutsch', { date: toIsoDate() })];
+    // A student on the way to storage says nothing about the plan.
+    act(() => setPersistPending(['students']));
+    render(<PlanInspectorHeader />);
+    expect(screen.getByText(/Heute gespeichert|Saved today/)).toBeVisible();
+
+    act(() => setPersistPending(['students', 'seatingHistory']));
+    expect(screen.getByText(/Wird gespeichert|Saving/)).toBeVisible();
+
+    act(() => setPersistPending([]));
+    expect(screen.getByText(/Heute gespeichert|Saved today/)).toBeVisible();
   });
 
   it('only renames an open plan the stage shows as saved', async () => {

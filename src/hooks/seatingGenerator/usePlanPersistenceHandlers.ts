@@ -3,7 +3,6 @@
 import { useCallback } from 'react';
 import type React from 'react';
 import {
-  announcePlanSaved,
   createTimestampPlanName,
   DEFAULT_CLASSROOM_SCENE,
   migrateStoredMixSettings,
@@ -11,6 +10,7 @@ import {
   syncSeatingWithStudents,
   TOAST_MESSAGES,
 } from '@/utils';
+import { announcePlanStored } from '@/hooks/persistence/announcePlanStored';
 import { hasShapeMismatch } from '@/utils/math/scene';
 import {
   heldLocks,
@@ -117,7 +117,7 @@ export function usePlanPersistenceHandlers({
       setPlanNameError(false);
       const ok = saveSeatingPlan(finalName, scene, circleLayout, options);
       if (ok) {
-        announcePlanSaved(finalName);
+        announcePlanStored(finalName);
         markClassroomSynced(scene);
         // The name as saved: the one on screen takes it only with the next
         // render — a copy's "Deutsch (2)", a date for a plan without one.
