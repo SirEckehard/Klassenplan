@@ -50,7 +50,7 @@
     "invalidEncryptedPayload": "Import fehlgeschlagen. Backup-Datei ist beschädigt.",
     "invalidData": "Import fehlgeschlagen. Backup enthält ungültige Daten.",
     "mergeStateUnavailable": "Import fehlgeschlagen. Merge nicht möglich: Aktueller Datenstand ist nicht verfügbar.",
-    "tooManyStudents": "Import fehlgeschlagen. Maximal 36 Schüler pro Klasse erlaubt.",
+    "tooManyStudents": "Import fehlgeschlagen. Maximal {{maxStudents}} Schüler pro Klasse erlaubt.",
     "tooManySeatingPlans": "Import fehlgeschlagen. Limit für gespeicherte Sitzpläne überschritten.",
     "tooManyMixResults": "Import fehlgeschlagen. Limit für Mix-Historie überschritten.",
     "tooManyTemplates": "Import fehlgeschlagen. Limit für Vorlagen überschritten.",

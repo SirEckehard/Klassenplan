@@ -50,7 +50,7 @@
     "invalidEncryptedPayload": "Import failed. Backup file is corrupted.",
     "invalidData": "Import failed. Backup contains invalid data.",
     "mergeStateUnavailable": "Import failed. Merge not possible: current data state is unavailable.",
-    "tooManyStudents": "Import failed. A maximum of 36 students per class is allowed.",
+    "tooManyStudents": "Import failed. A maximum of {{maxStudents}} students per class is allowed.",
     "tooManySeatingPlans": "Import failed. Limit for saved seating plans exceeded.",
     "tooManyMixResults": "Import failed. Limit for mix history exceeded.",
     "tooManyTemplates": "Import failed. Limit for templates exceeded.",

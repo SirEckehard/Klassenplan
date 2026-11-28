@@ -15,12 +15,13 @@ type ListScrollFabProps = {
  * Jumps between the two ends of the step-1 class list.
  *
  * Below `lg` the list has no inner scroll container — it flows in the page
- * scroll, so a class of 30 puts several thousand pixels between the toolbar at
- * the top and the action row at the bottom. One button covers both ways: it
- * points down until the proceed button is in reach, then back up to the
- * toolbar. Two permanent arrows would cost twice the area on the viewport that
- * has the least of it, and the direction is unambiguous from the scroll
- * position anyway.
+ * scroll, so a class of 30 puts several thousand pixels between the list's
+ * head (search, filter, "Markieren") and its last student. One button covers
+ * both ways: it points down until the list's end shows above the status bar,
+ * then back up to the head. The way on, "Weiter", stands in the status bar
+ * and needs no jump. Two permanent arrows would cost twice the area on the
+ * viewport that has the least of it, and the direction is unambiguous from
+ * the scroll position anyway.
  *
  * It hangs above the status bar's right end (`StatusBarPortal`, slot
  * `float`) and moves with the bar. Measured from the window's bottom edge

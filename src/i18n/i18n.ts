@@ -5,6 +5,10 @@ import { initReactI18next } from 'react-i18next';
 // Imported from the logger module directly: the '@/utils' barrel would anchor
 // the algorithm and schema modules in the initial load (see src/index.tsx).
 import { logWarn } from '@/utils/logging/logger.client';
+// The barrel imports this module itself (`announcePlanSaved`); the constant
+// comes from its own file so the two do not import each other.
+// eslint-disable-next-line no-restricted-imports
+import { MAX_STUDENTS } from '@/utils/constants';
 
 // DE is the fallback language — always bundled statically, but for the
 // changelog (`ensureChangelogLoaded`).
@@ -73,6 +77,9 @@ i18next
     interpolation: {
       // React already escapes values
       escapeValue: false,
+      // Facts every text may name, so none writes a number of its own
+      // ("Maximal {{maxStudents}} Schüler").
+      defaultVariables: { maxStudents: MAX_STUDENTS },
     },
 
     react: {

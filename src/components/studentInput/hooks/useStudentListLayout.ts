@@ -49,8 +49,8 @@ export const useStudentListLayout = ({
     }
 
     // The direction follows from the scroll position, so one button can serve
-    // both ways: down while the action row is still out of reach, up once it
-    // has been reached and the toolbar at the top is what is far away.
+    // both ways: down while the list's end is still out of reach, up once it
+    // has been reached and the list's head is what is far away.
     const checkScrollPosition = () => {
       const listEnd = listEndRef.current;
       if (!listEnd) {

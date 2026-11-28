@@ -336,7 +336,7 @@
       },
       "limits": {
         "q": "Are there limits on students and seats?",
-        "a": "Yes. Klassenplan is designed for a maximum of 36 students. In the room, the status bar shows whether there are seats for everyone."
+        "a": "Yes. Klassenplan is designed for a maximum of {{maxStudents}} students. In the room, the status bar shows whether there are seats for everyone."
       },
       "rooms": {
         "q": "Can a class have several seating plans – say, one for the science lab?",

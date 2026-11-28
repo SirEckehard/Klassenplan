@@ -336,7 +336,7 @@
       },
       "limits": {
         "q": "Gibt es Grenzen bei Schülern und Sitzplätzen?",
-        "a": "Ja. Klassenplan ist auf maximal 36 Schüler ausgelegt. Die Statusleiste zeigt im Raum, ob die Plätze für alle reichen."
+        "a": "Ja. Klassenplan ist auf maximal {{maxStudents}} Schüler ausgelegt. Die Statusleiste zeigt im Raum, ob die Plätze für alle reichen."
       },
       "rooms": {
         "q": "Kann ich für eine Klasse mehrere Sitzpläne haben – etwa für den Fachraum?",

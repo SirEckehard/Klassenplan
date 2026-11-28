@@ -49,3 +49,19 @@ describe('initial language', () => {
     expect(i18n.hasResourceBundle('en', 'pages')).toBe(true);
   });
 });
+
+describe('facts every text may name', () => {
+  it('names the student limit as the code has it, in both languages', async () => {
+    const { MAX_STUDENTS } = await import('@/utils/constants');
+    const { default: i18n, ensureEnglishLoaded } = await import('../i18n');
+    await ensureEnglishLoaded();
+    const limit = String(MAX_STUDENTS);
+
+    for (const lng of ['de', 'en']) {
+      expect(
+        i18n.t('toast:backupValidation.tooManyStudents', { lng }),
+      ).toContain(limit);
+      expect(i18n.t('pages:faq.layout.limits.a', { lng })).toContain(limit);
+    }
+  });
+});
