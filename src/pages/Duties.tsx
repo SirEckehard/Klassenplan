@@ -413,7 +413,16 @@ export default function Duties() {
 
               {!round ? (
                 <p className="rounded-lg border border-(--border-card) bg-(--surface-card) px-4 py-6 text-center text-sm text-(--text-muted)">
-                  {t('tools.duties.hint', { total: present.length })}
+                  {/* What the round will do, before it is drawn (I20). */}
+                  {wanted > present.length
+                    ? t('tools.duties.shortfall', {
+                        count: wanted - present.length,
+                        total: present.length,
+                      })
+                    : t('tools.duties.preview', {
+                        count: wanted,
+                        total: present.length,
+                      })}
                 </p>
               ) : (
                 <>

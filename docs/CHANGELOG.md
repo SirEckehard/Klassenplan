@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - "Mix" asks once how a plan in use went before mixing it again, and you tap the tables where it did not work on the plan
 - On a phone, a long press in the class list no longer opens a cut-off card – the unfolded row explains the attributes
 - On a phone, the header shows the name of the open class
+- "Build groups" and "Hand out duties" say beforehand how the class will be split
 
 ### Fixed
 

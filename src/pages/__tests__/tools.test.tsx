@@ -132,6 +132,57 @@ describe('Gruppen bilden', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('says before the draw what it makes of the class', () => {
+    seatingState.current = {
+      ...seatingState.current,
+      students: [ada, ben, cem],
+    };
+
+    renderPage(<Groups />);
+    // Three students in twos: one group of three rather than a single.
+    fireEvent.click(
+      screen.getByRole('button', { name: /Gruppen zu 2|Groups of 2/ }),
+    );
+    expect(
+      screen.getByText(
+        /^(3 Schüler: 1 Gruppe zu 3\.|3 students: 1 group of 3\.)$/,
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Gruppen zu 4|Groups of 4/ }),
+    );
+    expect(
+      screen.getByText(
+        /^(3 Schüler: 1 Gruppe zu 3\.|3 students: 1 group of 3\.)$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('names both sizes where the class does not divide', () => {
+    seatingState.current = {
+      ...seatingState.current,
+      students: [
+        ada,
+        ben,
+        cem,
+        { id: 'dana', name: 'Dana Dahl' },
+        { id: 'emil', name: 'Emil Ernst' },
+      ],
+    };
+
+    renderPage(<Groups />);
+    fireEvent.click(
+      screen.getByRole('button', { name: /Gruppen zu 2|Groups of 2/ }),
+    );
+
+    expect(
+      screen.getByText(
+        /^(5 Schüler: 1 Gruppe zu 3 und 1 Gruppe zu 2\.|5 students: 1 group of 3 and 1 group of 2\.)$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('draws every student into a group', () => {
     seatingState.current = {
       ...seatingState.current,
@@ -322,6 +373,12 @@ describe('Dienste verteilen', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: /Tafeldienst|Board duty/ }),
     );
+    // Before the round: what it will do.
+    expect(
+      screen.getByText(
+        /1 von 3 Schülern bekommt einen Dienst|1 of 3 students gets a duty/,
+      ),
+    ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', {
         name: /^(Dienste verteilen|Hand out duties)$/,
