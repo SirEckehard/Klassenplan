@@ -7,12 +7,7 @@ import ToolPage, { ToolEmptyState } from '@/components/tools/ToolPage';
 import { PAGE_HELP_TOPICS } from '@/components/help/pageHelpTopics';
 import { useSeatingPlanState } from '@/contexts/SeatingPlanContext';
 import { useAbsentIds } from '@/stores/absenceStore';
-import {
-  buildGroups,
-  planGroupSizes,
-  primaryButtonClass,
-  type GroupDrawResult,
-} from '@/utils';
+import { buildGroups, primaryButtonClass, type GroupDrawResult } from '@/utils';
 
 /** Group sizes a lesson actually asks for; two is a pair, six is a table. */
 const SIZES = [2, 3, 4, 5, 6] as const;
@@ -47,28 +42,6 @@ export default function Groups() {
       ),
     [students, absentIds],
   );
-
-  // What a draw makes of the class, said before it — "24 Schüler: 6 Gruppen
-  // zu 4." — rather than pointing at the button below (review of
-  // 2026-11-28, I20). The sizes are the draw's own (`planGroupSizes`).
-  const sizes = planGroupSizes(named.length, size);
-  const groupsOf = (groupSize: number) =>
-    t('tools.groups.previewGroups', {
-      count: sizes.filter((entry) => entry === groupSize).length,
-      size: groupSize,
-    });
-  const larger = sizes[0] ?? 0;
-  const smaller = sizes.at(-1) ?? 0;
-  const preview = t('tools.groups.preview', {
-    count: named.length,
-    groups:
-      larger === smaller
-        ? groupsOf(larger)
-        : t('tools.groups.previewMixed', {
-            larger: groupsOf(larger),
-            smaller: groupsOf(smaller),
-          }),
-  });
 
   const roll = React.useCallback(
     (groupSize: number) => {
@@ -151,11 +124,10 @@ export default function Groups() {
             </div>
           </div>
 
-          {draw === null ? (
-            <p className="rounded-lg border border-(--border-card) bg-(--surface-card) px-4 py-6 text-center text-sm text-(--text-muted)">
-              {preview}
-            </p>
-          ) : (
+          {/* Before the first draw the middle stays empty: the draw is one tap
+              away and shows the split itself, so a sentence of counts under
+              the row of sizes only adds numbers. */}
+          {draw && (
             <>
               {draw.conflicts.length > 0 && (
                 <p

@@ -1078,9 +1078,10 @@ afterwards.
   (`/namensspiel`) share `components/tools/ToolPage.tsx`: the way back on top,
   the answer in the middle, one action pinned to the bottom edge, as wide as a
   phone's thumb wants and no wider than 28rem on anything larger; before that
-  action, the middle says what it will do ("24 Schüler: 6 Gruppen zu 4." from
-  the draw's own `planGroupSizes`, "6 von 24 Schülern bekommen einen Dienst."),
-  never where the button is; inside a game
+  action, the duties' middle says what it will do ("6 von 24 Schülern bekommen
+  einen Dienst."), while the groups' stays empty, since a sentence of counts
+  under the row of sizes only adds numbers and the draw shows the split; neither
+  says where the button is; inside a game
   the name game's way back leads to its choice of game first (`onBack`), while
   Alt/⌥+← leaves. They are `noindex` and store nothing — but for the duties,
   which go round fairly only because each class's duties and rounds are kept
