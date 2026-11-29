@@ -671,6 +671,12 @@ test(
         const layer = layers.getByRole('button', { name });
         await expect(layer).toBeInViewport({ ratio: 1 });
       }
+      // Which class is open shows on a phone too: its name, cut to fit.
+      await expect(
+        page
+          .getByRole('button', { name: /Aktive Klasse: Beispielklasse/ })
+          .getByText('Beispielklasse', { exact: true }),
+      ).toBeVisible();
       await layers.getByRole('button', { name: 'Raum' }).click();
       await layers.getByRole('button', { name: 'Klasse' }).click();
       await expect(

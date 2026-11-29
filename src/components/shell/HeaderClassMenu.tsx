@@ -125,17 +125,24 @@ export default function HeaderClassMenu() {
         aria-label={buttonLabel}
         className={`${secondaryButtonClass} h-9 max-w-full gap-1.5 px-2.5 text-sm md:gap-2 md:px-3`}
       >
-        {/* A phone and a small tablet in portrait — an iPad mini at 744px —
-            have no room for the name beside the layers, which carry their
-            words from `sm` up: it slid under "Klasse". There the button is a
-            mark, and the name stays in its label and tooltip. */}
+        {/* A small tablet in portrait — an iPad mini at 744px — has no room
+            for the name beside the layers, which carry their words from `sm`
+            up: it slid under "Klasse". There the button is a mark, and the
+            name stays in its label and tooltip. Below `sm` the layers are
+            icons, and the name takes the mark's place, cut to what fits —
+            "7b" whole — so a phone says which class is open (review of
+            2026-11-28, I19). */}
         <GraduationCapIcon
-          className="h-4 w-4 shrink-0 md:hidden"
+          className={`h-4 w-4 shrink-0 md:hidden ${
+            hasActiveClass ? 'max-sm:hidden' : ''
+          }`}
           aria-hidden="true"
         />
         <span
-          className={`hidden max-w-44 truncate md:inline ${
-            hasActiveClass ? 'font-semibold' : 'text-(--text-muted)'
+          className={`min-w-0 truncate md:inline md:max-w-44 ${
+            hasActiveClass
+              ? 'max-w-16 font-semibold sm:hidden'
+              : 'hidden text-(--text-muted)'
           }`}
         >
           {hasActiveClass
@@ -149,7 +156,13 @@ export default function HeaderClassMenu() {
             })}
           </span>
         )}
-        <CaretDownIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        {/* On a phone the name needs every pixel; its frame says enough. */}
+        <CaretDownIcon
+          className={`h-3.5 w-3.5 shrink-0 ${
+            hasActiveClass ? 'max-sm:hidden' : ''
+          }`}
+          aria-hidden="true"
+        />
       </button>
 
       {open && (

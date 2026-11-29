@@ -18,7 +18,10 @@ afterwards.
 ## The workspace shell
 
 - The workspace shell lives in `src/components/shell/`: `AppShell` frames every
-  layer, `SeatingPlanHeader` carries the class (`HeaderClassMenu`),
+  layer, `SeatingPlanHeader` carries the class (`HeaderClassMenu`: its name
+  and size from `md` up, a mark between `sm` and `md` where the layers carry
+  their words, and on a phone the name again, cut to what fits, without the
+  caret),
   `LayerSwitcher`, Help and the settings menu (`AppSettingsMenu`),
   `AppStatusBar` holds the toolbar's switch and the live status line at its left
   end, undo/redo in the middle — one bordered control under the stage, the same
