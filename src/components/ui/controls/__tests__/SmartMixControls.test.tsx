@@ -278,7 +278,7 @@ describe('SmartMixControls — comfortable density', () => {
     const recipeButton = () =>
       screen.getByRole('button', { name: /^(Voreinstellung|Preset):/ });
 
-    expect(screen.getByText(/1 (von|of) 13/)).toBeInTheDocument();
+    expect(screen.getByText(/1 (von|of) 12/)).toBeInTheDocument();
     fireEvent.click(allCriteriaSwitch());
 
     expect(weightOf('peerTutoring')).toBe(0);
@@ -286,7 +286,7 @@ describe('SmartMixControls — comfortable density', () => {
     // Not "Standard · geändert": nothing is chosen, and the switch and the
     // button say it once — no count, no warning beside them.
     expect(recipeButton()).toHaveTextContent(/^(Aus|Off)$/);
-    expect(screen.queryByText(/0 (von|of) 13/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/0 (von|of) 12/)).not.toBeInTheDocument();
     fireEvent.click(recipeButton());
     expect(
       within(screen.getByRole('dialog')).queryByRole('button', {
@@ -424,9 +424,9 @@ describe('SmartMixControls — recipes', () => {
     chooseRecipe(/Standard|Default/);
 
     // Language levels and social roles are missing from this class, so its
-    // panel shows 13 criteria; the homogeneous groups stay off beside the
-    // heterogeneous ones (decision 0013), which leaves 12 of them active.
-    expect(screen.getByText(/12 (von|of) 13/)).toBeInTheDocument();
+    // panel shows 13 criteria; the two performance criteria exclude each
+    // other (decision 0013) and count as one, so all 12 choices are active.
+    expect(screen.getByText(/12 (von|of) 12/)).toBeInTheDocument();
   });
 });
 

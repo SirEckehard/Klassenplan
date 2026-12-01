@@ -64,6 +64,12 @@ export function useOutsideTap(
       // opened it, not to the page beside the panel.
       const appRoot = document.getElementById('root');
       if (appRoot && !appRoot.contains(target)) return false;
+      // A toast says what was just done in the panel, and its "Rückgängig"
+      // acts on it: closing first would let the toast glide to where the
+      // closed panel leaves room, and the click after the lift miss it.
+      if (target instanceof Element && target.closest('[data-toast-card]')) {
+        return false;
+      }
       if (
         ignoreSelector &&
         target instanceof Element &&

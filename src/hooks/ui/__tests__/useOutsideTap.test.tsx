@@ -32,6 +32,9 @@ function Panel({
         switch
       </button>
       <p>stage</p>
+      <div data-toast-card="">
+        <button type="button">undo</button>
+      </div>
     </>
   );
 }
@@ -89,6 +92,16 @@ describe('useOutsideTap', () => {
     tap(screen.getByRole('button', { name: 'inside' }));
     tap(screen.getByRole('button', { name: 'switch' }));
     tap(screen.getByRole('button', { name: 'portalled' }));
+
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  // A toast's "Rückgängig" acts on what the panel just did: closing first
+  // moved the toast from under the finger, and the click missed it.
+  it('leaves a tap on a toast to the toast', () => {
+    const onDismiss = renderPanel();
+
+    tap(screen.getByRole('button', { name: 'undo' }));
 
     expect(onDismiss).not.toHaveBeenCalled();
   });

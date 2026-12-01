@@ -462,6 +462,14 @@ export function MixRecipeSection({
   const active = criteria.filter(
     (criterion) => mix.weightOf(criterion.key) > 0,
   ).length;
+  // "Fördern heterogen" and "Fördern homogen" exclude each other, so at most
+  // one of them can be active: they count as one choice.
+  const performanceCriteria = criteria.filter(
+    (criterion) =>
+      criterion.key === 'peerTutoring' ||
+      criterion.key === 'homogeneousPerformanceGroups',
+  ).length;
+  const total = criteria.length - Math.max(0, performanceCriteria - 1);
 
   // A preset kept is on screen at once — the button names it — so it is
   // only said to a screen reader; a write that failed is said to everyone
@@ -563,7 +571,7 @@ export function MixRecipeSection({
       {/* With none active the switch and the button already say so. */}
       {!mix.isRandom && (
         <p className="text-xs tabular-nums text-(--text-muted)">
-          {t('mix.recipes.activeCount', { active, total: criteria.length })}
+          {t('mix.recipes.activeCount', { active, total })}
         </p>
       )}
     </InspectorSection>
