@@ -412,6 +412,9 @@ export default defineConfig({
       devOptions: {
         enabled: !isProductionBuild,
         type: 'module',
+        // The dev server builds nothing into dev-dist, so the glob matches no
+        // file and workbox-build warns on every start
+        suppressWarnings: true,
       },
     }),
     viteCompression({
