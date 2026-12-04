@@ -40,8 +40,8 @@ afterwards.
   draws its own "carry on" or "go back" button, and nothing floats over the
   stage — corner controls belong to the status bar, the toolbar or the
   inspector; what must stand over the stage hangs from the bar
-  (`StatusBarPortal` slot `float`, the class list's jump to its ends, which
-  keeps left of the rows' unfold arrows) and moves with it. Offline, a quiet cloud beside the toolbar's switch says so, in place
+  (`StatusBarPortal` slot `float`, the class list's jump to its ends, at its
+  right end) and moves with it. Offline, a quiet cloud beside the toolbar's switch says so, in place
   of the floating badge the pages without a bar keep (`OfflineIndicator`,
   `hooks/ui/statusBarPresence`). While writes to storage fail, "Nicht
   gespeichert" stands in the same place, a button in the alert's ink that tries

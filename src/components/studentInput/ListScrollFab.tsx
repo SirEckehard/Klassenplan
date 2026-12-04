@@ -45,9 +45,9 @@ export default function ListScrollFab({ hint, onScroll }: ListScrollFabProps) {
     <button
       type="button"
       onClick={onScroll}
-      // Left of the column of the rows' unfold arrows, which it would
-      // otherwise cover one at a time (review of 2026-11-28, K38).
-      className={`${mutedIconButtonClass} mr-14 h-12 w-12 shadow-lg lg:hidden`}
+      // At the right end, where a thumb finds it: the unfold arrow it covers
+      // comes free with the next bit of scrolling.
+      className={`${mutedIconButtonClass} h-12 w-12 shadow-lg lg:hidden`}
       aria-label={label}
       title={label}
     >
