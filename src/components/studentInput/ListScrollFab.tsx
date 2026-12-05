@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Eike Schäfer
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FocusEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownIcon, ArrowUpIcon } from '@phosphor-icons/react';
-import { mutedIconButtonClass } from '@/utils';
+import { mutedIconButtonClass, onVisualViewport } from '@/utils';
 import type { ListScrollHint } from '@/components/studentInput/hooks/useStudentListLayout';
 
 type ListScrollFabProps = {
@@ -10,6 +12,60 @@ type ListScrollFabProps = {
   hint: ListScrollHint;
   onScroll: () => void;
 };
+
+/** How long the button stays after the page last scrolled. */
+const LIST_SCROLL_FAB_AWAKE_MS = 2000;
+
+/**
+ * Whether the page scrolled a moment ago: `true` when the button mounts — the
+ * list just opened, so it shows once — and again on every scroll, `false`
+ * once the page has stood still for `LIST_SCROLL_FAB_AWAKE_MS`. `wake` starts
+ * the time anew, for a finger or the focus that just let go of the button.
+ */
+function useAwakeWhileScrolling(): [boolean, () => void] {
+  const [awake, setAwake] = useState(true);
+  const timerRef = useRef<number | null>(null);
+
+  const sleepLater = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setAwake(false);
+    }, LIST_SCROLL_FAB_AWAKE_MS);
+  }, []);
+
+  const wake = useCallback(() => {
+    setAwake(true);
+    sleepLater();
+  }, [sleepLater]);
+
+  useEffect(() => {
+    sleepLater();
+    window.addEventListener('scroll', wake, { passive: true });
+    const removeViewportScroll = onVisualViewport('scroll', wake);
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      window.removeEventListener('scroll', wake);
+      removeViewportScroll();
+    };
+  }, [sleepLater, wake]);
+
+  return [awake, wake];
+}
+
+/** Whether the focus came by keyboard, not by the tap that pressed it. */
+function isFocusVisible(element: Element): boolean {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Jumps between the two ends of the step-1 class list.
@@ -27,14 +83,38 @@ type ListScrollFabProps = {
  * `float`) and moves with the bar. Measured from the window's bottom edge
  * instead, it slid into the bar on an iPhone, where Safari ends the window
  * below the bar's sticky edge.
+ *
+ * It shows while the page scrolls and fades out two seconds after it stood
+ * still, at both ends as in between: there it covers a row's unfold arrow,
+ * and a teacher who stops scrolling is about to tap one. Who wants to jump is
+ * scrolling anyway. Once out it is inert, so the arrow beneath answers the
+ * tap; a finger on it or the keyboard's focus keeps it in.
  */
 export default function ListScrollFab({ hint, onScroll }: ListScrollFabProps) {
   const { t } = useTranslation('students');
+  const [awake, wake] = useAwakeWhileScrolling();
+  const [pressed, setPressed] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  const release = useCallback(() => {
+    setPressed(false);
+    wake();
+  }, [wake]);
+
+  const handleFocus = useCallback((event: FocusEvent<HTMLButtonElement>) => {
+    setFocused(isFocusVisible(event.currentTarget));
+  }, []);
+
+  const handleBlur = useCallback(() => {
+    setFocused(false);
+    wake();
+  }, [wake]);
 
   if (!hint) {
     return null;
   }
 
+  const shown = awake || pressed || focused;
   const label =
     hint === 'up'
       ? t('studentInput.scrollToListTop')
@@ -42,16 +122,34 @@ export default function ListScrollFab({ hint, onScroll }: ListScrollFabProps) {
   const ArrowIcon = hint === 'up' ? ArrowUpIcon : ArrowDownIcon;
 
   return (
-    <button
-      type="button"
-      onClick={onScroll}
-      // At the right end, where a thumb finds it: the unfold arrow it covers
-      // comes free with the next bit of scrolling.
-      className={`${mutedIconButtonClass} h-12 w-12 shadow-lg lg:hidden`}
-      aria-label={label}
-      title={label}
+    // The fade is the wrapper's: the button's own transition belongs to its
+    // colours. The slot sets its children's pointer events, so the faded
+    // wrapper gives them up with the postfix modifier.
+    <span
+      inert={!shown}
+      data-shown={shown ? 'true' : 'false'}
+      className={`flex transition-opacity lg:hidden ${
+        shown
+          ? 'opacity-100 duration-150 ease-out'
+          : 'pointer-events-none! opacity-0 duration-100 ease-in'
+      }`}
     >
-      <ArrowIcon size={20} aria-hidden />
-    </button>
+      <button
+        type="button"
+        onClick={onScroll}
+        onPointerDown={() => setPressed(true)}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        // At the right end, where a thumb finds it: the unfold arrow it
+        // covers comes free when it fades.
+        className={`${mutedIconButtonClass} h-12 w-12 shadow-lg`}
+        aria-label={label}
+        title={label}
+      >
+        <ArrowIcon size={20} aria-hidden />
+      </button>
+    </span>
   );
 }

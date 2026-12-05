@@ -1,6 +1,6 @@
 # The Interface
 
-> **Status:** current · **Last reviewed:** 2026-11-28 · **Source of truth:**
+> **Status:** current · **Last reviewed:** 2026-12-05 · **Source of truth:**
 > `src/components/shell/`, `src/components/SeatingPlanGenerator/`,
 > `src/contexts/InspectorContext.tsx`
 
@@ -41,7 +41,9 @@ afterwards.
   stage — corner controls belong to the status bar, the toolbar or the
   inspector; what must stand over the stage hangs from the bar
   (`StatusBarPortal` slot `float`, the class list's jump to its ends, at its
-  right end) and moves with it. Offline, a quiet cloud beside the toolbar's switch says so, in place
+  right end, which shows while the page scrolls and fades two seconds after
+  it stood still, out of the way of the rows' unfold arrows) and moves with
+  it. Offline, a quiet cloud beside the toolbar's switch says so, in place
   of the floating badge the pages without a bar keep (`OfflineIndicator`,
   `hooks/ui/statusBarPresence`). While writes to storage fail, "Nicht
   gespeichert" stands in the same place, a button in the alert's ink that tries
