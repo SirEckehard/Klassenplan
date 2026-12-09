@@ -187,7 +187,9 @@ const templateMenu = () =>
 
 /** The button that opens the kinds of table and the arrangements, once tables stand. */
 const setupButton = () =>
-  screen.getByRole('button', { name: /Aufstellung wählen|Choose a layout/ });
+  screen.getByRole('button', {
+    name: /Sitzordnung wählen|Choose a seating arrangement/,
+  });
 
 const angleField = () =>
   screen.getByRole('textbox', { name: /Drehung in Grad|Rotation in/i });
@@ -330,7 +332,7 @@ describe('SceneInspector', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: /^(Zufällige Anordnung|Random arrangement)/,
+        name: /^(Zufällige Sitzordnung|Random seating arrangement)/,
       }),
     );
     expect(onSetUpRoom).toHaveBeenCalledWith('random');
@@ -346,7 +348,7 @@ describe('SceneInspector', () => {
     expect(onSetUpRoom).toHaveBeenCalledWith('double');
     expect(
       screen.queryByRole('button', {
-        name: /Aufstellung wählen|Choose a layout/,
+        name: /Sitzordnung wählen|Choose a seating arrangement/,
       }),
     ).not.toBeInTheDocument();
   });
@@ -412,7 +414,7 @@ describe('SceneInspector', () => {
     expect(share).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', {
-        name: /^(Raum als Datei speichern|Save room as a file) …$/,
+        name: /^(Raum als Datei speichern|Save room as a file)$/,
       }),
     );
     expect(onSaveRoomFile).toHaveBeenCalledWith('Raum');

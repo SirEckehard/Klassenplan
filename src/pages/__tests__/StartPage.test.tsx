@@ -49,7 +49,7 @@ describe('StartPage', () => {
     ).toBeInTheDocument();
     // CTA button - match either German or English text
     const link = screen.getByRole('link', {
-      name: /Plane jetzt deine Klasse|Plan your class now/i,
+      name: /Erstelle deine Sitzpläne|Create your seating plans/i,
     });
     expect(link).toHaveAttribute('href', '/generator');
   });

@@ -16,7 +16,7 @@ test('start page renders hero, preview carousel and CTA', async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByRole('link', {
-      name: /Plane jetzt deine Klasse|Plan your class now/i,
+      name: /Erstelle deine Sitzpläne|Create your seating plans/i,
     }),
   ).toBeVisible();
   await expect(

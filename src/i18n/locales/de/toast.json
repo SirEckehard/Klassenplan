@@ -2,26 +2,26 @@
   "save": {
     "error": "Deine Änderungen konnten nicht gespeichert werden. Klassenplan versucht es weiter – schließe die Seite noch nicht.",
     "recovered": "Speichern klappt wieder.",
-    "templateSuccess": "Vorlage erfolgreich gespeichert.",
-    "templateError": "Fehler beim Speichern der Vorlage."
+    "templateSuccess": "Vorlage gespeichert.",
+    "templateError": "Vorlage konnte nicht gespeichert werden."
   },
   "delete": {
-    "templateSuccess": "Vorlage erfolgreich gelöscht",
-    "templateError": "Fehler beim Löschen der Vorlage"
+    "templateSuccess": "Vorlage gelöscht.",
+    "templateError": "Vorlage konnte nicht gelöscht werden."
   },
   "template": {
-    "nameEmpty": "Vorlagenname darf nicht leer sein",
-    "nameExists": "Eine Vorlage mit diesem Namen existiert bereits",
-    "renameSuccess": "Vorlage erfolgreich umbenannt",
-    "updateSuccess": "Vorlage erfolgreich aktualisiert",
-    "updateError": "Fehler beim Aktualisieren der Vorlage"
+    "nameEmpty": "Der Name der Vorlage darf nicht leer sein.",
+    "nameExists": "Eine Vorlage mit diesem Namen existiert bereits.",
+    "renameSuccess": "Vorlage umbenannt.",
+    "updateSuccess": "Vorlage aktualisiert.",
+    "updateError": "Vorlage konnte nicht aktualisiert werden."
   },
   "export": {
-    "error": "Fehler beim Export",
-    "pdfError": "Fehler beim PDF-Export"
+    "error": "Export fehlgeschlagen. Bitte versuche es erneut.",
+    "pdfError": "PDF-Export fehlgeschlagen. Bitte versuche es erneut."
   },
   "import": {
-    "error": "Fehler beim Import"
+    "error": "Import fehlgeschlagen."
   },
   "backup": {
     "webCryptoExportError": "Sicheres Backup nicht möglich: Browser unterstützt keine Verschlüsselung.",
@@ -29,7 +29,7 @@
     "exportNotRestorable": "Backup nicht erstellt: Es ließe sich nicht wieder einspielen. Bitte melde das über „Feedback“ unter dem Zahnrad oben rechts.",
     "webCryptoImportError": "Entschlüsselung nicht möglich: Browser unterstützt keine Verschlüsselung.",
     "decryptFailed": "Entschlüsselung fehlgeschlagen.",
-    "importSuccess": "Daten wurden erfolgreich importiert.",
+    "importSuccess": "Daten importiert.",
     "mergedClasses_one": "{{count}} Klasse aus dem Backup hinzugefügt.",
     "mergedClasses_other": "{{count}} Klassen aus dem Backup hinzugefügt.",
     "mergedTemplates_one": "Die Klassen aus dem Backup gibt es hier schon; {{count}} Vorlage kam hinzu.",
@@ -49,13 +49,13 @@
     "unsupportedVersion": "Import fehlgeschlagen. Backup-Version wird nicht unterstützt.",
     "invalidEncryptedPayload": "Import fehlgeschlagen. Backup-Datei ist beschädigt.",
     "invalidData": "Import fehlgeschlagen. Backup enthält ungültige Daten.",
-    "mergeStateUnavailable": "Import fehlgeschlagen. Merge nicht möglich: Aktueller Datenstand ist nicht verfügbar.",
+    "mergeStateUnavailable": "Import fehlgeschlagen. Die vorhandenen Daten ließen sich nicht laden.",
     "tooManyStudents": "Import fehlgeschlagen. Maximal {{maxStudents}} Schüler pro Klasse erlaubt.",
     "tooManySeatingPlans": "Import fehlgeschlagen. Limit für gespeicherte Sitzpläne überschritten.",
-    "tooManyMixResults": "Import fehlgeschlagen. Limit für Mix-Historie überschritten.",
+    "tooManyMixResults": "Import fehlgeschlagen. Limit für gespeicherte Mischungen überschritten.",
     "tooManyTemplates": "Import fehlgeschlagen. Limit für Vorlagen überschritten.",
-    "tooManyLocks": "Import fehlgeschlagen. Limit für feste Plätze überschritten.",
-    "tooManyCircleLayouts": "Import fehlgeschlagen. Limit für Sitzkreis-Layouts überschritten.",
+    "tooManyLocks": "Import fehlgeschlagen. Limit für gesperrte Plätze überschritten.",
+    "tooManyCircleLayouts": "Import fehlgeschlagen. Limit für Sitzkreise überschritten.",
     "tooManyRooms": "Import fehlgeschlagen. Limit für Räume einer Klasse überschritten.",
     "invalidCircleData": "Import fehlgeschlagen. Sitzkreis-Daten sind ungültig.",
     "invalidPhotoData": "Import fehlgeschlagen. Foto-Daten sind ungültig.",
@@ -79,41 +79,41 @@
     "chunkFailed": "Dieser Teil der App ließ sich nicht laden. Lade die Seite neu, um es erneut zu versuchen."
   },
   "generation": {
-    "error": "Fehler bei der Sitzplan-Generierung",
+    "error": "Sitzplan konnte nicht erstellt werden. Bitte versuche es erneut.",
     "circleError": "Sitzkreis konnte nicht erstellt werden. Bitte versuche es erneut.",
-    "circleCancelled": "Sitzkreis-Erstellung wurde abgebrochen"
+    "circleCancelled": "Erstellen des Sitzkreises abgebrochen."
   },
   "validation": {
     "nameRequired": "Bitte gib einen Namen ein.",
-    "fileTooLarge": "Datei ist zu groß"
+    "fileTooLarge": "Die Datei ist zu groß."
   },
   "general": {
-    "updateError": "Fehler beim Aktualisieren"
+    "updateError": "Aktualisieren fehlgeschlagen."
   },
   "class": {
-    "createError": "Klasse konnte nicht erstellt werden",
-    "nameExists": "Eine Klasse mit diesem Namen existiert bereits",
-    "updateError": "Klasse konnte nicht aktualisiert werden",
-    "deleteSuccess": "Klasse gelöscht",
-    "deleteError": "Klasse konnte nicht gelöscht werden",
-    "switchError": "Klasse konnte nicht gewechselt werden",
+    "createError": "Klasse konnte nicht erstellt werden.",
+    "nameExists": "Eine Klasse mit diesem Namen existiert bereits.",
+    "updateError": "Klasse konnte nicht aktualisiert werden.",
+    "deleteSuccess": "Klasse gelöscht.",
+    "deleteError": "Klasse konnte nicht gelöscht werden.",
+    "switchError": "Klasse konnte nicht gewechselt werden.",
     "switchUnsaved": "Es gab noch Änderungen in der vorherigen Klasse – sie wurden dort gespeichert.",
     "unnamed": "diese Klasse",
-    "activatedName": "Klasse {{name}} aktiviert",
-    "createdActivatedName": "Klasse {{name}} erstellt und aktiviert",
-    "createdName": "Klasse {{name}} erstellt",
-    "deletedName": "Klasse {{name}} gelöscht"
+    "activatedName": "Klasse {{name}} aktiviert.",
+    "createdActivatedName": "Klasse {{name}} erstellt und aktiviert.",
+    "createdName": "Klasse {{name}} erstellt.",
+    "deletedName": "Klasse {{name}} gelöscht."
   },
   "student": {
-    "nameEmpty": "Name darf nicht leer sein",
-    "nameInvalid": "Ungültiger Name",
-    "nameExists": "Schüler mit diesem Namen existiert bereits",
-    "maxReached": "Maximale Schüleranzahl erreicht",
-    "addFirst": "Bitte zuerst Schüler hinzufügen"
+    "nameEmpty": "Der Name darf nicht leer sein.",
+    "nameInvalid": "Ungültiger Name.",
+    "nameExists": "Ein Schüler mit diesem Namen existiert bereits.",
+    "maxReached": "Maximale Schüleranzahl erreicht.",
+    "addFirst": "Bitte zuerst Schüler hinzufügen."
   },
   "csv": {
     "parseError": "„{{fileName}}“ konnte nicht gelesen werden. Prüfe, ob die Datei wirklich eine Tabelle mit Kommas als Trennzeichen ist.",
-    "readError": "Fehler beim Lesen der CSV-Datei",
+    "readError": "Die CSV-Datei konnte nicht gelesen werden.",
     "fileTypeExcel": "„{{fileName}}“ ist eine Excel-Datei. Öffne sie in Excel und speichere sie über „Datei > Speichern unter“ als CSV.",
     "fileTypeSpreadsheet": "„{{fileName}}“ ist eine Tabelle, aber keine CSV. Exportiere sie in deinem Tabellenprogramm als CSV und lade sie erneut hoch.",
     "fileTypeBackup": "„{{fileName}}“ sieht nach einem Klassenplan-Backup aus. Dafür gibt es „Backup“ in der Werkzeugleiste.",
@@ -135,29 +135,29 @@
     "partialImport": "Nur {{imported}} von {{total}} Schülern importiert. Mehr als {{max}} passen nicht in eine Klasse.",
     "showExample": "Beispiel ansehen",
     "exportError": "CSV-Export fehlgeschlagen. Bitte versuche es erneut.",
-    "importedCount_one": "{{count}} Schüler erfolgreich importiert",
-    "importedCount_other": "{{count}} Schüler erfolgreich importiert",
-    "importedWithPreset_one": "{{count}} Schüler aus {{vendor}}-Export importiert",
-    "importedWithPreset_other": "{{count}} Schüler aus {{vendor}}-Export importiert",
+    "importedCount_one": "{{count}} Schüler importiert.",
+    "importedCount_other": "{{count}} Schüler importiert.",
+    "importedWithPreset_one": "{{count}} Schüler aus {{vendor}}-Export importiert.",
+    "importedWithPreset_other": "{{count}} Schüler aus {{vendor}}-Export importiert.",
     "encodingFallback": "„{{fileName}}“ wurde als Windows-Datei gelesen. Prüfe bitte kurz die Umlaute in der Liste."
   },
   "seating": {
-    "seatsInsufficient": "Zu wenig Sitzplätze für alle Schüler",
+    "seatsInsufficient": "Zu wenig Sitzplätze für alle Schüler.",
     "seatLockedDrop": "Dieser Sitzplatz ist gesperrt.",
     "classroomNotSetup": "Bitte richte zuerst den Klassenraum ein.",
     "photoOverlap": "Schülerfotos würden sich überlappen oder über den Raum hinausragen."
   },
   "plan": {
-    "noneToSave": "Kein Sitzplan zum Speichern",
-    "noneYet": "Noch kein Sitzplan vorhanden — misch zuerst einen auf der Ebene Sitzplan.",
-    "saveFailed": "Sitzplan konnte nicht gespeichert werden",
-    "saved": "Sitzplan „{{name}}“ gespeichert"
+    "noneToSave": "Kein Sitzplan zum Speichern.",
+    "noneYet": "Noch kein Sitzplan vorhanden – misch zuerst einen auf der Ebene Sitzplan.",
+    "saveFailed": "Sitzplan konnte nicht gespeichert werden.",
+    "saved": "Sitzplan „{{name}}“ gespeichert."
   },
   "mix": {
     "doesNotFit": "Diese Mischung passt nicht mehr zu den Tischen ihres Raums."
   },
   "data": {
-    "deleted": "Alle Daten wurden gelöscht",
+    "deleted": "Alle Daten wurden gelöscht.",
     "deleteError": "Daten konnten nicht gelöscht werden. Bitte nutze die Löschen-Funktion deines Browsers.",
     "preferencesReset": "Deine Einstellungen wurden zurückgesetzt, da gespeicherte Daten beschädigt waren."
   },
@@ -166,10 +166,10 @@
   },
   "feature": {
     "notCopyable": "Die Tafel lässt sich nicht kopieren.",
-    "boardReplaced": "Es kann nur eine Tafel geben, da sie die Vorderseite des Raums für den Sitzplan-Algorithmus bestimmt. Die vorhandene Tafel wurde ersetzt – für eine zweite Fläche nutze das Whiteboard."
+    "boardReplaced": "Es kann nur eine Tafel geben, da sie für das Mischen die Vorderseite des Raums bestimmt. Die vorhandene Tafel wurde ersetzt – für eine zweite Fläche nutze das Whiteboard."
   },
   "planUsage": {
-    "recorded": "Als genutzter Sitzplan vermerkt – das verbessert die Wiederholungsvermeidung.",
+    "recorded": "Als genutzter Sitzplan vermerkt – so sitzen beim Mischen dieselben Paare seltener wieder zusammen.",
     "recordedAction": "War nur ein Test",
     "dismissed": "Dieser Sitzplan wird nicht gewertet.",
     "reset": "Nachbarschaften zurückgesetzt – ab jetzt wird neu gezählt.",

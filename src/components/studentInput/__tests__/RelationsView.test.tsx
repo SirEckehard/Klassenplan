@@ -171,7 +171,7 @@ describe('RelationsView', () => {
     );
     expect(
       screen.getByText(
-        /kein Wunsch und kein Distanzpartner|no preferred and no keep-apart/i,
+        /kein Wunsch- und kein Distanzpartner|no preferred and no keep-apart/i,
       ),
     ).toBeInTheDocument();
   });

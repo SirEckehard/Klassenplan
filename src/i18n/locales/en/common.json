@@ -3,7 +3,7 @@
   "notFound": {
     "eyebrow": "Error 404",
     "title": "Page not found",
-    "message": "This page is absent today – without an excuse. Maybe it moved, or it never existed.",
+    "message": "This page is absent today without an excuse. Maybe it moved or it never existed.",
     "home": "Back to home",
     "generator": "Go to the seating chart generator",
     "registerRemark": "unexcused"
@@ -56,7 +56,7 @@
   },
   "theme": {
     "toggle": "Toggle theme",
-    "followSystem": "Theme as the system"
+    "followSystem": "Follow the system"
   },
   "settings": {
     "characterKeys": "Single-key shortcuts",
@@ -65,12 +65,12 @@
   "errors": {
     "generic": "An error occurred",
     "tryAgain": "Please try again",
-    "layoutUnavailable": "Room temporarily unavailable",
-    "layoutDescription": "An error occurred while rendering the classroom layout. Please try again or reload the page.",
-    "planUnavailable": "Seating Plan view could not be displayed",
-    "planDescription": "An error occurred while rendering the seating plan. Please try again or reload the page.",
-    "studentListUnavailable": "Class list could not be loaded",
-    "studentListDescription": "An error occurred while rendering the class list step. You can try again or reload the page.",
+    "layoutUnavailable": "Room could not be displayed",
+    "layoutDescription": "An error occurred while displaying the room. Please try again or reload the page.",
+    "planUnavailable": "Seating plan could not be displayed",
+    "planDescription": "An error occurred while displaying the seating plan. Please try again or reload the page.",
+    "studentListUnavailable": "Class list could not be displayed",
+    "studentListDescription": "An error occurred while displaying the class list. Please try again or reload the page.",
     "report": {
       "title": "Report this error",
       "hint": "The email opens in your mail app – with the error code and technical details. Add a line about what you were doing and send it.",
@@ -106,7 +106,7 @@
       "confirm": "Delete all data",
       "cancel": "Cancel",
       "meta": "Everything in this browser",
-      "autoBackup": "The automatic backup ends with it. Its files in the folder “{{folder}}” stay; you delete them there yourself."
+      "autoBackup": "The automatic backup ends with it. The files in the folder “{{folder}}” are kept – delete them there yourself if you need to."
     },
     "beforeUpdate": {
       "title": "Restore the data from before the update?",
@@ -115,7 +115,7 @@
       "before": "Before the update",
       "onlyNow": "Only now: {{names}}",
       "onlyBefore": "Only before the update: {{names}}",
-      "message": "Since the update, Klassenplan stores your classes in a new, faster way. To be safe, it keeps them as they were before for 30 days, in case anything went missing in the switch. If nothing is missing, you don't need this. Restoring it replaces every class there is now – whatever you changed since the update is lost.",
+      "message": "Since the update, Klassenplan stores your classes in a new, faster way. To be safe, the data from before is kept for 30 days, in case anything went missing in the switch. If nothing is missing, there is nothing to do. Restoring the data from before the update replaces all current classes – whatever you changed since the update is lost.",
       "confirm": "Restore"
     },
     "cannotUndo": "This cannot be undone.",

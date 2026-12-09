@@ -52,7 +52,7 @@ A preset's file says `"format": "klassenplan-mix-preset"` and carries
 weight, 0–10, and what the weights mean (decision 0031).
 
 - **Import** takes the backup's way — the restore's file dialog, "Aus Datei
-  öffnen …" in "Bibliothek", the installed app's file handler — and
+  öffnen" in "Bibliothek", the installed app's file handler — and
   `importBackupFile` reads `format` before it looks for the encrypted
   envelope; no password is asked. `readSharedFile`
   (`src/utils/data/shareFiles.ts`) checks the template or preset with the

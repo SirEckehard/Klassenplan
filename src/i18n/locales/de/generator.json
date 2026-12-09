@@ -8,65 +8,65 @@
       },
       "add": {
         "title": "Schüler hinzufügen",
-        "body": "Einzeln, als Platzhalter oder aus einer CSV-Datei – über „Hinzufügen“ und „Verwalten“ in der Werkzeugleiste."
+        "body": "Einzeln, als Platzhalter oder aus einer CSV-Datei – über „Hinzufügen“ oder „Verwalten“ in der Werkzeugleiste."
       },
       "edit": {
         "title": "Schüler bearbeiten",
-        "body": "Ein Klick auf einen Schüler öffnet ihn im Inspektor. Alle Daten bleiben nur auf diesem Gerät."
+        "body": "Klicke auf einen Schüler und bearbeite die Merkmale."
       },
       "partners": {
         "title": "Wunsch- und Distanzpartner",
-        "body": "Bis zu drei je Schüler – der erste zählt am meisten."
+        "body": "Bis zu drei je Schüler möglich – der zuerst gewählte zählt am stärksten."
       },
       "several": {
-        "title": "Mehrere bearbeiten",
-        "body": "Wähle mehrere Schüler aus, um sie gemeinsam zu bearbeiten."
+        "title": "Mehrere Schüler bearbeiten",
+        "body": "Wähle mehrere Schüler aus, um sie gleichzeitig und schnell zu bearbeiten."
       },
       "brush": {
-        "title": "Markieren",
-        "body": "Wähle über „Markieren“ oben in der Liste ein Merkmal und tippe alle Schüler an, auf die es zutrifft."
+        "title": "Merkmale markieren",
+        "body": "Wähle über „Markieren“ oberhalb der Liste ein Merkmal aus und tippe alle Schüler an, auf die es zutrifft."
       },
       "cards": {
         "title": "Merkmale erklärt",
-        "body": "Zeige auf ein Merkmal, halte es gedrückt oder klappe die Zeile auf: So erfährst du, was es bedeutet und was es beim Mischen bewirkt."
+        "body": "Fahre mit der Maus über ein Merkmal oder klappe die Schülerzeile auf: So erfährst du, was das Merkmal bedeutet und wie wichtig es beim Mischen gerade ist."
       },
       "views": {
         "title": "Beziehungen",
-        "body": "„Beziehungen“ in der Werkzeugleiste zeigt alle Partnerwünsche der Klasse auf einen Blick."
+        "body": "„Beziehungen“ in der Werkzeugleiste zeigt alle Wunsch- und Distanzpartner der Klasse auf einen Blick."
       }
     },
     "layout": {
       "title": "Klassenraum",
       "setup": {
         "title": "Raum einrichten",
-        "body": "Ohne Auswahl stellt „Neu einrichten“ im Inspektor Tische für die ganze Klasse auf."
+        "body": "Ohne Auswahl stellt „Neu einrichten“ im Inspektor Tische für die ganze Klasse auf – wähle eine Tischart oder eine Sitzordnung."
       },
       "add": {
         "title": "Tische und Raumelemente",
-        "body": "Ein Klick in „Hinzufügen“ setzt sie auf einen freien Platz – oder du ziehst sie in den Raum."
+        "body": "Ziehe Tische und Raumelemente aus der Werkzeugleiste in den Raum – oder klicke darauf, dann stehen sie auf einem freien Platz."
       },
       "move": {
         "title": "Verschieben und drehen",
-        "body": "Ziehe die Auswahl an ihren Platz und drehe sie am Griff. Mehrere wählst du mit Umschalt+Klick oder einem Rahmen."
+        "body": "Wähle Tische und Raumelemente aus – mehrere mit Umschalt+Klick oder einem Rahmen – und verschiebe oder drehe sie."
       },
       "edit": {
         "title": "Bearbeiten",
-        "body": "Was ausgewählt ist, bearbeitest du im Inspektor oder per Rechtsklick – auf Tablet und Handy mit langem Drücken."
+        "body": "Die Auswahl bearbeitest du im Inspektor oder per Rechtsklick – auf Touchgeräten mit langem Drücken."
       },
       "rooms": {
         "title": "Räume",
-        "body": "Eine Klasse kann mehrere Räume haben: „Neuer Raum“ und „Raum öffnen …“ stehen ohne Auswahl im Inspektor."
+        "body": "Lege mehrere Räume pro Klasse an: Wähle „Neuer Raum“ oder öffne einen bereits vorhandenen im Inspektor."
       },
       "templates": {
         "title": "Vorlagen",
-        "body": "Unter „Vorlagen“ im Inspektor speicherst du den Raum für andere Klassen oder öffnest einen gespeicherten."
+        "body": "Unter „Vorlagen“ im Inspektor speicherst du den Raum für andere Klassen oder öffnest eine gespeicherte Vorlage."
       }
     },
     "plan": {
       "title": "Sitzplan",
       "criteria": {
         "title": "Kriterien",
-        "body": "Im Inspektor stellst du ein, wie wichtig jedes Kriterium ist – oder wählst eine Voreinstellung wie „Klassenarbeit“."
+        "body": "Im Inspektor stellst du ein, wie wichtig jedes Kriterium ist. Wähle eine Voreinstellung oder speichere deine eigene."
       },
       "save": {
         "title": "Speichern",
@@ -74,34 +74,34 @@
       },
       "feedback": {
         "title": "Rückmeldung zum Plan",
-        "body": "Bevor du einen genutzten Plan neu mischst, fragt „Mischen“, wie er lief; die Tische, an denen es nicht lief, tippst du auf dem Plan an."
+        "body": "Bevor du einen bereits genutzten Plan neu mischst, wirst du gefragt, wie er lief. Die Tische, an denen es nicht lief, wählst du auf dem Plan aus – wer dort saß, bleibt beim Mischen länger getrennt."
       },
       "seats": {
         "title": "Plätze tauschen und sperren",
-        "body": "Ziehe Schüler auf andere Plätze. Das Schloss eines Platzes schließt den Schüler beim nächsten Mischen aus."
+        "body": "Ziehe Schüler auf andere Plätze. Klicke auf das Schloss am Platz, um den Schüler vom Mischen auszuschließen."
       },
       "fulfilment": {
         "title": "Erfüllung",
-        "body": "„Erfüllung“ in der Statusleiste zeigt, wie gut jedes Kriterium erfüllt ist – ein Klick auf eines markiert betroffene Plätze."
+        "body": "„Erfüllung“ in der Statusleiste zeigt, wie gut der Sitzplan die eingestellten Kriterien erfüllt. Ein Klick darauf zeigt die Werte je Kriterium, ein Klick auf einen Wert markiert die betroffenen Plätze."
       },
       "badges": {
         "title": "Merkmale",
-        "body": "Fahre über ein Icon auf einem Platz oder tippe es an: Es erklärt sich und markiert alle, die es teilen."
+        "body": "Fahre mit der Maus über ein Merkmal-Symbol oder tippe es an: So erfährst du mehr, und alle Schüler mit diesem Merkmal werden markiert."
       },
       "view": {
         "title": "Ansicht",
-        "body": "Unter „Ansichtseinstellungen“ wählst du, wie Namen, Fotos und Merkmale erscheinen; dort steht auch die Legende."
+        "body": "Unter „Ansichtseinstellungen“ wählst du, wie Namen, Fotos und Merkmale erscheinen. Bei den Merkmalen findest du auch eine Legende mit Erklärungen."
       }
     },
     "circle": {
       "title": "Sitzkreis",
       "origin": {
         "title": "Aus dem Sitzplan",
-        "body": "Der Kreis entsteht aus dem Sitzplan. „Mischen“ ordnet ihn zufällig an, „Angleichen“ stellt ihn zurück."
+        "body": "Der Sitzkreis entsteht aus dem Sitzplan und setzt Tischnachbarn auch im Kreis nebeneinander. „Mischen“ ordnet ihn zufällig an, „Angleichen“ richtet ihn wieder am Sitzplan aus."
       },
       "seats": {
         "title": "Plätze tauschen und sperren",
-        "body": "Ziehe Schüler auf andere Plätze. Das Schloss schließt Schüler vom Mischen und Angleichen aus."
+        "body": "Ziehe Schüler auf andere Plätze. Klicke auf das Schloss am Platz, um den Schüler vom Mischen auszuschließen."
       },
       "connections": {
         "title": "Verbindungen",
@@ -116,38 +116,38 @@
       "title": "Export",
       "views": {
         "title": "Ansicht",
-        "body": "In der Werkzeugleiste wählst du Sitzplan oder Sitzkreis, die „Liste“ mit Platz für Notizen, das Blatt für eine „Vertretung“ oder „Namensschilder“ für Tisch und Pullover."
+        "body": "In der Werkzeugleiste wählst du Sitzplan oder Sitzkreis, die „Liste“ mit Platz für Notizen, das Blatt für eine „Vertretung“ oder „Namensschilder“."
       },
       "sheetTitle": {
         "title": "Titel",
-        "body": "Ein Klick auf den Titel oben im Inspektor ändert ihn nur für den Export, nicht den Namen des Plans."
+        "body": "Ein Klick auf den Titel oben im Inspektor ändert ihn nur für den Export, nicht den gespeicherten Namen des Plans."
       },
       "format": {
         "title": "Seitenformat",
-        "body": "Hoch- oder Querformat; „Von hinten“ dreht den Raum für ein Pult hinten im Raum."
+        "body": "Hoch- oder Querformat; „Von hinten“ dreht den Raum um 180° – z. B. für ein Pult hinten im Raum."
       },
       "content": {
         "title": "Vorschau",
-        "body": "Im Inspektor legst du fest, wie Namen erscheinen und was der Export zeigt – von Fotos bis Raumelementen."
+        "body": "Im Inspektor legst du fest, wie Namen erscheinen und was der Export zeigt – von Fotos bis Raumelementen. Die Vorschau zeigt dir das Ergebnis."
       },
       "save": {
         "title": "Drucken und speichern",
-        "body": "„Drucken“ steht in der Statusleiste; als PDF, PNG oder SVG speicherst du über die Werkzeugleiste."
+        "body": "„Drucken“ findest du in der Statusleiste; als PDF, PNG oder SVG speicherst du über die Werkzeugleiste."
       }
     },
     "present": {
-      "title": "Präsentiermodus",
+      "title": "Präsentationsmodus",
       "studentView": {
         "title": "Schüleransicht",
-        "body": "Zeigt den Plan aus Sicht der Klasse, ohne Merkmale und Fotos."
+        "body": "Zeigt den Plan aus Sicht der Klasse – ohne Merkmale und Fotos."
       },
       "display": {
         "title": "Ein- und ausblenden",
         "body": "Merkmale, Fotos, Namen, Raum und Farben schaltest du in der Leiste unten um."
       },
       "contrast": {
-        "title": "Kontrast",
-        "body": "Schwarz auf weiß mit kräftigen Linien – gut lesbar in hellen Räumen."
+        "title": "Kontrastmodus",
+        "body": "Schwarz auf weiß mit kräftigen Linien – gut lesbar auch in hellen Räumen."
       },
       "size": {
         "title": "Größe",
@@ -155,7 +155,7 @@
       },
       "pick": {
         "title": "Wer kommt dran?",
-        "body": "Zieht einen zufälligen Schüler und hebt seinen Platz hervor – jeder kommt einmal dran, bevor sich jemand wiederholt."
+        "body": "Zieht einen zufälligen Schüler und hebt seinen Platz hervor – jeder kommt einmal dran, bevor jemand zum zweiten Mal drankommt."
       },
       "absent": {
         "title": "Heute fehlt",
@@ -163,34 +163,34 @@
       },
       "fullscreen": {
         "title": "Vollbild",
-        "body": "Die Leiste unten blendet sich aus; zeige oder tippe an den unteren Rand, um sie zurückzuholen."
+        "body": "Die Leiste unten blendet sich aus; fahre mit der Maus an den unteren Rand oder tippe dort, um sie anzuzeigen."
       }
     },
     "library": {
       "title": "Bibliothek",
       "columns": {
         "title": "Spalten",
-        "body": "Links stehen deine Klassen, Raumvorlagen und Voreinstellungen und was darin gespeichert ist."
+        "body": "Links findest du die Klassen, Raumvorlagen und Voreinstellungen."
       },
       "edit": {
         "title": "Bearbeiten",
-        "body": "Im Inspektor benennst du die Auswahl um, verschiebst einen Plan oder löschst sie – die Pfeile in der Statusleiste nehmen das zurück."
+        "body": "Im Inspektor kannst du deine Auswahl umbenennen, verschieben oder löschen – die Pfeile in der Statusleiste machen das rückgängig."
       },
       "open": {
         "title": "Öffnen",
-        "body": "„Öffnen“ unten rechts holt die Auswahl in die Arbeitsfläche, eine Raumvorlage als neuen Raum der Klasse."
+        "body": "Öffne die Auswahl in der aktuellen Arbeitsfläche oder eine Raumvorlage als neuen Raum der Klasse."
       },
       "history": {
         "title": "Verlauf",
-        "body": "„Letzte Mischungen“ und „Nachbarschaften“ zeigen die letzten 20 Mischungen und wer schon nebeneinandersaß, über alle Räume."
+        "body": "„Letzte Mischungen“ und „Nachbarschaften“ zeigen die letzten 20 Mischungen und wer schon nebeneinandersaß."
       },
       "add": {
         "title": "Neu anlegen",
-        "body": "Klassen, Räume, Raumvorlagen und Voreinstellungen legst du in der Werkzeugleiste an; „Raumvorlage aus Datei …“ und „Voreinstellung aus Datei …“ holen sie aus der Datei einer Kollegin oder eines Kollegen."
+        "body": "Klassen, Räume, Raumvorlagen und Voreinstellungen legst du in der Werkzeugleiste an. Raumvorlagen und Voreinstellungen öffnest du dort auch aus einer Datei."
       },
       "share": {
         "title": "Teilen",
-        "body": "„Raum als Datei speichern …“ und „Voreinstellung als Datei speichern …“ unter „Teilen“ im Inspektor schreiben eine Datei ohne Schülerdaten – für Kolleginnen und Kollegen oder ein anderes Gerät."
+        "body": "„Raum als Datei speichern“ und „Voreinstellung als Datei speichern“ unter „Teilen“ im Inspektor speichern nur den Raum oder die Voreinstellung – ohne Schülerdaten."
       }
     }
   },
@@ -224,7 +224,7 @@
     "teacherView": "Lehreransicht",
     "teacherViewTitle": "Sitzplan aus Sicht der Lehrkraft zeigen",
     "studentView": "Schüleransicht",
-    "studentViewTitle": "Sitzplan aus Sicht der Klasse zeigen – ohne Merkmale und Fotos",
+    "studentViewTitle": "Sitzplan aus Sicht der Klasse zeigen",
     "badges": "Merkmale",
     "badgesTitle": "Merkmal-Symbole der Schüler ein- oder ausblenden",
     "photos": "Fotos",
@@ -235,12 +235,12 @@
     "features": "Raum",
     "featuresTitle": "Raumelemente (Tafel, Fenster, Türen, Möbel) ein- oder ausblenden",
     "zoomTitle": "Ansicht vergrößern oder verkleinern",
-    "resetView": "Ansicht zentrieren und zurücksetzen",
+    "resetView": "Ansicht zentrieren",
     "back": "Zurück",
     "backTitle": "Zurück zum Sitzplan (Alt/⌥+←)",
     "empty": "Noch kein Sitzplan zum Präsentieren.",
     "pick": "Wer kommt dran?",
-    "pickTitle": "Zufälligen Schüler auswählen – jeder kommt einmal dran (Leertaste)",
+    "pickTitle": "Zufälligen Schüler auswählen (Leertaste)",
     "pickRemaining_one": "noch {{count}} übrig",
     "pickRemaining_other": "noch {{count}} übrig",
     "pickReset": "Auswahl zurücksetzen (Esc)",
@@ -248,7 +248,7 @@
     "fullscreenExitTitle": "Vollbild beenden (F)",
     "perspective": "Ansicht",
     "contrast": "Kontrast",
-    "contrastTitle": "Kontrastmodus: schwarz auf weiß, dickere Konturen",
+    "contrastTitle": "Kontrastmodus",
     "size": "Größe",
     "planShort": "Plan",
     "circleShort": "Kreis",
@@ -257,7 +257,7 @@
     "end": "Beenden",
     "exit": "Präsentation beenden",
     "groups": "Gruppen bilden",
-    "groupsTitle": "Aus dieser Klasse Gruppen ziehen",
+    "groupsTitle": "Aus dieser Klasse Gruppen bilden",
     "duties": "Dienste",
     "dutiesTitle": "Dienste dieser Klasse verteilen",
     "absent": {
@@ -266,9 +266,9 @@
       "bringBack": "{{name}} zurückholen",
       "count_one": "{{count}} fehlt heute",
       "count_other": "{{count}} fehlen heute",
-      "listTitle": "Zeigt, wer heute fehlt",
+      "listTitle": "Zeigt an, wer heute fehlt",
       "clear": "Alle da",
-      "clearTitle": "Alle wieder da – die Markierungen gelten nur heute und werden nicht gespeichert"
+      "clearTitle": "Alle wieder da"
     }
   },
   "mode": {
@@ -292,8 +292,8 @@
     "shuffleButton": "Zufällig mischen",
     "shuffleShort": "Mischen",
     "showConnections": "Verbindungen anzeigen",
-    "generatingTitle": "Sitzkreis wird generiert…",
-    "generatingHint": "Der Sitzkreis wird automatisch basierend auf dem Tischplan erstellt.",
+    "generatingTitle": "Sitzkreis wird erstellt",
+    "generatingHint": "Der Sitzkreis entsteht automatisch aus dem Sitzplan.",
     "canvasLabel_one": "Sitzkreis mit {{count}} Schüler",
     "canvasLabel_other": "Sitzkreis mit {{count}} Schülern",
     "orderLabel": "Sitzreihenfolge im Sitzkreis",
@@ -301,7 +301,7 @@
     "inspector": {
       "tableNeighbors": {
         "title": "Tischnachbarn",
-        "none": "Der Sitzplan hat keine Tischnachbarn, die der Kreis zusammenhalten könnte.",
+        "none": "Der Sitzplan hat keine Tischnachbarn, die der Kreis erhalten könnte.",
         "allKept_one": "Das Paar sitzt auch im Kreis nebeneinander.",
         "allKept_other": "Alle {{count}} Paare sitzen auch im Kreis nebeneinander.",
         "noneKept_one": "Das Paar sitzt im Kreis nicht mehr nebeneinander.",
@@ -355,12 +355,12 @@
     "eyebrow": "Merkmale prüfen",
     "stale_one": "Bei {{count}} Schüler sind die Merkmale seit mehr als {{weeks}} Wochen unverändert.",
     "stale_other": "Bei {{count}} Schülern sind die Merkmale seit mehr als {{weeks}} Wochen unverändert.",
-    "why": "Merkmale beschreiben, wie sich jemand gerade verhält, und Kinder ändern sich. Stimmen sie noch?",
-    "review": "Zur Klassenliste",
-    "confirm": "Passt noch",
-    "confirmAll": "Alle Klassen passen noch",
-    "confirmedAll_one": "Für {{count}} Klasse vermerkt: Die Merkmale passen noch.",
-    "confirmedAll_other": "Für {{count}} Klassen vermerkt: Die Merkmale passen noch.",
+    "why": "Merkmale beschreiben, wie sich jemand aktuell verhält. Stimmen die Merkmale der Schüler noch?",
+    "review": "Überprüfen",
+    "confirm": "Stimmen noch",
+    "confirmAll": "Stimmen in allen Klassen",
+    "confirmedAll_one": "Für {{count}} Klasse vermerkt: Die Merkmale stimmen noch.",
+    "confirmedAll_other": "Für {{count}} Klassen vermerkt: Die Merkmale stimmen noch.",
     "later": "Später",
     "row": "Merkmale geprüft",
     "rowHint": "Nach {{weeks}} Wochen ohne Änderung fragt der Sitzplan, ob die Merkmale noch stimmen.",
@@ -380,10 +380,10 @@
     "backup": "Backup",
     "exportBackup": "Backup exportieren",
     "importBackup": "Backup importieren",
-    "beforeUpdate": "Stand vor dem Update …",
-    "autoBackup": "Automatisch sichern …",
+    "beforeUpdate": "Stand vor dem Update",
+    "autoBackup": "Automatisch sichern",
     "autoBackupStop": "Automatische Sicherung beenden",
-    "autoBackupRenew": "Automatische Sicherung neu einrichten …",
+    "autoBackupRenew": "Automatische Sicherung neu einrichten",
     "autoBackupWhere": "In „{{folder}}“",
     "lastBackup": "Zuletzt gesichert: {{when}}",
     "lastBackupAuto": "Zuletzt gesichert: {{when}}, automatisch",
@@ -398,7 +398,7 @@
     "neighbors": {
       "tab": "Nachbarschaften",
       "empty": "Noch keine Auswertung möglich.",
-      "emptyHint": "Sobald du einen Sitzplan präsentierst, druckst, exportierst oder unter eigenem Namen speicherst, wird er hier gewertet. Mischen allein zählt nicht.",
+      "emptyHint": "Sobald du einen Sitzplan präsentierst, druckst, exportierst oder unter eigenem Namen speicherst, wird er hier gewertet.",
       "emptyHintManual": "Die automatische Erkennung ist für diese Klasse aus. Markiere einen Plan in der Bibliothek als genutzt, dann wird er gewertet.",
       "basis_one": "Beruht auf {{count}} gewertetem Sitzplan",
       "basis_other": "Beruht auf {{count}} gewerteten Sitzplänen",
@@ -414,11 +414,11 @@
         "presented": "präsentiert",
         "exported": "exportiert",
         "saved": "gespeichert",
-        "edited": "von dir angepasst",
-        "marked": "von dir markiert"
+        "edited": "angepasst",
+        "marked": "markiert"
       },
       "reset": "Zurücksetzen",
-      "resetTitle": "Alle bisherigen Nachbarschaften vergessen und ab jetzt neu zählen",
+      "resetTitle": "Alle Nachbarschaften vergessen und ab jetzt neu zählen",
       "countingSince": "Gezählt wird seit {{date}}.",
       "basisTitle": "Datengrundlage",
       "studentMeta_one": "neben {{count}} Mitschüler",
@@ -435,7 +435,7 @@
     "emptyState": {
       "title": "Füge eine Klasse hinzu!",
       "description": "Nachdem du eine Klasse hinzugefügt hast, stehen dir alle weiteren Aktionen zum Verwalten von Schülern zur Verfügung.",
-      "step1": "Gib deiner Klasse einen Namen – Schuljahr und Notizen ergänzt du danach im Inspektor.",
+      "step1": "Gib deiner Klasse einen Namen – Schuljahr und Notizen kannst du danach im Inspektor ergänzen.",
       "step2": "Danach kannst du Schüler hinzufügen.",
       "createButton": "Klasse anlegen",
       "hint": "Du kannst später beliebig viele Klassen anlegen und zwischen ihnen wechseln.",
@@ -467,7 +467,7 @@
       "activeCount": "{{active}} von {{total}} Kriterien aktiv",
       "standard": {
         "label": "Standard",
-        "desc": "Jedes Kriterium, für das die Klasse Daten hat, auf seiner Grundeinstellung."
+        "desc": "Jedes Kriterium, für das die Klasse Daten hat, in seiner Grundeinstellung."
       },
       "quietWork": {
         "label": "Ruhige Arbeitsphase",
@@ -488,8 +488,8 @@
       "changed": "{{name}} · geändert",
       "adjusted": "angepasst",
       "allOff": "Kein Kriterium – die Schüler werden zufällig verteilt.",
-      "saveAs": "Als Voreinstellung speichern …",
-      "saveAsNew": "Als neue Voreinstellung speichern …",
+      "saveAs": "Als Voreinstellung speichern",
+      "saveAsNew": "Als neue Voreinstellung speichern",
       "keepChanges": "Änderungen in „{{name}}“ übernehmen",
       "restore": "Original wiederherstellen",
       "name": "Name der Voreinstellung",
@@ -516,9 +516,9 @@
       "important": "Wichtig",
       "essential": "Sehr wichtig",
       "offHint": "Spielt beim Mischen keine Rolle.",
-      "considerHint": "Wird beachtet, wenn es sonst passt.",
+      "considerHint": "Wird beachtet, wenn es passt.",
       "importantHint": "Zählt deutlich, weicht aber Wichtigerem.",
-      "essentialHint": "Hat Vorrang vor den anderen Kriterien.",
+      "essentialHint": "Hat Vorrang vor anderen Kriterien.",
       "groupLabel": "Wichtigkeit: {{label}}",
       "optionLabel": "{{label}}: {{level}}"
     },
@@ -534,8 +534,8 @@
       "avoidGroup_one": "{{names}} haben Distanzwünsche untereinander, aber es gibt nur {{count}} Tisch in der Mischung: Nicht alle können getrennt sitzen.",
       "avoidGroup_other": "{{names}} haben Distanzwünsche untereinander, aber es gibt nur {{count}} Tische in der Mischung: Nicht alle können getrennt sitzen.",
       "wishMeetsAvoid": "{{wisher}} wünscht sich {{avoider}}, {{avoider}} hat aber einen Distanzwunsch zu {{wisher}}: Der Distanzwunsch geht vor.",
-      "wishedOften_one": "{{name}} wird von {{count}} Mitschüler gewünscht, im Raum sitzen aber höchstens {{room}} direkt um jemanden herum.",
-      "wishedOften_other": "{{name}} wird von {{count}} Mitschülern gewünscht, im Raum sitzen aber höchstens {{room}} direkt um jemanden herum.",
+      "wishedOften_one": "{{name}} wird von {{count}} Mitschüler gewünscht, im Raum sitzen aber höchstens {{room}} direkt um einen Platz herum.",
+      "wishedOften_other": "{{name}} wird von {{count}} Mitschülern gewünscht, im Raum sitzen aber höchstens {{room}} direkt um einen Platz herum.",
       "andMore": "{{names}} und {{more}} weitere"
     },
     "criteria": {
@@ -553,7 +553,7 @@
       },
       "avoidConcentrationTogether": {
         "label": "Ablenkbarkeit",
-        "desc": "Schüler mit Konzentrationsschwierigkeiten trennen"
+        "desc": "Ablenkbare Schüler trennen"
       },
       "avoidShyAlone": {
         "label": "Schüchternheit",
@@ -589,15 +589,15 @@
       },
       "preferWindowSeats": {
         "label": "Fensterplätze",
-        "desc": "Schüler mit Wunsch nach Fensterplatz näher am Fenster platzieren"
+        "desc": "Schüler, die Fensterplätze bevorzugen, näher ans Fenster setzen"
       },
       "preferDoorSeats": {
         "label": "Türnähe",
-        "desc": "Schüler mit Wunsch nach Türnähe nahe an einer Tür platzieren"
+        "desc": "Schüler, die Türnähe bevorzugen, näher an eine Tür setzen"
       },
       "keepNeighbourSeatFree": {
         "label": "Freier Nachbarplatz",
-        "desc": "Den Platz neben Schülern, die ihn brauchen, frei lassen"
+        "desc": "Platz neben Schülern frei lassen, die ihn brauchen"
       },
       "seatLeftHandersLeft": {
         "label": "Linkshänder",
@@ -616,9 +616,9 @@
     "unavailable": {
       "considerWishPartners": "Kein Schüler hat einen Wunschpartner",
       "avoidConflictPartners": "Kein Schüler hat einen Distanzwunsch",
-      "avoidRestlessTogether": "Weniger als 2 Schüler sind als unruhig markiert",
-      "avoidConcentrationTogether": "Funktioniert erst ab 2 Schülern mit Konzentrationsproblemen – oder ab einem, wenn mindestens ein Schüler unruhig ist",
-      "avoidConcentrationNearRestless": "Funktioniert nur mit mindestens einem unruhigen und einem konzentrationsschwächeren Schüler",
+      "avoidRestlessTogether": "Weniger als zwei Schüler sind als unruhig markiert",
+      "avoidConcentrationTogether": "Funktioniert erst ab zwei ablenkbaren Schülern – oder ab einem, wenn mindestens ein Schüler unruhig ist",
+      "avoidConcentrationNearRestless": "Funktioniert nur mit mindestens einem unruhigen und einem ablenkbaren Schüler",
       "preferGenderMix": "Mindestens zwei verschiedene Geschlechter erforderlich",
       "avoidShyAlone": "Kein Schüler ist als schüchtern markiert",
       "performanceLevels": "Keine Schüler mit Leistungseinstufung vorhanden",
@@ -628,7 +628,7 @@
       "preferDoorSeats": "Kein Schüler bevorzugt Nähe zur Tür",
       "keepNeighbourSeatFree": "Kein Schüler braucht den Platz daneben frei",
       "seatLeftHandersLeft": "Kein Schüler ist Linkshänder",
-      "preferLanguageMixing": "Mindestens 2 verschiedene Sprachniveaus erforderlich",
+      "preferLanguageMixing": "Mindestens zwei verschiedene Sprachniveaus erforderlich",
       "distributeSocialRoles": "Keine Schüler mit sozialer Rolle vorhanden"
     }
   },
@@ -683,19 +683,19 @@
     "showPhotos": "Fotos anzeigen",
     "showClassInfo": "Zusätzliche Klasseninfos anzeigen",
     "showLegend": "Legende anzeigen",
-    "generatingCircle": "Sitzkreis wird erstellt…",
+    "generatingCircle": "Sitzkreis wird erstellt …",
     "circleStage": {
-      "initializing": "Sitzkreis wird vorbereitet…",
-      "analyzing": "Sitzplan wird analysiert…",
-      "arranging": "Schüler werden angeordnet…"
+      "initializing": "Sitzkreis wird vorbereitet …",
+      "analyzing": "Sitzplan wird analysiert …",
+      "arranging": "Schüler werden angeordnet …"
     },
     "cancelCircleGeneration": "Abbrechen",
     "printDownloadedInfo": "Pop-up blockiert - PDF wurde heruntergeladen. Bitte öffne die Datei zum Drucken.",
     "errors": {
       "printPreviewUnavailable": "Die Druckvorschau ist noch nicht bereit. Bitte warte einen Moment und versuche es erneut.",
       "printPreparationFailed": "Drucken konnte nicht vorbereitet werden. Bitte versuche es erneut.",
-      "tablePdfFailed": "Sitzplan PDF-Export fehlgeschlagen. Bitte versuche es erneut.",
-      "circlePdfFailed": "Sitzkreis PDF-Export fehlgeschlagen. Bitte versuche es erneut.",
+      "tablePdfFailed": "Export des Sitzplans fehlgeschlagen. Bitte versuche es erneut.",
+      "circlePdfFailed": "Export des Sitzkreises fehlgeschlagen. Bitte versuche es erneut.",
       "imagePreviewUnavailable": "Die Vorschau ist noch nicht bereit. Bitte warte einen Moment und versuche es erneut.",
       "pngFailed": "PNG-Export fehlgeschlagen. Bitte versuche es erneut.",
       "svgFailed": "SVG-Export fehlgeschlagen. Bitte versuche es erneut."
@@ -721,7 +721,7 @@
       "room": "Raum"
     },
     "badgeFamilies": "Merkmale auf dem Blatt",
-    "legendUnavailable": "Nur wenn Merkmalen oder Geschlechterfarben angezeigt werden.",
+    "legendUnavailable": "Nur wenn Merkmale oder Geschlechterfarben angezeigt werden.",
     "noteList": {
       "view": "Liste",
       "section": "Liste",
@@ -746,7 +746,7 @@
       },
       "pageOf": "Seite {{page}} von {{count}}",
       "errors": {
-        "pdfFailed": "Listen-PDF-Export fehlgeschlagen. Bitte versuche es erneut."
+        "pdfFailed": "Export der Liste fehlgeschlagen. Bitte versuche es erneut."
       }
     },
     "substitute": {
@@ -774,14 +774,14 @@
       "format": "Format",
       "formats": {
         "tentSmall": "Aufsteller, zwei je Seite",
-        "tentLarge": "Aufsteller, groß (quer)",
+        "tentLarge": "Aufsteller, groß",
         "badge": "Namensschilder, acht je Seite"
       },
       "foldHint": "Gestrichelt schneiden, gepunktet falten.",
       "cutHint": "An den gestrichelten Linien ausschneiden.",
       "font": "Schrift",
-      "loadFont": "Eigene Schrift laden …",
-      "replaceFont": "Andere Schrift laden …",
+      "loadFont": "Eigene Schrift laden",
+      "replaceFont": "Andere Schrift laden",
       "removeFont": "Eigene Schrift entfernen",
       "fontHint": "Eine eigene Schrift (TTF, OTF, WOFF, bis 2 MB) bleibt auf diesem Gerät und kommt ins Backup.",
       "look": "Gestaltung",
@@ -795,10 +795,10 @@
         "own": "Eigenes Bild",
         "none": "Keine"
       },
-      "loadImage": "Bild laden …",
-      "replaceImage": "Anderes Bild laden …",
+      "loadImage": "Bild laden",
+      "replaceImage": "Anderes Bild laden",
       "removeImage": "Bild entfernen",
-      "imageHint": "Ein Bild für alle Karten – eine Zeichnung oder das Zeichen der Klasse (PNG, JPEG oder WebP).",
+      "imageHint": "Ein Bild für alle Karten, z. B. das Klassentier (PNG, JPEG oder WebP).",
       "imageLoaded": "„{{name}}“ steht auf jeder Karte.",
       "paper": "Papier",
       "tones": {
@@ -830,9 +830,9 @@
         "fontTooLarge": "Die Schrift ist größer als 2 MB.",
         "notImage": "Diese Datei ist kein Bild im Format PNG, JPEG oder WebP.",
         "imageTooLarge": "Das Bild ist größer als 20 MB.",
-        "imageTooHeavy": "Das Bild ist auch verkleinert zu groß zum Speichern. Ein schlichteres Bild oder ein Foto als JPEG passt.",
+        "imageTooHeavy": "Das Bild ist auch verkleinert zu groß zum Speichern. Ein schlichteres Bild oder ein Foto als JPEG sollte passen.",
         "saveFailed": "Die Datei ließ sich nicht speichern.",
-        "pdfFailed": "Namensschilder-PDF-Export fehlgeschlagen. Bitte versuche es erneut."
+        "pdfFailed": "Export der Namensschilder fehlgeschlagen. Bitte versuche es erneut."
       }
     }
   },
@@ -860,7 +860,7 @@
     "autoMixRunning": "Automatisches Mischen läuft",
     "canvasLabel": "Sitzplan: {{occupied}} von {{total}} Plätzen belegt",
     "classDataChanged": "Klassendaten wurden geändert",
-    "classDataChangedHint": "Mische den Plan neu, damit die Änderungen in den Sitzplan übernommen werden.",
+    "classDataChangedHint": "Mische den Plan neu, damit die Änderungen übernommen werden.",
     "fulfillmentLabel": "Erfüllung",
     "hideNotice": "Hinweis ausblenden",
     "tablesChanged": "Die Tische haben sich geändert",
@@ -874,7 +874,7 @@
       "lengthenedHint_one": "{{count}} Name zur Unterscheidung verlängert",
       "lengthenedHint_other": "{{count}} Namen zur Unterscheidung verlängert",
       "identicalHint_one": "{{count}} Name kommt mehrfach vor",
-      "identicalHint_other": "{{count}} Namen sind identisch und nicht unterscheidbar"
+      "identicalHint_other": "{{count}} Namen kommen mehrfach vor"
     },
     "photoCollision": "Fotokollision",
     "photoModeAll": "An",
@@ -917,13 +917,13 @@
     "deleteNamedQuestion": "„{{name}}“ löschen?"
   },
   "circleStatus": {
-    "preparing": "Sitzkreis wird vorbereitet…",
-    "fromPlan": "Sitzkreis wird aus dem Sitzplan übernommen…"
+    "preparing": "Sitzkreis wird vorbereitet …",
+    "fromPlan": "Sitzkreis wird aus dem Sitzplan übernommen …"
   },
   "statisticsBadge": {
     "highlightOff": "Hervorhebung aus",
-    "highlighted_one": "Hervorgehoben: {{criterion}} — {{count}} offener Platz",
-    "highlighted_other": "Hervorgehoben: {{criterion}} — {{count}} offene Plätze",
+    "highlighted_one": "Hervorgehoben: {{criterion}} – {{count}} offener Platz",
+    "highlighted_other": "Hervorgehoben: {{criterion}} – {{count}} offene Plätze",
     "openLong_one": "offener Platz",
     "openLong_other": "offene Plätze",
     "openShort_one": "offen",
@@ -973,7 +973,7 @@
       "plan_openExport": "Exportansicht öffnen",
       "circle_toClassroom": "Zum Raum zurückkehren",
       "circle_toggleConnections": "Nachbarschafts-Verbindungen ein-/ausblenden",
-      "circle_moveStudent": "Schüler im Kreis mit der Tastatur aufnehmen, Platz wählen und absetzen (Esc bricht ab)",
+      "circle_moveStudent": "Schüler im Kreis mit der Tastatur aufnehmen, Platz wählen und absetzen (Abbruch: Esc)",
       "circle_saveCircle": "Sitzkreis speichern",
       "circle_openExport": "Exportansicht öffnen",
       "export_backToPlan": "Zurück zum Sitzplan",
@@ -994,7 +994,7 @@
       "library_undo": "Letzte Änderung rückgängig machen",
       "library_redo": "Letzte Änderung wiederherstellen",
       "library_back": "Zurück, wo du herkamst",
-      "plan_moveStudent": "Schüler mit der Tastatur aufnehmen, Platz wählen und absetzen (Esc bricht ab)",
+      "plan_moveStudent": "Schüler mit der Tastatur aufnehmen, Platz wählen und absetzen (Abbruch: Esc)",
       "present_back": "Zurück zum Sitzplan",
       "present_fullscreen": "Vollbild ein- und ausschalten",
       "present_pick": "„Wer kommt dran?“: jemanden ziehen",
@@ -1068,7 +1068,7 @@
   "demoClass": {
     "className": "Beispielklasse",
     "label": "Zum Ausprobieren",
-    "notes": "Erfundene Schüler mit Fotos. Du kannst die Klasse jederzeit über die Klassenauswahl löschen.",
+    "notes": "Erfundene Schüler mit Fotos.",
     "button": "Beispielklasse laden",
     "switchButton": "Zur Beispielklasse wechseln",
     "loading": "Beispielklasse wird angelegt …",
@@ -1103,7 +1103,7 @@
     "students": {
       "backup": {
         "title": "Daten sichern",
-        "body": "Unter „Backup“ exportierst du deine Daten verschlüsselt und stellst sie wieder her – auch in einem anderen Browser oder auf einem anderen Gerät. In Chrome und Edge sichert Klassenplan auf Wunsch auch täglich von selbst in einen Ordner."
+        "body": "Mit „Backup“ exportierst du deine Daten verschlüsselt und stellst sie wieder her – auch in einem anderen Browser oder auf einem anderen Gerät. In Chrome und Edge sichert Klassenplan auf Wunsch auch täglich von selbst in einen von dir ausgewählten Ordner."
       },
       "proceed": {
         "title": "Weiter zum Raum",
@@ -1183,7 +1183,7 @@
     },
     "teachersDay": "Heute ist Weltlehrertag: Danke für deine Arbeit!",
     "autoBackupWaiting": "Sicherung fortsetzen",
-    "autoBackupWaitingTitle": "Die automatische Sicherung wartet, bis du ihren Ordner wieder freigibst",
+    "autoBackupWaitingTitle": "Die automatische Sicherung wartet, bis du den Ordner wieder freigibst",
     "autoBackupFailed": "Sicherung fehlgeschlagen",
     "autoBackupFailedRetry": "Die automatische Sicherung ließ sich nicht schreiben – noch einmal versuchen"
   },
@@ -1217,7 +1217,7 @@
     "setupDouble": "Doppelplätze",
     "setupGroup4": "4er-Gruppen",
     "setupGroup6": "6er-Gruppen",
-    "setupRandom": "Zufällige Anordnung",
+    "setupRandom": "Zufällige Sitzordnung",
     "setupRandomDone": "{{name}}, zufällig aufgestellt",
     "setupComposed": "Zufällig zusammengestellt: {{zones}}",
     "zone": {
@@ -1255,7 +1255,7 @@
     "replaceTemplate": "Vorlage „{{name}}“ ersetzen",
     "rooms": "Räume",
     "newRoom": "Neuer Raum",
-    "openRoom": "Raum öffnen …",
+    "openRoom": "Raum öffnen",
     "roomName": "Name des Raums",
     "roomNameTaken": "Diesen Namen trägt schon ein Raum der Klasse.",
     "mixing": "Mischen",
@@ -1265,10 +1265,10 @@
     "inMixOffHint_other": "Bleiben beim Mischen leer. Von Hand kannst du trotzdem jemanden hierhin setzen.",
     "fillFromFront": "Von vorne besetzen",
     "fillFromFrontHint": "Gibt es mehr Plätze als Schüler, bleiben die hinteren frei.",
-    "setupChoose": "Aufstellung wählen …",
-    "openTemplate": "Vorlage öffnen …",
-    "openTemplateFile": "Raum aus Datei öffnen …",
-    "saveRoomFile": "Raum als Datei speichern …",
+    "setupChoose": "Sitzordnung wählen",
+    "openTemplate": "Vorlage öffnen",
+    "openTemplateFile": "Raum aus Datei öffnen",
+    "saveRoomFile": "Raum als Datei speichern",
     "share": "Teilen",
     "renameTemplateNamed": "„{{name}}“ umbenennen",
     "deleteTemplateNamed": "„{{name}}“ löschen",
@@ -1312,7 +1312,7 @@
     "save": "Plan speichern",
     "saveAsNew": "Als neuen Plan speichern",
     "untitled": "Neuer Plan",
-    "open": "Plan öffnen …",
+    "open": "Plan öffnen",
     "plans": "Pläne dieser Klasse",
     "state": {
       "saved": "Gespeichert am {{date}}",
@@ -1349,14 +1349,14 @@
       "skip": "Überspringen",
       "reset": "Von vorn",
       "already": "Schon dran gewesen",
-      "idle": "Tippe auf „Ziehen“ — {{waiting}} Schüler warten.",
+      "idle": "Tippe auf „Ziehen“ – {{waiting}} Schüler warten.",
       "remaining": "Noch {{remaining}} von {{total}} in dieser Runde",
       "emptyTitle": "Niemand zum Aufrufen",
       "emptyBody": "Lege zuerst eine Klasse mit Schülern an.",
       "help": {
         "round": {
           "title": "Eine Runde",
-          "body": "Jeder kommt einmal dran, bevor sich jemand wiederholt; dann beginnt die nächste Runde."
+          "body": "Jeder kommt einmal dran, bevor jemand zum zweiten Mal drankommt; dann beginnt die nächste Runde."
         },
         "skip": {
           "title": "Überspringen",
@@ -1364,7 +1364,7 @@
         },
         "reset": {
           "title": "Von vorn",
-          "body": "„Von vorn“ oder Esc beginnt eine neue Runde, die Leertaste zieht."
+          "body": "„Von vorn“ oder Esc beginnt eine neue Runde, die Leertaste zieht den nächsten Schüler."
         }
       }
     },
@@ -1378,7 +1378,7 @@
       "help": {
         "search": {
           "title": "Suchen",
-          "body": "Tippe einen Namen – bleibt nur einer übrig, öffnet er sich von selbst."
+          "body": "Gib einen Namen des Schülers ein."
         },
         "seat": {
           "title": "Platz",
@@ -1440,8 +1440,8 @@
       "replace": "{{name}} durch jemand anderen ersetzen",
       "open": "Frei",
       "fill": "Jemanden ziehen",
-      "shortfall_one": "Die Klasse hat {{total}} Schüler — {{count}} Platz bleibt frei.",
-      "shortfall_other": "Die Klasse hat {{total}} Schüler — {{count}} Plätze bleiben frei.",
+      "shortfall_one": "Die Klasse hat {{total}} Schüler – {{count}} Platz bleibt frei.",
+      "shortfall_other": "Die Klasse hat {{total}} Schüler – {{count}} Plätze bleiben frei.",
       "pdf": "PDF",
       "pdfTitle": "Dienste als PDF speichern",
       "sheet": {
@@ -1466,7 +1466,7 @@
         },
         "saved": {
           "title": "Gespeichert",
-          "body": "Die Dienste und die letzten 20 Runden bleiben bei der Klasse und sind Teil des Backups."
+          "body": "Die Dienste und die letzten 20 Runden werden gespeichert und sind Teil des Backups."
         }
       }
     },
@@ -1521,7 +1521,7 @@
     "neighboursHint": "Wähle einen Schüler: Die nächste Spalte zeigt, neben wem er saß – wer am häufigsten, zuerst.",
     "neighbourStudentHint": "Die nächste Spalte zeigt, neben wem {{name}} saß – wer am häufigsten, zuerst.",
     "nothingSelected": "Wähle links eine Klasse, einen Raum oder einen Plan.",
-    "mixesHint": "Klassenplan behält die letzten 20 Mischungen einer Klasse. Jede nennt den Raum, in dem sie entstand.",
+    "mixesHint": "Klassenplan behält die letzten 20 Mischungen der Klasse, jeweils mit dem Raum, in dem sie entstanden.",
     "templatesHint": "Vorlagen gelten für alle Klassen. Geöffnet wird eine Vorlage als neuer Raum der offenen Klasse.",
     "class": {
       "section": "Klasse",
@@ -1547,13 +1547,13 @@
       "seated": "Schüler im Plan",
       "seatedValue": "{{seated}} von {{total}}",
       "circleKept": "gespeichert",
-      "locks": "Feste Plätze",
+      "locks": "Gesperrte Plätze",
       "used": "Genutzt",
       "usage": "Nutzung",
       "usedHint": "Ein genutzter Plan zählt für die Nachbarschaften: Wer darin nebeneinandersaß, wird beim Mischen mit aktiviertem Kriterium „Wiederholung“ möglichst nicht wieder zusammengesetzt.",
       "detect": "Automatisch erkennen",
-      "detectOn": "Gilt für alle Pläne dieser Klasse: Ein Plan zählt als genutzt, sobald du ihn präsentierst, exportierst oder unter eigenem Namen speicherst.",
-      "detectOff": "Gilt für alle Pläne dieser Klasse: Es zählen nur Pläne, die du selbst als genutzt markierst.",
+      "detectOn": "Gilt für alle Pläne der Klasse: Ein Plan zählt als genutzt, sobald du ihn präsentierst, exportierst oder unter eigenem Namen speicherst.",
+      "detectOff": "Gilt für alle Pläne der Klasse: Es zählen nur Pläne, die du selbst als genutzt markierst.",
       "delete": "Plan löschen",
       "otherTables": "Dieser Plan hat andere Tische als „{{room}}“. Gehört er in einen eigenen Raum?"
     },
@@ -1582,21 +1582,21 @@
       "delete": "Voreinstellung löschen",
       "applied": "Voreinstellung „{{name}}“ übernommen.",
       "deleted": "Voreinstellung „{{name}}“ gelöscht.",
-      "standardHint": "„Standard“ bleibt, wie er ist – der Weg zurück zu den Grundeinstellungen. Ändern kannst du die anderen Voreinstellungen und deine eigenen."
+      "standardHint": "„Standard“ lässt sich nicht ändern – die anderen Voreinstellungen und deine eigenen schon."
     },
     "share": {
-      "savePreset": "Voreinstellung als Datei speichern …",
-      "openTemplate": "Raumvorlage aus Datei …",
-      "openPreset": "Voreinstellung aus Datei …",
+      "savePreset": "Voreinstellung als Datei speichern",
+      "openTemplate": "Raumvorlage aus Datei",
+      "openPreset": "Voreinstellung aus Datei",
       "templateFile": "Raumvorlage",
       "presetFile": "Voreinstellung",
       "saved": "„{{name}}“ als Datei gespeichert.",
       "templateQuestion": "Raumvorlage „{{name}}“ übernehmen?",
       "templateMeta": "Raumvorlage aus einer Datei",
-      "templateMessage": "Sie kommt zu deinen Raumvorlagen; was schon da ist, bleibt.",
+      "templateMessage": "Wird zu deinen Raumvorlagen hinzugefügt.",
       "presetQuestion": "Voreinstellung „{{name}}“ übernehmen?",
       "presetMeta": "Voreinstellung aus einer Datei",
-      "presetMessage": "Sie kommt zu deinen Voreinstellungen; was schon da ist, bleibt.",
+      "presetMessage": "Wird zu deinen Voreinstellungen hinzugefügt.",
       "take": "Übernehmen"
     },
     "undone": "Rückgängig gemacht.",
@@ -1606,7 +1606,7 @@
     "label": "Aktionen für „{{name}}“",
     "roomLabel": "Aktionen im Raum",
     "rename": "Umbenennen",
-    "saveAsTemplate": "Als Vorlage speichern …",
+    "saveAsTemplate": "Als Vorlage speichern",
     "keys": {
       "open": "Eingabetaste",
       "rename": "F2",

@@ -278,7 +278,7 @@ describe('AppSettingsMenu', () => {
     const user = await openMenu();
 
     const row = screen.getByRole('button', {
-      name: /Design wie das System|Theme as the system/i,
+      name: /System folgen|Follow the system/i,
     });
     expect(row).toHaveAttribute('aria-pressed', 'true');
 

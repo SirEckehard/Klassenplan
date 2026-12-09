@@ -108,7 +108,7 @@ test('a first visitor tries the sample class with the tours as a guide', async (
       'Klassen',
       'Beziehungen',
       'Schüler hinzufügen',
-      'Markieren',
+      'Merkmale markieren',
       'Schüler bearbeiten',
       'Bibliothek',
       'Daten sichern',

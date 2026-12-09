@@ -510,7 +510,7 @@ test(
     const mark = head(page).locator('svg.kp-mark');
     const startBox = await boxOf(mark);
 
-    await page.getByRole('link', { name: 'Plane jetzt deine Klasse!' }).click();
+    await page.getByRole('link', { name: 'Erstelle deine Sitzpläne!' }).click();
     await expect(page).toHaveURL(/\/generator$/);
     await expect.poll(async () => (await brandFlights(page)).length).toBe(1);
 
@@ -550,7 +550,7 @@ test('the logo jumps under reduced motion, and on the other pages', async ({
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await goInside(page, '/');
-  await page.getByRole('link', { name: 'Plane jetzt deine Klasse!' }).click();
+  await page.getByRole('link', { name: 'Erstelle deine Sitzpläne!' }).click();
   await expect(page).toHaveURL(/\/generator$/);
   await expect(gearInHead(page)).toBeVisible();
   expect(await brandFlights(page)).toEqual([]);

@@ -39,7 +39,7 @@ const isAbortError = (error: unknown): boolean =>
  * Provides a unified handler for the "Mix" button that:
  * - Refuses, as the layer switch does, while the room has fewer seats in the
  *   mix than the class has students: the plan layer is reached by other ways
- *   too ("Bibliothek", "Plan öffnen …", the history), and a mix would leave
+ *   too ("Bibliothek", "Plan öffnen", the history), and a mix would leave
  *   the students without a seat out unannounced
  * - Mixes with the settings as they are: with no criterion on, the session
  *   deals the students onto the seats at random (decision 0031)

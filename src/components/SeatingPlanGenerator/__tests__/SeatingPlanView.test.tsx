@@ -505,7 +505,7 @@ describe('SeatingPlanView', () => {
       // fulfilment.
       const slot = within(screen.getByTestId('status-slot'));
       expect(
-        slot.getByText(/Hervorgehoben: Türnähe — 2 offene Plätze/),
+        slot.getByText(/Hervorgehoben: Türnähe – 2 offene Plätze/),
       ).toBeInTheDocument();
       expect(
         slot.queryByRole('button', { name: /^(Erfüllung|Fulfilment)/ }),

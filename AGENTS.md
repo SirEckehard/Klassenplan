@@ -165,9 +165,17 @@ The help's topics (`src/components/help/workspaceHelpTopics.ts`,
 `pageHelpTopics.ts`) each name a key written out in full, its `.title` and
 `.body` beneath it, which `check:i18n` sees through that parent;
 `src/components/help/__tests__/helpTopics.test.ts` checks both languages. A
-topic is two or three words and one sentence about what the screen does not
-say by itself — a key goes into `utils/shortcuts.ts`, which the help lists
-under "Tastenkürzel".
+topic is two or three words and one or two short sentences about what the
+screen does not say by itself — a key goes into `utils/shortcuts.ts`, which the
+help lists under "Tastenkürzel".
+
+The German texts say „klicken“ for what the workspace does under a mouse and
+„tippen“ where a finger mostly works it — the projection at the board and
+„Markieren“ in the class list; where both are meant, „Fahre mit der Maus über
+… oder tippe es an“. Hovering is „fahren“, never „zeigen“ or „Mauszeiger“, and
+a badge is a „Merkmal-Symbol“, never an „Icon“. A label that opens a dialog or
+a file picker carries no „…“; only a state in progress does, after a space
+(„Wird gespeichert …“).
 
 ### Inline defaults
 

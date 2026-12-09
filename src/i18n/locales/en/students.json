@@ -202,11 +202,11 @@
     }
   },
   "roomPreference": {
-    "windowSeat": "Window Seat",
-    "doorProximity": "Near Door",
-    "windowTooltip": "Student prefers seats near the window",
-    "doorTooltip": "Student prefers seats near the door",
-    "freeNeighbourSeat": "Free Seat Beside",
+    "windowSeat": "Window seat",
+    "doorProximity": "Near door",
+    "windowTooltip": "Prefers seats by the window",
+    "doorTooltip": "Prefers seats near the door",
+    "freeNeighbourSeat": "Free seat beside",
     "freeNeighbourTooltip": "The seat right beside them stays free",
     "leftHanded": "Left-Handed",
     "leftHandedTooltip": "Nobody who writes with the right hand sits to their left"
@@ -245,12 +245,12 @@
     "placeholdersCapped_one": "Only 1 placeholder added: a class has at most {{max}} students.",
     "placeholdersCapped_other": "Only {{count}} placeholders added: a class has at most {{max}} students.",
     "emptyClassCsvHintPrefix": "If you are starting from scratch, use this ",
-    "emptyClassCsvHintSuffix": " and enter your students' names. Then click Import and upload the file.",
+    "emptyClassCsvHintSuffix": " and enter your students’ names. Then click “Import class list” and choose the file.",
     "emptyClassCsvNoDownload": "Or just look at what a finished class list can look like."
   },
   "listToolbar": {
     "searchLabel": "Search students",
-    "searchPlaceholder": "Search name…",
+    "searchPlaceholder": "Search name",
     "filterLabel": "Filter by attribute",
     "filters": {
       "all": "All students",

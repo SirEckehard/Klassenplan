@@ -47,7 +47,7 @@ const VIEWS = [
 
 const CARD_FORMATS = [
   { label: 'Aufsteller, zwei je Seite', slug: 'aufsteller' },
-  { label: 'Aufsteller, groß (quer)', slug: 'aufsteller-gross' },
+  { label: 'Aufsteller, groß', slug: 'aufsteller-gross' },
   { label: 'Namensschilder, acht je Seite', slug: 'schilder' },
 ] as const;
 
@@ -85,9 +85,7 @@ async function restoreFixture(page: Page): Promise<void> {
   await expect(restore).toBeHidden();
   // The photos are written last, after the students show: the page must not
   // be left before the import says it is done, or they are lost on the way.
-  await expect(
-    page.getByText('Daten wurden erfolgreich importiert.'),
-  ).toBeVisible();
+  await expect(page.getByText('Daten importiert.')).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Emma Becker im Inspektor öffnen' }),
   ).toBeVisible();

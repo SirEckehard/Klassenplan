@@ -434,7 +434,7 @@ test(
       });
 
       await expect(
-        page.getByText('Raum vorübergehend nicht verfügbar'),
+        page.getByText('Raum konnte nicht angezeigt werden'),
       ).toHaveCount(0);
       await expect(tables).toHaveCount(13);
     });

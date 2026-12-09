@@ -493,7 +493,7 @@ list is `PROJECT_LOCAL_STORAGE_KEYS` in `storageKeys.ts`. Groups:
    overwrites it, restorable the way a backup is (B2 of the review of
    November 2026). The switch to a key per class does so: `spg.classCollection`
    keeps its classes with `retiredAt`, and the backup menu offers "Stand vor
-   dem Update …" while they are there (`loadRetiredClasses`,
+   dem Update" while they are there (`loadRetiredClasses`,
    `restoreClassesFromBeforeUpdate`). Give the copy a `version` above the old
    one, so a window still on the old version writes nothing over it.
 

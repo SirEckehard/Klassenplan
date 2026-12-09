@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - On a phone, a long press in the class list no longer opens a cut-off card – the unfolded row explains the attributes
 - On a phone, the header shows the name of the open class
 - "Hand out duties" says beforehand how many students get a duty
+- Clearer, more consistent texts throughout the app
 
 ### Fixed
 

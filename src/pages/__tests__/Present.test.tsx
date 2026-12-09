@@ -166,7 +166,7 @@ describe('Present', () => {
     expect(screen.getByRole('slider')).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: /Ansicht zentrieren|Recentre and reset view/i,
+        name: /Ansicht zentrieren|Recentre view/i,
       }),
     ).toBeInTheDocument();
     // Default perspective is "student": teacher-only toggles stay hidden

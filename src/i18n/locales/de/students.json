@@ -202,11 +202,11 @@
     }
   },
   "roomPreference": {
-    "windowSeat": "Platz am Fenster",
-    "doorProximity": "Platz an der Tür",
-    "windowTooltip": "Schüler bevorzugt Plätze am Fenster",
-    "doorTooltip": "Schüler bevorzugt Plätze an der Tür",
-    "freeNeighbourSeat": "Platz daneben frei",
+    "windowSeat": "Fensterplatz",
+    "doorProximity": "Türnähe",
+    "windowTooltip": "Bevorzugt Plätze am Fenster",
+    "doorTooltip": "Bevorzugt Plätze in Türnähe",
+    "freeNeighbourSeat": "Freier Nachbarplatz",
     "freeNeighbourTooltip": "Der Platz direkt daneben bleibt frei",
     "leftHanded": "Linkshänder",
     "leftHandedTooltip": "Links daneben sitzt niemand, der mit rechts schreibt"
@@ -245,12 +245,12 @@
     "placeholdersCapped_one": "Nur 1 Platzhalter angelegt: Eine Klasse hat höchstens {{max}} Schüler.",
     "placeholdersCapped_other": "Nur {{count}} Platzhalter angelegt: Eine Klasse hat höchstens {{max}} Schüler.",
     "emptyClassCsvHintPrefix": "Wenn du bei null anfängst, nimm diese ",
-    "emptyClassCsvHintSuffix": " und trage die Namen deiner Schüler ein. Klicke dann auf Import und lade die Datei hoch.",
+    "emptyClassCsvHintSuffix": " und trage die Namen deiner Schüler ein. Klicke dann auf „Klassenliste importieren“ und wähle die Datei aus.",
     "emptyClassCsvNoDownload": "Oder sieh dir einfach an, wie eine fertige Klassenliste aussehen kann."
   },
   "listToolbar": {
     "searchLabel": "Schüler suchen",
-    "searchPlaceholder": "Name suchen…",
+    "searchPlaceholder": "Name suchen",
     "filterLabel": "Nach Merkmal filtern",
     "filters": {
       "all": "Alle Schüler",
@@ -393,7 +393,7 @@
     "namedCount_zero": "von niemandem genannt",
     "namedCount_one": "{{count}}× genannt",
     "namedCount_other": "{{count}}× genannt",
-    "noRelations": "Für diese Klasse ist noch kein Wunsch und kein Distanzpartner eingetragen.",
+    "noRelations": "Für diese Klasse ist noch kein Wunsch- und kein Distanzpartner eingetragen.",
     "noRelationsHint": "Wünsche kannst du für jeden Schüler im Inspektor unter „Soziales“ hinzufügen.",
     "nobody": "niemand",
     "rankedWish": "{{name}} ({{rank}}. Wunsch)",

@@ -2,26 +2,26 @@
   "save": {
     "error": "Your changes could not be saved. Klassenplan keeps trying – don't close the page yet.",
     "recovered": "Saving works again.",
-    "templateSuccess": "Template saved successfully.",
-    "templateError": "Error saving template."
+    "templateSuccess": "Template saved.",
+    "templateError": "Template could not be saved."
   },
   "delete": {
-    "templateSuccess": "Template deleted successfully",
-    "templateError": "Error deleting template"
+    "templateSuccess": "Template deleted.",
+    "templateError": "Template could not be deleted."
   },
   "template": {
-    "nameEmpty": "Template name cannot be empty",
-    "nameExists": "A template with this name already exists",
-    "renameSuccess": "Template renamed successfully",
-    "updateSuccess": "Template updated successfully",
-    "updateError": "Error updating template"
+    "nameEmpty": "The template’s name cannot be empty.",
+    "nameExists": "A template with this name already exists.",
+    "renameSuccess": "Template renamed.",
+    "updateSuccess": "Template updated.",
+    "updateError": "Template could not be updated."
   },
   "export": {
-    "error": "Export error",
-    "pdfError": "Error exporting PDF"
+    "error": "Export failed. Please try again.",
+    "pdfError": "PDF export failed. Please try again."
   },
   "import": {
-    "error": "Import error"
+    "error": "Import failed."
   },
   "backup": {
     "webCryptoExportError": "Secure backup not possible: your browser does not support encryption.",
@@ -29,7 +29,7 @@
     "exportNotRestorable": "Backup not created: it could not be restored. Please report this through \"Feedback\" under the gear at the top right.",
     "webCryptoImportError": "Decryption not possible: your browser does not support encryption.",
     "decryptFailed": "Decryption failed.",
-    "importSuccess": "Data imported successfully.",
+    "importSuccess": "Data imported.",
     "mergedClasses_one": "{{count}} class added from the backup.",
     "mergedClasses_other": "{{count}} classes added from the backup.",
     "mergedTemplates_one": "The backup's classes are already here; {{count}} template was added.",
@@ -49,13 +49,13 @@
     "unsupportedVersion": "Import failed. Backup version is not supported.",
     "invalidEncryptedPayload": "Import failed. Backup file is corrupted.",
     "invalidData": "Import failed. Backup contains invalid data.",
-    "mergeStateUnavailable": "Import failed. Merge not possible: current data state is unavailable.",
+    "mergeStateUnavailable": "Import failed. The existing data could not be loaded.",
     "tooManyStudents": "Import failed. A maximum of {{maxStudents}} students per class is allowed.",
     "tooManySeatingPlans": "Import failed. Limit for saved seating plans exceeded.",
-    "tooManyMixResults": "Import failed. Limit for mix history exceeded.",
+    "tooManyMixResults": "Import failed. Limit for saved mixes exceeded.",
     "tooManyTemplates": "Import failed. Limit for templates exceeded.",
     "tooManyLocks": "Import failed. Limit for locked seats exceeded.",
-    "tooManyCircleLayouts": "Import failed. Limit for circle layouts exceeded.",
+    "tooManyCircleLayouts": "Import failed. Limit for seating circles exceeded.",
     "tooManyRooms": "Import failed. Limit for rooms per class exceeded.",
     "invalidCircleData": "Import failed. Circle data is invalid.",
     "invalidPhotoData": "Import failed. Photo data is invalid.",
@@ -79,41 +79,41 @@
     "chunkFailed": "This part of the app couldn't be loaded. Reload the page to try again."
   },
   "generation": {
-    "error": "Error generating seating plan",
+    "error": "Could not create seating plan. Please try again.",
     "circleError": "Could not create seating circle. Please try again.",
-    "circleCancelled": "Seating circle creation was cancelled"
+    "circleCancelled": "Creating the seating circle was cancelled."
   },
   "validation": {
     "nameRequired": "Please enter a name.",
-    "fileTooLarge": "File is too large"
+    "fileTooLarge": "The file is too large."
   },
   "general": {
-    "updateError": "Error updating"
+    "updateError": "Update failed."
   },
   "class": {
-    "createError": "Could not create class",
-    "nameExists": "A class with this name already exists",
-    "updateError": "Could not update class",
-    "deleteSuccess": "Class deleted",
-    "deleteError": "Could not delete class",
-    "switchError": "Could not switch class",
+    "createError": "Could not create class.",
+    "nameExists": "A class with this name already exists.",
+    "updateError": "Could not update class.",
+    "deleteSuccess": "Class deleted.",
+    "deleteError": "Could not delete class.",
+    "switchError": "Could not switch class.",
     "switchUnsaved": "There were unsaved changes in the previous class – they have been saved.",
     "unnamed": "this class",
-    "activatedName": "Class {{name}} activated",
-    "createdActivatedName": "Class {{name}} created and activated",
-    "createdName": "Class {{name}} created",
-    "deletedName": "Class {{name}} deleted"
+    "activatedName": "Class {{name}} activated.",
+    "createdActivatedName": "Class {{name}} created and activated.",
+    "createdName": "Class {{name}} created.",
+    "deletedName": "Class {{name}} deleted."
   },
   "student": {
-    "nameEmpty": "Name cannot be empty",
-    "nameInvalid": "Invalid name",
-    "nameExists": "A student with this name already exists",
-    "maxReached": "Maximum number of students reached",
-    "addFirst": "Please add students first"
+    "nameEmpty": "The name cannot be empty.",
+    "nameInvalid": "Invalid name.",
+    "nameExists": "A student with this name already exists.",
+    "maxReached": "Maximum number of students reached.",
+    "addFirst": "Please add students first."
   },
   "csv": {
     "parseError": "“{{fileName}}” could not be read. Check that the file really is a table with commas as separators.",
-    "readError": "Error reading CSV file",
+    "readError": "The CSV file could not be read.",
     "fileTypeExcel": "“{{fileName}}” is an Excel file. Open it in Excel and save it as CSV via “File > Save as”.",
     "fileTypeSpreadsheet": "“{{fileName}}” is a spreadsheet, but not a CSV. Export it as CSV in your spreadsheet app and upload it again.",
     "fileTypeBackup": "“{{fileName}}” looks like a Klassenplan backup. Use “Backup” in the toolbar for it.",
@@ -135,29 +135,29 @@
     "partialImport": "Only {{imported}} of {{total}} students imported. More than {{max}} do not fit into one class.",
     "showExample": "Show example",
     "exportError": "CSV export failed. Please try again.",
-    "importedCount_one": "{{count}} student imported successfully",
-    "importedCount_other": "{{count}} students imported successfully",
-    "importedWithPreset_one": "Imported {{count}} student from {{vendor}} export",
-    "importedWithPreset_other": "Imported {{count}} students from {{vendor}} export",
+    "importedCount_one": "{{count}} student imported.",
+    "importedCount_other": "{{count}} students imported.",
+    "importedWithPreset_one": "Imported {{count}} student from {{vendor}} export.",
+    "importedWithPreset_other": "Imported {{count}} students from {{vendor}} export.",
     "encodingFallback": "“{{fileName}}” was read as a Windows file. Please check the accented characters in the list."
   },
   "seating": {
-    "seatsInsufficient": "Not enough seats for all students",
+    "seatsInsufficient": "Not enough seats for all students.",
     "seatLockedDrop": "This seat is locked.",
     "classroomNotSetup": "Please set up the classroom first.",
     "photoOverlap": "Student photos would overlap or extend beyond the room."
   },
   "plan": {
-    "noneToSave": "No seating plan to save",
-    "noneYet": "No seating plan yet — mix one on the plan layer first.",
-    "saveFailed": "Could not save seating plan",
-    "saved": "Seating plan “{{name}}” saved"
+    "noneToSave": "No seating plan to save.",
+    "noneYet": "No seating plan yet – mix one on the plan layer first.",
+    "saveFailed": "Could not save seating plan.",
+    "saved": "Seating plan “{{name}}” saved."
   },
   "mix": {
     "doesNotFit": "This mix no longer fits the tables of its room."
   },
   "data": {
-    "deleted": "All data has been deleted",
+    "deleted": "All data has been deleted.",
     "deleteError": "Could not delete data. Please use your browser's delete function.",
     "preferencesReset": "Your preferences have been reset because saved data was corrupted."
   },
@@ -166,10 +166,10 @@
   },
   "feature": {
     "notCopyable": "The board can't be copied.",
-    "boardReplaced": "There can only be one board because it defines the front of the room for the seating algorithm. The existing board was replaced – use the whiteboard for a second surface."
+    "boardReplaced": "There can only be one board because it defines the front of the room for mixing. The existing board was replaced – use the whiteboard for a second surface."
   },
   "planUsage": {
-    "recorded": "Noted as a seating chart in use – this improves repeat avoidance.",
+    "recorded": "Noted as a seating chart in use – so the same pairs sit together less often in the mix.",
     "recordedAction": "Just a test",
     "dismissed": "This seating chart will not be counted.",
     "reset": "Neighbourhoods reset – counting starts afresh now.",

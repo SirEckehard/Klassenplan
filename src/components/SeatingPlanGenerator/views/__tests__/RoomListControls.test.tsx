@@ -66,7 +66,7 @@ afterEach(() => {
 
 /** The button that opens the other rooms. */
 const roomMenu = () =>
-  screen.getByRole('button', { name: /^(Raum öffnen|Open a room) …$/ });
+  screen.getByRole('button', { name: /^(Raum öffnen|Open a room)$/ });
 
 /** The row that names a new room — beside the menu, not in it. */
 const newRoomButton = () =>
@@ -241,7 +241,7 @@ describe('RoomListControls', () => {
     render(<RoomListControls />);
 
     expect(
-      screen.queryByRole('button', { name: /^(Raum öffnen|Open a room) …$/ }),
+      screen.queryByRole('button', { name: /^(Raum öffnen|Open a room)$/ }),
     ).not.toBeInTheDocument();
     expect(newRoomButton()).toBeInTheDocument();
   });

@@ -13,7 +13,7 @@ import {
 import { roomProblems } from './roomRules';
 
 /*
- * "Zufällige Anordnung" (decision 0053): a room put together from zones. The
+ * "Zufällige Sitzordnung" (decision 0053): a room put together from zones. The
  * depth before the board is cut into one to three bands, each filled with a
  * pattern of its own, and the side walls may take quiet desks facing them.
  * Every candidate is checked against the room's rules (`roomProblems`): a

@@ -81,11 +81,11 @@ describe('MarkerReviewReminder', () => {
     expect(card()).not.toBeInTheDocument();
   });
 
-  it('notes the day on "Passt noch"', async () => {
+  it('notes the day on "Stimmen noch"', async () => {
     render(<MarkerReviewReminder />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: /^(Passt noch|Still right)$/i }),
+      screen.getByRole('button', { name: /^(Stimmen noch|Still right)$/i }),
     );
 
     expect(mocks.updateClassMetadata).toHaveBeenCalledWith('c1', {
@@ -93,18 +93,18 @@ describe('MarkerReviewReminder', () => {
     });
     // With one class there is nobody else to answer for.
     expect(
-      screen.queryByRole('button', { name: /Alle Klassen|all classes/i }),
+      screen.queryByRole('button', { name: /allen Klassen|all classes/i }),
     ).not.toBeInTheDocument();
   });
 
   // Review of 2026-11-14: most classes are made with the school year and
   // reach the review age together; one answer stands for all of them.
-  it('notes the day for every class on "Alle Klassen passen noch"', async () => {
+  it('notes the day for every class on "Stimmen in allen Klassen"', async () => {
     mocks.classIds = ['c1', 'c2', 'c3'];
     render(<MarkerReviewReminder />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: /Alle Klassen|all classes/i }),
+      screen.getByRole('button', { name: /allen Klassen|all classes/i }),
     );
 
     await vi.waitFor(() =>
@@ -121,7 +121,7 @@ describe('MarkerReviewReminder', () => {
     render(<MarkerReviewReminder />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: /Zur Klassenliste|class list/i }),
+      screen.getByRole('button', { name: /Überprüfen|class list/i }),
     );
 
     expect(mocks.handleStepChange).toHaveBeenCalledWith(1);

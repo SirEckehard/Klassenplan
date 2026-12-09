@@ -225,7 +225,7 @@ afterwards.
   carries what every layer needs, identical on every layer and on the export
   page: "Bibliothek" (a link to `/bibliothek`, marked as the current page there;
   the gear of the pages beside the app leads there too), "Klassenwerkzeuge" (one
-  menu for the four class-tool routes below), "Backup" (at its head a quiet line with when this browser last saved one, "automatisch" where the automatic backup did; export/import, and for 30 days after the switch to a key per class "Stand vor dem Update …", decision 0049, and in Chrome and Edge "Automatisch sichern …" — a folder and a password, then an encrypted file a day; set up, the row ends it at once with "Rückgängig" and names the folder, and after a failed write "Automatische Sicherung neu einrichten …" stands above it, decision 0050) and
+  menu for the four class-tool routes below), "Backup" (at its head a quiet line with when this browser last saved one, "automatisch" where the automatic backup did; export/import, and for 30 days after the switch to a key per class "Stand vor dem Update", decision 0049, and in Chrome and Edge "Automatisch sichern" — a folder and a password, then an encrypted file a day; set up, the row ends it at once with "Rückgängig" and names the folder, and after a failed write "Automatische Sicherung neu einrichten" stands above it, decision 0050) and
   "Unterstützen". On a narrow phone (below `sm`) the plan layer's foot starts
   with "Präsentieren", which its status bar has no room for beside "Exportieren"
   (`planPresent`); an iPad mini in portrait has room for both in the bar. The
@@ -371,14 +371,14 @@ afterwards.
   to type over: the template empty — its tables are arranged in a room opened
   from it and brought back with "Vorlage „…“ ersetzen", which its panel says
   while it has none —, the preset from the weights of "Standard".
-  "Raumvorlage aus Datei …" and "Voreinstellung aus Datei …", each after its
+  "Raumvorlage aus Datei" and "Voreinstellung aus Datei", each after its
   "Neue …", open the restore's file dialog, whose file's content decides what
   comes: a room
   template's or a preset's file (decision 0046) is added after a question that
   names what it brings, chosen in the columns and taken back by undo, and a
   backup is restored as from the toolbar's foot. A template with tables, an own
   preset and a changed shipped one are saved as such a file from their panel
-  ("Raum als Datei speichern …", "Voreinstellung als Datei speichern …" under
+  ("Raum als Datei speichern", "Voreinstellung als Datei speichern" under
   "Teilen"), which the status bar's line confirms. The page reads
   the inspector and `ClassDialogsProvider` itself, so it renders inside
   `ShellProviders` (`shell/AppShell.tsx`), whose `AppShell` then nests no second
@@ -502,7 +502,7 @@ afterwards.
   first one, and once a plan is open "Als neuen Plan speichern", which leaves
   the open plan as it was and keeps the stage beside it under a free name
   ("Deutsch (2)") for the header to rename; both share `usePlanSave`. "Plan
-  öffnen …" opens another saved plan of the class — the open room's first, each
+  öffnen" opens another saved plan of the class — the open room's first, each
   named with its room once the class has more than one, a plan of another room
   opening that room (`handleHistoryLoad`, as "Bibliothek" does); renaming and
   removing another plan stay in "Bibliothek". Last in the section stands how
@@ -816,7 +816,7 @@ afterwards.
   elements, or its tables and their seats. With nothing selected the panel is
   the room's own, headed by its name and renamed there, as the class is in the
   class layer's inspector; its first section ("Raum") leads to the class's other
-  rooms (`RoomListControls`): once the class has another, "Raum öffnen …", a
+  rooms (`RoomListControls`): once the class has another, "Raum öffnen", a
   menu shaped as the header's class menu (`InspectorMenuButton`) with every
   room, the open one checked, a pencil and a bin beside each — the removal asks
   first, takes the room's plans and mixes along and spares the open room and the
@@ -825,18 +825,18 @@ afterwards.
   (`useRoomSetup`), towards the wall the board hangs on: as many tables of one
   kind as the class needs, one of seven arrangements — each row with a small
   picture of the room it builds, greyed with the class size it seats where the
-  room has no space for the class — or "Zufällige Anordnung", which puts a room
+  room has no space for the class — or "Zufällige Sitzordnung", which puts a room
   together from zones under the room's rules and names them to a screen reader
   (decision 0053); rows in an empty room, a menu
-  ("Aufstellung wählen …") once tables stand; "Vorlagen" keeps
+  ("Sitzordnung wählen") once tables stand; "Vorlagen" keeps
   this room for other classes — named in a row of the panel, after the room,
   where a name a template already carries is not saved over by Enter but offers
   "Vorlage „…“ ersetzen" as a row of its own — and opens a kept one as a room of
   its own from a menu of the same shape, renamed and removed there too;
   "Teilen", a section of its own since a template stays in this browser
-  and a file leaves it, writes the room as a file ("Raum als Datei speichern …",
+  and a file leaves it, writes the room as a file ("Raum als Datei speichern",
   once tables stand) and adds a colleague's to the templates ("Raum aus Datei
-  öffnen …", decision 0046) (`RoomSetupSections`); the inspectors of a template
+  öffnen", decision 0046) (`RoomSetupSections`); the inspectors of a template
   and a preset in "Bibliothek" end with the same section. That is where a room is rebuilt, not a dialog over the
   canvas; Ctrl/⌘+E lets the selection go and leads there, below `lg` the
   inspector's switch in the status bar is the way there — no second button above
@@ -943,8 +943,8 @@ afterwards.
   column's fold. "Anleitung" is a list of topics, not of paragraphs
   (`HelpTopicList`; the topics in `components/help/workspaceHelpTopics.ts` and
   `pageHelpTopics.ts`): the icon the screen gives the thing, two or three words,
-  one sentence of at most two lines under them — only what the screen does not
-  say by itself. A key belongs in `utils/shortcuts.ts`, which the help lists
+  one or two short sentences under them — only what the screen does not say by
+  itself. A key belongs in `utils/shortcuts.ts`, which the help lists
   under "Tastenkürzel", not in a topic; the projection lists its own keys alone
   (`shortcutSectionsFor`), as it has no layers and no toolbar. Opening a
   student, the inspector's switch and a drawer the layer opens put it away;
@@ -970,7 +970,7 @@ afterwards.
   `ConfirmDialog`, which counts what goes (`confirmFacts`); for a class and for
   all data its row "Backup sichern" ends the question and starts the backup; a
   room with plans comes back afterwards as well, so its dialog only counts.
-  "Stand vor dem Update …" counts two states instead, now and from before,
+  "Stand vor dem Update" counts two states instead, now and from before,
   side by side (`comparison`, `compareClassFacts`): a row that differs stands
   in full ink with its difference, and a class only one of them holds is named
   below; the line under its title dates the copy by its newest change, which a

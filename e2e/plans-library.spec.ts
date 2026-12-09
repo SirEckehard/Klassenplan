@@ -343,7 +343,7 @@ test('a preset of your own is kept and found in "Bibliothek"', async ({
     );
 
     await inspector
-      .getByRole('button', { name: 'Als neue Voreinstellung speichern …' })
+      .getByRole('button', { name: 'Als neue Voreinstellung speichern' })
       .click();
     const name = inspector.getByRole('textbox', {
       name: 'Name der Voreinstellung',
@@ -460,7 +460,7 @@ test('"Bibliothek" adds a preset and a room template', async ({ page }) => {
     });
     await page
       .getByRole('complementary', { name: 'Bibliothek' })
-      .getByRole('button', { name: 'Raum als Datei speichern …' })
+      .getByRole('button', { name: 'Raum als Datei speichern' })
       .click();
     const downloading = page.waitForEvent('download');
     await page
@@ -472,7 +472,7 @@ test('"Bibliothek" adds a preset and a room template', async ({ page }) => {
     const file = await download.path();
 
     const choosing = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Raumvorlage aus Datei …' }).click();
+    await page.getByRole('button', { name: 'Raumvorlage aus Datei' }).click();
     await (await choosing).setFiles(file);
 
     const question = page.getByRole('dialog', {

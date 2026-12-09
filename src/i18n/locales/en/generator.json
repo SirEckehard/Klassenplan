@@ -8,65 +8,65 @@
       },
       "add": {
         "title": "Adding students",
-        "body": "One by one, as placeholders or from a CSV file – under “Add” and “Manage” in the toolbar."
+        "body": "One by one, as placeholders or from a CSV file – under “Add” or “Manage” in the toolbar."
       },
       "edit": {
         "title": "Editing a student",
-        "body": "A click on a student opens them in the inspector. All data stays on this device only."
+        "body": "Click a student and edit their attributes."
       },
       "partners": {
         "title": "Preferred and distance partners",
-        "body": "Up to three per student – the first one counts most."
+        "body": "Up to three per student – the one chosen first counts most."
       },
       "several": {
-        "title": "Editing several",
-        "body": "Select several students to edit them together."
+        "title": "Editing several students",
+        "body": "Select several students to edit them all at once."
       },
       "brush": {
-        "title": "Marking",
-        "body": "Choose an attribute under “Mark” at the top of the list and tap every student it applies to."
+        "title": "Marking attributes",
+        "body": "Choose an attribute under “Mark” above the list and tap every student it applies to."
       },
       "cards": {
         "title": "Attributes explained",
-        "body": "Point at an attribute, press and hold it or unfold its row to see what it means and what it does in the mix."
+        "body": "Hover over an attribute with the mouse or unfold the student’s row: you see what the attribute means and how much it counts in the mix right now."
       },
       "views": {
         "title": "Relationships",
-        "body": "“Relationships” in the toolbar shows every partner wish of the class at a glance."
+        "body": "“Relationships” in the toolbar shows every preferred and distance partner of the class at a glance."
       }
     },
     "layout": {
       "title": "Classroom",
       "setup": {
         "title": "Setting up the room",
-        "body": "With nothing selected, “Set up from scratch” in the inspector places tables for the whole class."
+        "body": "With nothing selected, “Set up from scratch” in the inspector places tables for the whole class – choose a kind of table or a seating arrangement."
       },
       "add": {
         "title": "Tables and room elements",
-        "body": "A click in “Add” puts one on a free spot – or you drag it into the room."
+        "body": "Drag tables and room elements from the toolbar into the room – or click them, and they stand on a free spot."
       },
       "move": {
         "title": "Moving and turning",
-        "body": "Drag the selection into place and turn it by its handle. Shift+click or a frame selects several."
+        "body": "Select tables and room elements – several with Shift+Click or a frame – and move or turn them."
       },
       "edit": {
         "title": "Editing",
-        "body": "Edit what is selected in the inspector or with a right-click – with a long press on a tablet or a phone."
+        "body": "Edit the selection in the inspector or with a right-click – with a long press on a touch screen."
       },
       "rooms": {
         "title": "Rooms",
-        "body": "A class can have several rooms: “New room” and “Open a room …” are in the inspector while nothing is selected."
+        "body": "Create several rooms per class: choose “New room” or open an existing one in the inspector."
       },
       "templates": {
         "title": "Templates",
-        "body": "Under “Templates” in the inspector you save the room for other classes or open a saved one."
+        "body": "Under “Templates” in the inspector you save the room for other classes or open a saved template."
       }
     },
     "plan": {
       "title": "Seating Plan",
       "criteria": {
         "title": "Criteria",
-        "body": "In the inspector you set how much each criterion matters – or pick a preset such as “Written test”."
+        "body": "In the inspector you set how much each criterion matters. Pick a preset or save your own."
       },
       "save": {
         "title": "Saving",
@@ -74,34 +74,34 @@
       },
       "feedback": {
         "title": "Plan feedback",
-        "body": "Before you mix a plan in use again, “Mix” asks how it went; you tap the tables where it did not work on the plan."
+        "body": "Before you mix a plan already in use again, you are asked how it went. Choose the tables where it did not work on the plan – whoever sat there stays apart longer in the mix."
       },
       "seats": {
         "title": "Swapping and locking seats",
-        "body": "Drag students to other seats. A seat's lock keeps its student out of the next mix."
+        "body": "Drag students to other seats. Click the lock on a seat to keep its student out of the mix."
       },
       "fulfilment": {
         "title": "Fulfilment",
-        "body": "“Fulfilment” in the status bar shows how well each criterion is met – a click on one marks the seats it concerns."
+        "body": "“Fulfilment” in the status bar shows how well the seating plan meets the criteria you set. A click on it shows the values per criterion, a click on a value marks the seats it concerns."
       },
       "badges": {
         "title": "Attributes",
-        "body": "Hover over or tap an icon on a seat: it explains itself and marks everyone who shares it."
+        "body": "Hover over an attribute icon with the mouse or tap it: you learn more, and every student with that attribute is marked."
       },
       "view": {
         "title": "View",
-        "body": "Under “View settings” you choose how names, photos and attributes appear; the legend is there too."
+        "body": "Under “View settings” you choose how names, photos and attributes appear. Under the attributes you also find a legend that explains them."
       }
     },
     "circle": {
       "title": "Seating Circle",
       "origin": {
         "title": "From the seating plan",
-        "body": "The circle is built from the seating plan. “Shuffle” orders it at random, “Align” brings it back."
+        "body": "The seating circle is built from the seating plan and keeps table neighbours side by side in the circle too. “Shuffle” orders it at random, “Align” lines it up with the seating plan again."
       },
       "seats": {
         "title": "Swapping and locking places",
-        "body": "Drag students to other places. The lock keeps students out of shuffling and aligning."
+        "body": "Drag students to other places. Click the lock on a place to keep its student out of the shuffle."
       },
       "connections": {
         "title": "Connections",
@@ -116,19 +116,19 @@
       "title": "Export",
       "views": {
         "title": "View",
-        "body": "In the toolbar you choose the seating plan or the circle, the “List” with room for notes, the sheet for a “Substitute” or “Name cards” for desk and jumper."
+        "body": "In the toolbar you choose the seating plan or the circle, the “List” with room for notes, the sheet for a “Substitute” or “Name cards”."
       },
       "sheetTitle": {
         "title": "Title",
-        "body": "A click on the title at the top of the inspector changes it for the export only, not the plan's name."
+        "body": "A click on the title at the top of the inspector changes it for the export only, not the plan’s saved name."
       },
       "format": {
         "title": "Page format",
-        "body": "Portrait or landscape; “From the back” turns the room for a desk at the back."
+        "body": "Portrait or landscape; “From the back” turns the room by 180° – for a desk at the back, for example."
       },
       "content": {
         "title": "Preview",
-        "body": "In the inspector you set how names appear and what the export shows – from photos to room elements."
+        "body": "In the inspector you set how names appear and what the export shows – from photos to room elements. The preview shows you the result."
       },
       "save": {
         "title": "Printing and saving",
@@ -146,8 +146,8 @@
         "body": "Switch attributes, photos, names, room and colors in the bar at the bottom."
       },
       "contrast": {
-        "title": "Contrast",
-        "body": "Black on white with strong lines – easy to read in a bright room."
+        "title": "Contrast mode",
+        "body": "Black on white with strong lines – easy to read even in a bright room."
       },
       "size": {
         "title": "Size",
@@ -155,7 +155,7 @@
       },
       "pick": {
         "title": "Who's next?",
-        "body": "Draws a random student and spotlights their seat – everyone gets a turn before anyone repeats."
+        "body": "Draws a random student and spotlights their seat – everyone gets a turn before anyone comes up a second time."
       },
       "absent": {
         "title": "Missing today",
@@ -163,34 +163,34 @@
       },
       "fullscreen": {
         "title": "Fullscreen",
-        "body": "The bar at the bottom slides away; point at or tap the bottom edge to bring it back."
+        "body": "The bar at the bottom slides away; move the mouse to the bottom edge or tap there to show it."
       }
     },
     "library": {
       "title": "Library",
       "columns": {
         "title": "Columns",
-        "body": "Your classes, room templates and presets are on the left, with what is saved in them."
+        "body": "The classes, room templates and presets are on the left."
       },
       "edit": {
         "title": "Editing",
-        "body": "In the inspector you rename the choice, move a plan or delete it – the arrows in the status bar take that back."
+        "body": "In the inspector you can rename, move or delete your selection – the arrows in the status bar undo it."
       },
       "open": {
         "title": "Opening",
-        "body": "“Open” at the bottom right takes the choice into the workspace, a room template as a new room of the class."
+        "body": "Open the selection in the current workspace, or a room template as a new room of the class."
       },
       "history": {
         "title": "History",
-        "body": "“Recent mixes” and “Neighbourhoods” show the last 20 mixes and who has sat side by side, across all rooms."
+        "body": "“Recent mixes” and “Neighbourhoods” show the last 20 mixes and who has sat side by side."
       },
       "add": {
         "title": "Creating",
-        "body": "Create classes, rooms, room templates and presets in the toolbar; “Room template from file …” and “Preset from file …” bring them in from a colleague’s file."
+        "body": "Create classes, rooms, room templates and presets in the toolbar. Room templates and presets can also be opened there from a file."
       },
       "share": {
         "title": "Sharing",
-        "body": "“Save room as a file …” and “Save preset as a file …” under “Sharing” in the inspector write a file without student data – for colleagues or another device."
+        "body": "“Save room as a file” and “Save preset as a file” under “Sharing” in the inspector save only the room or the preset – without student data."
       }
     }
   },
@@ -224,7 +224,7 @@
     "teacherView": "Teacher view",
     "teacherViewTitle": "Show the seating chart from the teacher's view",
     "studentView": "Student view",
-    "studentViewTitle": "Show the seating chart from the class's view – without attributes and photos",
+    "studentViewTitle": "Show the seating chart from the class’s view",
     "badges": "Attributes",
     "badgesTitle": "Show or hide student attribute icons",
     "photos": "Photos",
@@ -235,12 +235,12 @@
     "features": "Room",
     "featuresTitle": "Show or hide room elements (board, windows, doors, furniture)",
     "zoomTitle": "Zoom the view in or out",
-    "resetView": "Recentre and reset view",
+    "resetView": "Recentre view",
     "back": "Back",
     "backTitle": "Back to the seating plan (Alt/⌥+←)",
     "empty": "No seating chart to present yet.",
     "pick": "Who's next?",
-    "pickTitle": "Draw a random student – everyone gets one turn (Space)",
+    "pickTitle": "Draw a random student (Space)",
     "pickRemaining_one": "{{count}} left",
     "pickRemaining_other": "{{count}} left",
     "pickReset": "Reset the draw (Esc)",
@@ -248,7 +248,7 @@
     "fullscreenExitTitle": "Exit fullscreen (F)",
     "perspective": "View",
     "contrast": "Contrast",
-    "contrastTitle": "Contrast mode: black on white, thicker outlines",
+    "contrastTitle": "Contrast mode",
     "size": "Size",
     "planShort": "Plan",
     "circleShort": "Circle",
@@ -257,7 +257,7 @@
     "end": "End",
     "exit": "End the presentation",
     "groups": "Build groups",
-    "groupsTitle": "Draw groups from this class",
+    "groupsTitle": "Build groups from this class",
     "duties": "Duties",
     "dutiesTitle": "Hand out this class’s duties",
     "absent": {
@@ -268,7 +268,7 @@
       "count_other": "{{count}} missing today",
       "listTitle": "Shows who is missing today",
       "clear": "All here",
-      "clearTitle": "Everybody is back – the marks last for today only and are never stored"
+      "clearTitle": "Everybody is back"
     }
   },
   "mode": {
@@ -292,8 +292,8 @@
     "shuffleButton": "Shuffle randomly",
     "shuffleShort": "Shuffle",
     "showConnections": "Show connections",
-    "generatingTitle": "Generating seating circle…",
-    "generatingHint": "The seating circle is automatically created based on the table plan.",
+    "generatingTitle": "Creating seating circle",
+    "generatingHint": "The seating circle is created automatically from the seating plan.",
     "canvasLabel_one": "Seating circle with {{count}} student",
     "canvasLabel_other": "Seating circle with {{count}} students",
     "orderLabel": "Seating order in the circle",
@@ -301,7 +301,7 @@
     "inspector": {
       "tableNeighbors": {
         "title": "Table neighbours",
-        "none": "The seating plan has no table neighbours for the circle to keep together.",
+        "none": "The seating plan has no table neighbours for the circle to keep.",
         "allKept_one": "The pair sits side by side in the circle too.",
         "allKept_other": "All {{count}} pairs sit side by side in the circle too.",
         "noneKept_one": "The pair no longer sits side by side in the circle.",
@@ -355,8 +355,8 @@
     "eyebrow": "Review attributes",
     "stale_one": "The attributes of {{count}} student have not changed for more than {{weeks}} weeks.",
     "stale_other": "The attributes of {{count}} students have not changed for more than {{weeks}} weeks.",
-    "why": "Attributes describe how someone behaves right now, and children change. Do they still hold?",
-    "review": "To the class list",
+    "why": "Attributes describe how someone behaves right now. Do the students’ attributes still hold?",
+    "review": "Review",
     "confirm": "Still right",
     "confirmAll": "Still right for all classes",
     "confirmedAll_one": "Noted for {{count}} class: the attributes still hold.",
@@ -380,10 +380,10 @@
     "backup": "Backup",
     "exportBackup": "Export backup",
     "importBackup": "Import backup",
-    "beforeUpdate": "Data from before the update …",
-    "autoBackup": "Back up automatically …",
+    "beforeUpdate": "Data from before the update",
+    "autoBackup": "Back up automatically",
     "autoBackupStop": "Stop backing up automatically",
-    "autoBackupRenew": "Set up the automatic backup again …",
+    "autoBackupRenew": "Set up the automatic backup again",
     "autoBackupWhere": "In “{{folder}}”",
     "lastBackup": "Last backed up: {{when}}",
     "lastBackupAuto": "Last backed up: {{when}}, automatically",
@@ -398,7 +398,7 @@
     "neighbors": {
       "tab": "Neighbourhoods",
       "empty": "Nothing to evaluate yet.",
-      "emptyHint": "As soon as you present, print, export or name-save a seating chart, it is counted here. Mixing alone does not count.",
+      "emptyHint": "As soon as you present, print, export or name-save a seating chart, it is counted here.",
       "emptyHintManual": "Automatic detection is off for this class. Mark a plan as used in the library, and it counts.",
       "basis_one": "Based on {{count}} counted seating chart",
       "basis_other": "Based on {{count}} counted seating charts",
@@ -414,11 +414,11 @@
         "presented": "presented",
         "exported": "exported",
         "saved": "saved",
-        "edited": "rearranged by you",
-        "marked": "marked by you"
+        "edited": "rearranged",
+        "marked": "marked"
       },
       "reset": "Reset",
-      "resetTitle": "Forget all neighbourhoods so far and count afresh from now",
+      "resetTitle": "Forget all neighbourhoods and count afresh from now",
       "countingSince": "Counting since {{date}}.",
       "basisTitle": "Data behind this",
       "studentMeta_one": "next to {{count}} classmate",
@@ -488,8 +488,8 @@
       "changed": "{{name}} · changed",
       "adjusted": "adjusted",
       "allOff": "No criterion – the students are placed at random.",
-      "saveAs": "Save as preset …",
-      "saveAsNew": "Save as new preset …",
+      "saveAs": "Save as preset",
+      "saveAsNew": "Save as new preset",
       "keepChanges": "Save changes to “{{name}}”",
       "restore": "Restore original",
       "name": "Preset name",
@@ -518,7 +518,7 @@
       "offHint": "Plays no part in the mix.",
       "considerHint": "Taken into account where it fits.",
       "importantHint": "Counts clearly, but yields to what matters more.",
-      "essentialHint": "Takes precedence over the other criteria.",
+      "essentialHint": "Takes precedence over other criteria.",
       "groupLabel": "Importance: {{label}}",
       "optionLabel": "{{label}}: {{level}}"
     },
@@ -534,8 +534,8 @@
       "avoidGroup_one": "{{names}} have distance requests among each other, but there is only {{count}} table in the mix: not all of them can sit apart.",
       "avoidGroup_other": "{{names}} have distance requests among each other, but there are only {{count}} tables in the mix: not all of them can sit apart.",
       "wishMeetsAvoid": "{{wisher}} wishes for {{avoider}}, but {{avoider}} has a distance request for {{wisher}}: the distance request comes first.",
-      "wishedOften_one": "{{name}} is wished for by {{count}} classmate, but in this room at most {{room}} sit directly around anyone.",
-      "wishedOften_other": "{{name}} is wished for by {{count}} classmates, but in this room at most {{room}} sit directly around anyone.",
+      "wishedOften_one": "{{name}} is wished for by {{count}} classmate, but in this room at most {{room}} sit directly around a seat.",
+      "wishedOften_other": "{{name}} is wished for by {{count}} classmates, but in this room at most {{room}} sit directly around a seat.",
       "andMore": "{{names}} and {{more}} more"
     },
     "criteria": {
@@ -553,7 +553,7 @@
       },
       "avoidConcentrationTogether": {
         "label": "Distractibility",
-        "desc": "Separate students with concentration difficulties"
+        "desc": "Separate easily distracted students"
       },
       "avoidShyAlone": {
         "label": "Shyness",
@@ -589,15 +589,15 @@
       },
       "preferWindowSeats": {
         "label": "Window Seats",
-        "desc": "Place students who want a window seat nearer the window"
+        "desc": "Seat students who prefer window seats nearer the window"
       },
       "preferDoorSeats": {
         "label": "Door Proximity",
-        "desc": "Place students who want to sit near the door close to a door"
+        "desc": "Seat students who prefer to sit near the door closer to a door"
       },
       "keepNeighbourSeatFree": {
         "label": "Free Seat Beside",
-        "desc": "Keep the seat beside students who need it free"
+        "desc": "Keep the seat free beside students who need it"
       },
       "seatLeftHandersLeft": {
         "label": "Left-Handers",
@@ -616,8 +616,8 @@
     "unavailable": {
       "considerWishPartners": "No student has a preferred partner",
       "avoidConflictPartners": "No student has a distance request",
-      "avoidRestlessTogether": "Fewer than 2 students are marked as restless",
-      "avoidConcentrationTogether": "Only works from 2 students with concentration issues – or from one, if at least one student is restless",
+      "avoidRestlessTogether": "Fewer than two students are marked as restless",
+      "avoidConcentrationTogether": "Only works from two easily distracted students – or from one, if at least one student is restless",
       "avoidConcentrationNearRestless": "Only works with at least one restless and one easily distracted student",
       "preferGenderMix": "At least two different genders required",
       "avoidShyAlone": "No student is marked as shy",
@@ -628,7 +628,7 @@
       "preferDoorSeats": "No student prefers to sit near the door",
       "keepNeighbourSeatFree": "No student needs the seat beside them free",
       "seatLeftHandersLeft": "No student is left-handed",
-      "preferLanguageMixing": "At least 2 different language levels are required",
+      "preferLanguageMixing": "At least two different language levels are required",
       "distributeSocialRoles": "No students with a social role"
     }
   },
@@ -683,19 +683,19 @@
     "showPhotos": "Show photos",
     "showClassInfo": "Show additional class info",
     "showLegend": "Show legend",
-    "generatingCircle": "Creating seating circle…",
+    "generatingCircle": "Creating seating circle …",
     "circleStage": {
-      "initializing": "Preparing seating circle…",
-      "analyzing": "Analysing seating plan…",
-      "arranging": "Arranging students…"
+      "initializing": "Preparing seating circle …",
+      "analyzing": "Analysing seating plan …",
+      "arranging": "Arranging students …"
     },
     "cancelCircleGeneration": "Cancel",
     "printDownloadedInfo": "Pop-up blocked - PDF was downloaded. Please open the file to print.",
     "errors": {
       "printPreviewUnavailable": "The print preview is not ready yet. Please wait a moment and try again.",
       "printPreparationFailed": "Could not prepare printing. Please try again.",
-      "tablePdfFailed": "Seating plan PDF export failed. Please try again.",
-      "circlePdfFailed": "Seating circle PDF export failed. Please try again.",
+      "tablePdfFailed": "Seating plan export failed. Please try again.",
+      "circlePdfFailed": "Seating circle export failed. Please try again.",
       "imagePreviewUnavailable": "The preview is not ready yet. Please wait a moment and try again.",
       "pngFailed": "PNG export failed. Please try again.",
       "svgFailed": "SVG export failed. Please try again."
@@ -746,7 +746,7 @@
       },
       "pageOf": "Page {{page}} of {{count}}",
       "errors": {
-        "pdfFailed": "List PDF export failed. Please try again."
+        "pdfFailed": "List export failed. Please try again."
       }
     },
     "substitute": {
@@ -774,14 +774,14 @@
       "format": "Format",
       "formats": {
         "tentSmall": "Tent cards, two per page",
-        "tentLarge": "Tent card, large (landscape)",
+        "tentLarge": "Tent card, large",
         "badge": "Name badges, eight per page"
       },
       "foldHint": "Cut along the dashes, fold along the dots.",
       "cutHint": "Cut out along the dashed lines.",
       "font": "Font",
-      "loadFont": "Load own font …",
-      "replaceFont": "Load another font …",
+      "loadFont": "Load own font",
+      "replaceFont": "Load another font",
       "removeFont": "Remove own font",
       "fontHint": "An own font (TTF, OTF, WOFF, up to 2 MB) stays on this device and goes into the backup.",
       "look": "Design",
@@ -795,10 +795,10 @@
         "own": "Own picture",
         "none": "None"
       },
-      "loadImage": "Load picture …",
-      "replaceImage": "Load another picture …",
+      "loadImage": "Load picture",
+      "replaceImage": "Load another picture",
       "removeImage": "Remove picture",
-      "imageHint": "One picture for every card – a drawing or the class's sign (PNG, JPEG or WebP).",
+      "imageHint": "One picture for every card, such as the class mascot (PNG, JPEG or WebP).",
       "imageLoaded": "“{{name}}” is on every card.",
       "paper": "Paper",
       "tones": {
@@ -830,9 +830,9 @@
         "fontTooLarge": "The font is larger than 2 MB.",
         "notImage": "This file is no picture in PNG, JPEG or WebP format.",
         "imageTooLarge": "The picture is larger than 20 MB.",
-        "imageTooHeavy": "Even made smaller, the picture is too large to keep. A simpler picture or a photo as JPEG fits.",
+        "imageTooHeavy": "Even made smaller, the picture is too large to keep. A simpler picture or a photo as JPEG should fit.",
         "saveFailed": "The file could not be saved.",
-        "pdfFailed": "Name card PDF export failed. Please try again."
+        "pdfFailed": "Name card export failed. Please try again."
       }
     }
   },
@@ -860,7 +860,7 @@
     "autoMixRunning": "Automatic mix in progress",
     "canvasLabel": "Seating plan: {{occupied}} of {{total}} seats taken",
     "classDataChanged": "Class data has been changed",
-    "classDataChangedHint": "Mix the plan again so the changes make it into the seating plan.",
+    "classDataChangedHint": "Mix the plan again to apply the changes.",
     "fulfillmentLabel": "Fulfilment",
     "hideNotice": "Hide notice",
     "tablesChanged": "The tables have changed",
@@ -874,7 +874,7 @@
       "lengthenedHint_one": "{{count}} name lengthened to tell it apart",
       "lengthenedHint_other": "{{count}} names lengthened to tell them apart",
       "identicalHint_one": "{{count}} name appears more than once",
-      "identicalHint_other": "{{count}} names are identical and cannot be told apart"
+      "identicalHint_other": "{{count}} names appear more than once"
     },
     "photoCollision": "Photo collision",
     "photoModeAll": "On",
@@ -917,13 +917,13 @@
     "deleteNamedQuestion": "Delete “{{name}}”?"
   },
   "circleStatus": {
-    "preparing": "Preparing seating circle…",
-    "fromPlan": "Adopting seating circle from the seating plan…"
+    "preparing": "Preparing seating circle …",
+    "fromPlan": "Adopting seating circle from the seating plan …"
   },
   "statisticsBadge": {
     "highlightOff": "Highlighting off",
-    "highlighted_one": "Highlighted: {{criterion}} — {{count}} seat short",
-    "highlighted_other": "Highlighted: {{criterion}} — {{count}} seats short",
+    "highlighted_one": "Highlighted: {{criterion}} – {{count}} seat short",
+    "highlighted_other": "Highlighted: {{criterion}} – {{count}} seats short",
     "openLong_one": "seat short",
     "openLong_other": "seats short",
     "openShort_one": "short",
@@ -973,7 +973,7 @@
       "plan_openExport": "Open Export view",
       "circle_toClassroom": "Return to Room",
       "circle_toggleConnections": "Show/Hide neighbor connections",
-      "circle_moveStudent": "Pick up a student in the circle with the keyboard, choose the place and put them down (Esc cancels)",
+      "circle_moveStudent": "Pick up a student in the circle with the keyboard, choose the place and put them down (Cancel: Esc)",
       "circle_saveCircle": "Save Seating Circle",
       "circle_openExport": "Open Export view",
       "export_backToPlan": "Back to Seating Plan",
@@ -994,7 +994,7 @@
       "library_undo": "Undo the last change",
       "library_redo": "Redo the last change",
       "library_back": "Back to where you came from",
-      "plan_moveStudent": "Pick up a student with the keyboard, choose the seat and put them down (Esc cancels)",
+      "plan_moveStudent": "Pick up a student with the keyboard, choose the seat and put them down (Cancel: Esc)",
       "present_back": "Back to the seating plan",
       "present_fullscreen": "Switch fullscreen on and off",
       "present_pick": "“Who's next?”: draw someone",
@@ -1068,7 +1068,7 @@
   "demoClass": {
     "className": "Sample class",
     "label": "For trying out",
-    "notes": "Invented students with photos. You can delete this class at any time from the class switcher.",
+    "notes": "Invented students with photos.",
     "button": "Load sample class",
     "switchButton": "Switch to sample class",
     "loading": "Creating sample class …",
@@ -1183,7 +1183,7 @@
     },
     "teachersDay": "Today is World Teachers' Day: thank you for your work!",
     "autoBackupWaiting": "Resume backup",
-    "autoBackupWaitingTitle": "The automatic backup waits until you allow its folder again",
+    "autoBackupWaitingTitle": "The automatic backup waits until you allow the folder again",
     "autoBackupFailed": "Backup failed",
     "autoBackupFailedRetry": "The automatic backup could not be written – try again"
   },
@@ -1217,7 +1217,7 @@
     "setupDouble": "Double seats",
     "setupGroup4": "Groups of 4",
     "setupGroup6": "Groups of 6",
-    "setupRandom": "Random arrangement",
+    "setupRandom": "Random seating arrangement",
     "setupRandomDone": "{{name}}, set up at random",
     "setupComposed": "Put together at random: {{zones}}",
     "zone": {
@@ -1255,7 +1255,7 @@
     "replaceTemplate": "Replace template “{{name}}”",
     "rooms": "Rooms",
     "newRoom": "New room",
-    "openRoom": "Open a room …",
+    "openRoom": "Open a room",
     "roomName": "Name of the room",
     "roomNameTaken": "A room of this class already has this name.",
     "mixing": "Mixing",
@@ -1265,10 +1265,10 @@
     "inMixOffHint_other": "Stay empty when mixing. You can still seat someone here by hand.",
     "fillFromFront": "Fill from the front",
     "fillFromFrontHint": "With more seats than students, the seats at the back stay free.",
-    "setupChoose": "Choose a layout …",
-    "openTemplate": "Open a template …",
-    "openTemplateFile": "Open a room from file …",
-    "saveRoomFile": "Save room as a file …",
+    "setupChoose": "Choose a seating arrangement",
+    "openTemplate": "Open a template",
+    "openTemplateFile": "Open a room from file",
+    "saveRoomFile": "Save room as a file",
     "share": "Sharing",
     "renameTemplateNamed": "Rename “{{name}}”",
     "deleteTemplateNamed": "Delete “{{name}}”",
@@ -1312,7 +1312,7 @@
     "save": "Save plan",
     "saveAsNew": "Save as new plan",
     "untitled": "New plan",
-    "open": "Open a plan …",
+    "open": "Open a plan",
     "plans": "Plans of this class",
     "state": {
       "saved": "Saved on {{date}}",
@@ -1349,14 +1349,14 @@
       "skip": "Skip",
       "reset": "Start over",
       "already": "Already had a turn",
-      "idle": "Press \"Draw\" — {{waiting}} students are waiting.",
+      "idle": "Press \"Draw\" – {{waiting}} students are waiting.",
       "remaining": "{{remaining}} of {{total}} left in this round",
       "emptyTitle": "Nobody to call on",
       "emptyBody": "Create a class with students first.",
       "help": {
         "round": {
           "title": "One round",
-          "body": "Everyone gets one turn before anyone repeats; then the next round starts."
+          "body": "Everyone gets one turn before anyone comes up a second time; then the next round starts."
         },
         "skip": {
           "title": "Skip",
@@ -1364,7 +1364,7 @@
         },
         "reset": {
           "title": "Start over",
-          "body": "“Start over” or Esc begins a new round, Space draws."
+          "body": "“Start over” or Esc begins a new round, Space draws the next student."
         }
       }
     },
@@ -1378,7 +1378,7 @@
       "help": {
         "search": {
           "title": "Searching",
-          "body": "Type a name – once only one is left, it opens by itself."
+          "body": "Type in a student’s name."
         },
         "seat": {
           "title": "Seat",
@@ -1440,8 +1440,8 @@
       "replace": "Replace {{name}} with someone else",
       "open": "Open",
       "fill": "Draw someone",
-      "shortfall_one": "The class has {{total}} students — {{count}} place stays open.",
-      "shortfall_other": "The class has {{total}} students — {{count}} places stay open.",
+      "shortfall_one": "The class has {{total}} students – {{count}} place stays open.",
+      "shortfall_other": "The class has {{total}} students – {{count}} places stay open.",
       "pdf": "PDF",
       "pdfTitle": "Save duties as a PDF",
       "sheet": {
@@ -1466,7 +1466,7 @@
         },
         "saved": {
           "title": "Saved",
-          "body": "The duties and the last 20 rounds stay with the class and are part of the backup."
+          "body": "The duties and the last 20 rounds are saved and are part of the backup."
         }
       }
     },
@@ -1521,7 +1521,7 @@
     "neighboursHint": "Choose a student: the next column shows whom they sat next to, most often first.",
     "neighbourStudentHint": "The next column shows whom {{name}} sat next to, most often first.",
     "nothingSelected": "Choose a class, a room or a plan on the left.",
-    "mixesHint": "Klassenplan keeps the last 20 mixes of a class. Each names the room it was made in.",
+    "mixesHint": "Klassenplan keeps the last 20 mixes of the class, each with the room it was made in.",
     "templatesHint": "Templates belong to every class. A template opens as a new room of the open class.",
     "class": {
       "section": "Class",
@@ -1582,21 +1582,21 @@
       "delete": "Delete preset",
       "applied": "Preset “{{name}}” applied.",
       "deleted": "Preset “{{name}}” deleted.",
-      "standardHint": "“Default” stays as it is – the way back to the basic settings. You can change the other presets and your own."
+      "standardHint": "“Default” cannot be changed – the other presets and your own can."
     },
     "share": {
-      "savePreset": "Save preset as a file …",
-      "openTemplate": "Room template from file …",
-      "openPreset": "Preset from file …",
+      "savePreset": "Save preset as a file",
+      "openTemplate": "Room template from file",
+      "openPreset": "Preset from file",
       "templateFile": "Room template",
       "presetFile": "Preset",
       "saved": "“{{name}}” saved as a file.",
       "templateQuestion": "Add room template “{{name}}”?",
       "templateMeta": "Room template from a file",
-      "templateMessage": "It joins your room templates; what is already there stays.",
+      "templateMessage": "It is added to your room templates.",
       "presetQuestion": "Add preset “{{name}}”?",
       "presetMeta": "Preset from a file",
-      "presetMessage": "It joins your presets; what is already there stays.",
+      "presetMessage": "It is added to your presets.",
       "take": "Add"
     },
     "undone": "Undone.",
@@ -1606,7 +1606,7 @@
     "label": "Actions for “{{name}}”",
     "roomLabel": "Actions in the room",
     "rename": "Rename",
-    "saveAsTemplate": "Save as template …",
+    "saveAsTemplate": "Save as template",
     "keys": {
       "open": "Enter",
       "rename": "F2",

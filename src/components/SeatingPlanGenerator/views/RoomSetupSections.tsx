@@ -662,7 +662,7 @@ function RoomNameRow({
 
 /**
  * The rooms of the class (decision 0024), inside the room's own section under
- * its name: once the class has another room, "Raum öffnen …", a menu shaped as
+ * its name: once the class has another room, "Raum öffnen", a menu shaped as
  * the header's class menu: every room, the open one checked, a click opening a
  * room as it was left, a pencil renaming it here in the panel and a bin
  * removing it. Removing takes the room's plans and mixes along, so it asks

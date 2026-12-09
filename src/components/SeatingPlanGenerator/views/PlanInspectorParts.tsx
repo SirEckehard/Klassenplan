@@ -265,7 +265,7 @@ function PlanFeedbackOnStage() {
  * one. "Als neuen Plan speichern" leaves the open plan as it was and keeps
  * the stage beside it under a free name, which the heading then renames.
  *
- * "Plan öffnen …" is shaped as the room's "Raum öffnen …": the saved plans
+ * "Plan öffnen" is shaped as the room's "Raum öffnen": the saved plans
  * of the class, the open room's first and the open one checked; once the
  * class has more than one room, each names its own, and a plan of another
  * room opens that room (`handleHistoryLoad`). Renaming and removing another

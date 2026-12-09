@@ -5,21 +5,21 @@
     "heroDescription": "Built from everyday school life & with feedback from teachers.",
     "heroBadge": "Free, no ads & open source.",
     "heroBadgeTooltip": "Go to Support",
-    "ctaButton": "Plan your class now!",
+    "ctaButton": "Create your seating plans!",
     "faqLink": "FAQ",
     "contactLink": "Send a message",
     "layers": {
       "eyebrow": "How it works",
       "title": "Everything at a glance",
       "intro": "Class list, classroom and seating plan.",
-      "classText": "Type in your students or import an existing CSV file of your class. You set attributes quickly by answering questions such as {{question}}",
+      "classText": "Type in your students or import an existing spreadsheet (CSV) of your class. You set attributes quickly by answering questions, such as {{question}}",
       "roomText": "With {{setup}} you furnish the classroom in one click, or you arrange it freely the way you want. Add a teacher's desk, windows, doors and more.",
       "planText": "Mix, adjust by hand, lock seats – and create the matching seating circle automatically."
     },
     "criteria": {
       "eyebrow": "What the plan considers",
       "title": "A wide range of criteria for every class",
-      "intro": "Choose the right attributes for each student – and the seating plan takes your preferences into account.",
+      "intro": "Choose the matching attributes for each student – and the seating plan takes them into account according to your preferences.",
       "historyGroup": "History"
     },
     "tools": {
@@ -28,10 +28,10 @@
       "intro": "Klassenplan helps you beyond the seating plan too – from the first day of school to a substitute lesson.",
       "cards": "Print cards to stand on the desk or to wear, with pictures, colors and writing lines for first graders.",
       "nameGame": "Learn your students' names playfully with a photo quiz and memory.",
-      "whoIsNext": "Call on students at random – everyone has a turn before anyone comes up again.",
+      "whoIsNext": "Let students be picked at random – everyone has a turn before anyone comes up a second time.",
       "groups": "Split the class into groups of the size you choose and keep distance partners apart where possible.",
       "duties": "Hand out class duties such as board or sweeping duty fairly in turn.",
-      "seatFinder": "For better orientation: type in a student's name and see where they sit and next to whom."
+      "seatFinder": "For better orientation: type in a student’s name and see at once where they sit and next to whom."
     },
     "why": {
       "eyebrow": "Why Klassenplan",
@@ -68,7 +68,7 @@
     "schema": {
       "name": "Klassenplan – Seating Chart Generator",
       "featureAlgorithm": "Smart mixing algorithm",
-      "featureCriteria": "Pedagogical criteria (concentration, restlessness, preferred partners)",
+      "featureCriteria": "Pedagogical criteria (e.g. concentration, restlessness, preferred partners)",
       "featurePdfExport": "PDF export",
       "featureCsvImport": "CSV import",
       "featurePrivacy": "Privacy-friendly – all data stays local in the browser"
@@ -142,7 +142,7 @@
     },
     "disclaimer": {
       "title": "What seating plans can achieve – and what they can't?",
-      "body": "Klassenplan is a tool to support your teaching practice, not a replacement for it. Research shows that seating arrangements have a small but measurable effect on learning behavior.",
+      "body": "Klassenplan is a tool to support your teaching practice, not a replacement for it. Research shows that seating plans have a small but measurable effect on learning behavior.",
       "callToAction": "The seating plans created by Klassenplan are starting points, not finished solutions. Your pedagogical assessment is decisive."
     },
     "allgemein": {
@@ -340,11 +340,11 @@
       },
       "rooms": {
         "q": "Can a class have several seating plans – say, one for the science lab?",
-        "a": "Yes. A class can have several rooms, and every room keeps its own tables and plans. For the lab, add a new room with “New room” under “Room” in the room layer, or open a saved room under “Templates” – it then becomes a room of the class. Set up the tables there, mix, and save the plan. With “Open a room …” you switch between the rooms; each opens as you left it, with its seating and locked seats. A saved plan opens its room along with it."
+        "a": "Yes. A class can have several rooms, and every room keeps its own tables and plans. For the lab, add a new room with “New room” under “Room” in the room layer, or open a saved room under “Templates” – it then becomes a room of the class. Set up the tables there, mix, and save the plan. With “Open a room” you switch between the rooms; each opens as you left it, with its seating plan and locked seats. A saved plan opens its room along with it."
       },
       "share": {
         "q": "How do I pass a room or a preset on to colleagues?",
-        "a": "Save a room on the room layer with “Save room as a file …” under “Sharing” in the inspector. In the library, choose a room template or preset and tap “Save room as a file …” or “Save preset as a file …” in the inspector. The file ends in .klassenplan and holds no student data, so it is not encrypted – you can send it by email or through the school cloud. Whoever receives it opens it in the library with “Room template from file …” or “Preset from file …”, a room template also on the room layer with “Open a room from file …”, or like a backup; Klassenplan shows what it holds and adds it beside what is already there. If something there has the same name, the new one gets a number, such as “Room 204 (2)”."
+        "a": "Save a room on the room layer with “Save room as a file” under “Sharing” in the inspector. In the library, choose a room template or preset and tap “Save room as a file” or “Save preset as a file” in the inspector. The file ends in .klassenplan and holds no student data, so it is not encrypted – you can send it by email or through the school cloud. Whoever receives it opens it in the library with “Room template from file” or “Preset from file”, a room template also on the room layer with “Open a room from file”, or like a backup; Klassenplan shows what it holds and adds it beside what is already there. If something there has the same name, the new one gets a number, such as “Room 204 (2)”."
       }
     },
     "settings": {
@@ -507,7 +507,7 @@
       "description": "How data is stored locally, how backups work and how to move to a new device.",
       "where": {
         "q": "Where is my data stored?",
-        "a": "All data is stored in the browser (IndexedDB for core data, localStorage for settings). There is no cloud, no account, and no server synchronization. Your data stays on your device. After the update that changes how classes are stored, Klassenplan also keeps the data from before for 30 days (under “Backup” → “Data from before the update …”). What you delete in that time stays in this copy until then; “Clear all data” removes it too."
+        "a": "All data is stored in the browser (IndexedDB for core data, localStorage for settings). There is no cloud, no account, and no server synchronization. Your data stays on your device. After the update that changes how classes are stored, Klassenplan also keeps the data from before for 30 days (under “Backup” → “Data from before the update”). What you delete in that time stays in this copy until then; “Clear all data” removes it too."
       },
       "loss": {
         "q": "Can my data simply disappear?",
@@ -523,7 +523,7 @@
       },
       "auto": {
         "q": "Can Klassenplan back up by itself?",
-        "a": "Yes, in Chrome and Edge on a computer. Under “Backup” → “Back up automatically …” you choose a folder once – on your computer, in OneDrive or on a network drive – and a password. From then on Klassenplan saves an encrypted backup there once a day after something changed and keeps the newest seven. When Klassenplan runs in a browser tab, the browser asks for the folder again after a restart; the status bar then shows “Resume backup”. A forgotten password cannot be recovered. You bring such a file back like any backup, with “Import backup”. Firefox and Safari cannot write into a folder; there Klassenplan reminds you to back up by hand. If your school computer deletes the browser profile when you sign out, this setup goes with the classes: bring the newest backup back with “Import backup” and set the backup up again. For good, only a profile that is kept helps there – ask your school’s IT about it."
+        "a": "Yes, in Chrome and Edge on a computer. Under “Backup” → “Back up automatically” you choose a folder once – on your computer, in OneDrive or on a network drive – and a password. From then on Klassenplan saves an encrypted backup there once a day after something changed and keeps the newest seven. When Klassenplan runs in a browser tab, the browser asks for the folder again after a restart; the status bar then shows “Resume backup”. A forgotten password cannot be recovered. You bring such a file back like any backup, with “Import backup”. Firefox and Safari cannot write into a folder; there Klassenplan reminds you to back up by hand. If your school computer deletes the browser profile when you sign out, this setup goes with the classes: bring the newest backup back with “Import backup” and set the backup up again. For good, only a profile that is kept helps there – ask your school’s IT about it."
       },
       "deviceChange": {
         "q": "How do I move my classes to a new device?",
@@ -537,7 +537,7 @@
       },
       "frequency": {
         "q": "How often should I make a backup?",
-        "a": "For example after creating a class or after setting up and saving a classroom. Klassenplan reminds you once your last backup is more than 30 days old. You can postpone that reminder or switch it off for good via “Stop reminding me”. In Chrome and Edge, “Back up automatically …” can do it for you every day."
+        "a": "For example after creating a class or after setting up and saving a classroom. Klassenplan reminds you once your last backup is more than 30 days old. You can postpone that reminder or switch it off for good via “Stop reminding me”. In Chrome and Edge, “Back up automatically” can do it for you every day."
       },
       "update": {
         "q": "What happens to my backup after a Klassenplan update?",
@@ -582,7 +582,7 @@
   "nameGame": {
     "title": "Name Game",
     "backToMenuTitle": "Back to the game menu",
-    "loading": "Loading photos…",
+    "loading": "Loading photos …",
     "empty": {
       "title": "Not enough photos yet",
       "description": "The name game needs at least {{min}} students with a photo. Currently: {{count}}.",
@@ -592,7 +592,7 @@
       "subtitle": "Learn your students' names.",
       "progress": "{{known}} of {{total}} names mastered",
       "quizTitle": "Photo Quiz",
-      "quizDescription": "See a photo and pick the right name – or find the matching photo for a name.",
+      "quizDescription": "See a photo and pick the right name or find the matching photo for a name.",
       "memoryTitle": "Memory",
       "memoryDescription": "Find the photo and name pairs.",
       "studentsWithPhoto_one": "{{count}} student with a photo",
@@ -639,11 +639,11 @@
       },
       "quiz": {
         "title": "Photo quiz",
-        "body": "Pick the name for the photo or the other way round – names you are unsure of come up more often."
+        "body": "Pick the name for the photo or the other way round – students you are unsure about come up more often."
       },
       "memory": {
         "title": "Memory",
-        "body": "Turn over pairs of photo and name; large classes play in several rounds."
+        "body": "Turn over pairs of photo and name; large classes are played in several rounds."
       }
     }
   },

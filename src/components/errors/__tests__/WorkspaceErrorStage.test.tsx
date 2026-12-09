@@ -35,7 +35,9 @@ describe('WorkspaceErrorStage', () => {
     expect(screen.getByLabelText('inspector')).toHaveTextContent('true');
     expect(screen.getByLabelText('toolbar')).toHaveTextContent('true');
     expect(
-      screen.getByRole('heading', { name: /Sitzplan-Ansicht|seating plan/i }),
+      screen.getByRole('heading', {
+        name: /Sitzplan konnte nicht angezeigt|seating plan/i,
+      }),
     ).toBeInTheDocument();
 
     rerender(

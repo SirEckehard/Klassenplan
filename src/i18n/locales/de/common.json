@@ -3,7 +3,7 @@
   "notFound": {
     "eyebrow": "Fehler 404",
     "title": "Seite nicht gefunden",
-    "message": "Diese Seite fehlt heute – unentschuldigt. Vielleicht wurde sie verschoben, oder es hat sie nie gegeben.",
+    "message": "Diese Seite fehlt heute unentschuldigt. Vielleicht wurde sie verschoben oder es hat sie nie gegeben.",
     "home": "Zur Startseite",
     "generator": "Direkt zum Sitzplan-Generator",
     "registerRemark": "unentschuldigt"
@@ -56,21 +56,21 @@
   },
   "theme": {
     "toggle": "Design wechseln",
-    "followSystem": "Design wie das System"
+    "followSystem": "System folgen"
   },
   "settings": {
     "characterKeys": "Kürzel mit einer Taste",
-    "characterKeysHint": "Kürzel aus einer Taste abschalten, etwa ?, P, F, 1–3."
+    "characterKeysHint": "Kürzel mit einer Taste abschalten, etwa ?, P, F, 1–3."
   },
   "errors": {
     "generic": "Ein Fehler ist aufgetreten",
     "tryAgain": "Bitte versuche es erneut",
-    "layoutUnavailable": "Raum vorübergehend nicht verfügbar",
-    "layoutDescription": "Beim Rendern des Klassenzimmer-Layouts ist ein Fehler aufgetreten. Bitte versuche es erneut oder lade die Seite neu.",
-    "planUnavailable": "Sitzplan-Ansicht konnte nicht angezeigt werden",
-    "planDescription": "Beim Rendern des Sitzplans ist ein Fehler aufgetreten. Bitte versuche es erneut oder lade die Seite neu.",
-    "studentListUnavailable": "Klassenliste konnte nicht geladen werden",
-    "studentListDescription": "Beim Rendern des Klassenlisten-Schritts ist ein Fehler aufgetreten. Du kannst es erneut versuchen oder die Seite neu laden.",
+    "layoutUnavailable": "Raum konnte nicht angezeigt werden",
+    "layoutDescription": "Beim Anzeigen des Raums ist ein Fehler aufgetreten. Bitte versuche es erneut oder lade die Seite neu.",
+    "planUnavailable": "Sitzplan konnte nicht angezeigt werden",
+    "planDescription": "Beim Anzeigen des Sitzplans ist ein Fehler aufgetreten. Bitte versuche es erneut oder lade die Seite neu.",
+    "studentListUnavailable": "Klassenliste konnte nicht angezeigt werden",
+    "studentListDescription": "Beim Anzeigen der Klassenliste ist ein Fehler aufgetreten. Bitte versuche es erneut oder lade die Seite neu.",
     "report": {
       "title": "Diesen Fehler melden",
       "hint": "Die E-Mail öffnet sich in deinem Mail-Programm – mit Fehlercode und technischen Angaben. Schreib kurz dazu, was du gerade gemacht hast, und schick sie ab.",
@@ -106,7 +106,7 @@
       "confirm": "Alle Daten löschen",
       "cancel": "Abbrechen",
       "meta": "Alles in diesem Browser",
-      "autoBackup": "Die automatische Sicherung endet damit. Ihre Dateien im Ordner „{{folder}}“ bleiben; die löschst du dort selbst."
+      "autoBackup": "Die automatische Sicherung endet damit. Die Dateien im Ordner „{{folder}}“ bleiben erhalten – lösche sie dort bei Bedarf selbst."
     },
     "beforeUpdate": {
       "title": "Stand vor dem Update wiederherstellen?",
@@ -115,7 +115,7 @@
       "before": "Vor dem Update",
       "onlyNow": "Nur jetzt: {{names}}",
       "onlyBefore": "Nur vor dem Update: {{names}}",
-      "message": "Seit dem Update speichert Klassenplan deine Klassen auf eine neue, schnellere Art. Den Stand von vorher hebt es zur Sicherheit 30 Tage lang auf, falls bei der Umstellung etwas verloren gegangen ist. Fehlt dir nichts, brauchst du ihn nicht. Stellst du ihn wieder her, ersetzt er alle Klassen von jetzt – was du seit dem Update geändert hast, geht verloren.",
+      "message": "Seit dem Update speichert Klassenplan deine Klassen auf eine neue, schnellere Art. Der Stand von vorher wird zur Sicherheit 30 Tage lang aufgehoben, falls bei der Umstellung etwas verloren gegangen ist. Fehlt dir nichts, musst du nichts tun. Stellst du den Stand vor dem Update wieder her, ersetzt er alle aktuellen Klassen – was du seit dem Update geändert hast, geht verloren.",
       "confirm": "Wiederherstellen"
     },
     "cannotUndo": "Das lässt sich nicht rückgängig machen.",

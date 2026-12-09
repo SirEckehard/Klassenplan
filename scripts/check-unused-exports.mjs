@@ -76,7 +76,7 @@ const IGNORE_FILES = 'vite-env.d.ts|index.tsx|App.tsx';
  * against the code: each import names it in destructuring.
  */
 const REACHED_BY_IMPORT = {
-  // `useDataBackup`, for the question before "Stand vor dem Update …".
+  // `useDataBackup`, for the question before "Stand vor dem Update".
   'components/ui/modals/confirmFacts.ts': ['compareClassFacts'],
   // `AppSettingsMenu`, through the module both settings menus load on demand.
   'components/ui/navigation/AppSettingsItems.tsx': [
