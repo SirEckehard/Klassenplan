@@ -41,6 +41,7 @@
     "generate:preview-images": "node scripts/generate-preview-images.mjs",
     "generate:glyph-widths": "node scripts/generate-name-glyph-widths.mjs",
     "capture:preview-screenshots": "node scripts/capture-preview-screenshots.mjs",
+    "capture:copy-review": "node scripts/capture-copy-review.mjs",
     "indexnow:ping": "node --experimental-strip-types --experimental-specifier-resolution=node scripts/indexnow-ping.mjs",
     "prebuild": "npm run generate:sitemap",
     "test": "vitest",

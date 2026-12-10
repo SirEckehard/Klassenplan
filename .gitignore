@@ -6,6 +6,9 @@ dist/
 dev-dist/
 dev-dist/sw.js
 
+# Copy review page (npm run capture:copy-review), published as an artifact
+/copy-review/
+
 # Playwright
 test-results/
 playwright-report/

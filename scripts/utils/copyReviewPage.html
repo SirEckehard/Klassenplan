@@ -1,0 +1,1991 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lektorat Klassenplan</title>
+    <meta
+      name="claude:search"
+      content="Arbeitsseite für das Lektorat aller deutschen Texte einer Web-App für Sitzpläne in der Schule. Man wählt einen Bildschirm der App oder einen Abschnitt der Sprachdateien, sieht jeden Text an seinem Ort im Screenshot markiert und schreibt Korrekturvorschläge und Anmerkungen, die gespeichert werden. Wirkt wie eine Korrekturfahne mit Kontextbildern, ähnlich einem Übersetzungs-Editor."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    />
+    <style>
+      /* VOICE: ruhig und genau, ein Werkzeug für lange Lesestunden, keine Werbung.
+   IDEA: die Korrekturfahne – jeder Text an seinem Ort, die Korrektur am Rand.
+   PICTURE: der Bildschirm der App selbst, der Text darauf mit Blaustift umrandet.
+   COLOUR and TYPE: Papier und Tinte wie die App, Blau für Auswahl, Textmarker-Gelb für Vorschläge; Atkinson Hyperlegible Next.
+   LAYOUT: links die Wege (Bildschirme, Abschnitte), Mitte Bild oder Liste, rechts der Text am Rand. */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f4f1ea, #161513);
+        --paper: light-dark(#fffdf8, #201e1b);
+        --line: light-dark(#e2dccf, #3a3631);
+        --ink: light-dark(#22201c, #ece7dd);
+        --muted: light-dark(#6b655b, #a59e92);
+        --blue: light-dark(#2563eb, #7aa2ff);
+        --blue-soft: light-dark(#e6edfd, #1f2a44);
+        --mark: light-dark(rgba(250, 204, 21, 0.42), rgba(250, 204, 21, 0.32));
+        --mark-ink: light-dark(#7a5b00, #f3d36b);
+        --rose: light-dark(#be123c, #fb7193);
+        --rose-soft: light-dark(#fde8ec, #3b1b23);
+        --green: light-dark(#15803d, #4ade80);
+        --green-soft: light-dark(#e3f4e8, #16301f);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 24px rgba(0, 0, 0, 0.06);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 'Atkinson Hyperlegible Next',
+          system-ui,
+          sans-serif;
+        overflow: hidden;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .top {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 16px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        flex: none;
+      }
+      .brand b {
+        font-size: 17px;
+      }
+      .brand span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .tab {
+        border: 0;
+        background: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .tab[aria-current='page'] {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+      .search {
+        flex: 1;
+        max-width: 420px;
+        margin-left: auto;
+      }
+      .search input {
+        width: 100%;
+        height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        padding: 0 12px;
+        font-size: 15px;
+      }
+      .state {
+        flex: none;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .dot.ok {
+        background: var(--green);
+      }
+      .dot.warn {
+        background: #d97706;
+      }
+      .dot.bad {
+        background: var(--rose);
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr) 440px;
+        height: calc(100% - 60px);
+      }
+      .nav {
+        border-right: 1px solid var(--line);
+        overflow: auto;
+        padding: 12px 8px 40px;
+        background: var(--paper);
+      }
+      .main {
+        overflow: auto;
+        padding: 20px 24px 60px;
+      }
+      .side {
+        border-left: 1px solid var(--line);
+        overflow: auto;
+        background: var(--paper);
+      }
+      .nav h3 {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 16px 8px 6px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .nav details {
+        margin: 2px 0;
+      }
+      .nav summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 6px 8px;
+        border-radius: 8px;
+        font-weight: 700;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .nav summary::-webkit-details-marker {
+        display: none;
+      }
+      .nav summary::before {
+        content: '›';
+        display: inline-block;
+        width: 12px;
+        color: var(--muted);
+        transition: transform 0.15s;
+      }
+      .nav details[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        padding: 6px 8px 6px 26px;
+        border-radius: 8px;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .item:hover {
+        background: var(--bg);
+      }
+      .item[aria-current='true'] {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+      .item .n {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        flex: none;
+      }
+      .item .ok {
+        color: var(--green);
+        font-weight: 700;
+        flex: none;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 1;
+        padding: 4px 7px;
+        border-radius: 99px;
+        background: var(--bg);
+        color: var(--muted);
+        border: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      .pill.mark {
+        background: var(--mark);
+        color: var(--mark-ink);
+        border-color: transparent;
+      }
+      .pill.green {
+        background: var(--green-soft);
+        color: var(--green);
+        border-color: transparent;
+      }
+      .pill.rose {
+        background: var(--rose-soft);
+        color: var(--rose);
+        border-color: transparent;
+      }
+      .pill.blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-color: transparent;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.15;
+        margin: 0 0 4px;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 28px 0 10px;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .shot {
+        position: relative;
+        width: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        background: #fff;
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .box {
+        position: absolute;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        border-radius: 3px;
+        outline: 1px solid rgba(37, 99, 235, 0.28);
+        outline-offset: 1px;
+      }
+      .plain .box {
+        outline-color: transparent;
+      }
+      .box:hover,
+      .box.hot {
+        outline: 2px solid var(--blue);
+        background: rgba(37, 99, 235, 0.08);
+      }
+      .box.has {
+        background: var(--mark);
+        outline-color: rgba(202, 138, 4, 0.6);
+      }
+      .box.sel {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+        background: rgba(37, 99, 235, 0.12);
+        z-index: 2;
+      }
+      .box.hidden {
+        outline-style: dashed;
+      }
+      .rows {
+        margin-top: 18px;
+        display: grid;
+        gap: 2px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: start;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: var(--paper);
+        padding: 9px 12px;
+        border-radius: 8px;
+      }
+      .row:hover,
+      .row.hot {
+        background: var(--blue-soft);
+      }
+      .row[aria-current='true'] {
+        outline: 2px solid var(--blue);
+      }
+      .row .k {
+        font-size: 12px;
+        color: var(--muted);
+        padding-top: 2px;
+      }
+      .row .t {
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .row .t del {
+        color: var(--muted);
+      }
+      .row .s {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .sechead {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .check {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+      .check input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--green);
+      }
+      .note {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      .ed {
+        padding: 18px 18px 40px;
+      }
+      .ed .empty {
+        color: var(--muted);
+        padding: 40px 6px;
+        text-align: center;
+      }
+      .ed .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .ed .key {
+        font:
+          12px/1.4 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+        margin-bottom: 12px;
+      }
+      .ed .where {
+        font-size: 14px;
+        margin: 0 0 12px;
+      }
+      .crop {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: var(--shadow);
+        cursor: zoom-in;
+        border: 0;
+        padding: 0;
+        display: block;
+        width: 100%;
+      }
+      .crop img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        max-width: none;
+      }
+      .crop i {
+        position: absolute;
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+        border-radius: 3px;
+        background: rgba(37, 99, 235, 0.1);
+      }
+      .also {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0 0;
+      }
+      .also button {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 99px;
+        padding: 4px 10px;
+        font-size: 12px;
+      }
+      .label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        margin: 18px 0 6px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .orig {
+        background: var(--bg);
+        border-radius: 8px;
+        padding: 10px 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .tok {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-radius: 4px;
+        padding: 0 3px;
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 0.88em;
+      }
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        padding: 10px 12px;
+        font-size: 16px;
+        line-height: 1.5;
+        resize: vertical;
+      }
+      textarea.prop {
+        min-height: 88px;
+      }
+      textarea:focus {
+        border-color: var(--blue);
+        outline: none;
+        box-shadow: 0 0 0 3px var(--blue-soft);
+      }
+      .warn {
+        color: var(--rose);
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .info {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .diff ins {
+        background: var(--green-soft);
+        color: var(--green);
+        text-decoration: none;
+        border-radius: 3px;
+      }
+      .diff del {
+        background: var(--rose-soft);
+        color: var(--rose);
+        border-radius: 3px;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        align-items: center;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 9px;
+        padding: 8px 12px;
+        font-weight: 600;
+        min-height: 40px;
+      }
+      .btn.primary {
+        background: var(--blue);
+        color: #fff;
+        border-color: var(--blue);
+      }
+      .btn.quiet {
+        border-color: transparent;
+        color: var(--muted);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 10px;
+        min-height: 20px;
+      }
+      .reply {
+        border-left: 3px solid var(--green);
+        padding: 6px 10px;
+        margin-top: 10px;
+        background: var(--green-soft);
+        border-radius: 0 8px 8px 0;
+      }
+      .reply.rose {
+        border-color: var(--rose);
+        background: var(--rose-soft);
+      }
+      details.en {
+        margin-top: 16px;
+      }
+      details.en summary {
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .lede {
+        max-width: 760px;
+      }
+      .lede p {
+        max-width: 68ch;
+      }
+      .rules {
+        display: grid;
+        gap: 10px;
+        max-width: 820px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+      .rules li {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .rules b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .steps {
+        counter-reset: s;
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        max-width: 820px;
+        margin: 0;
+      }
+      .steps li {
+        counter-increment: s;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px 12px 52px;
+        position: relative;
+      }
+      .steps li::before {
+        content: counter(s);
+        position: absolute;
+        left: 14px;
+        top: 11px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--blue);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .copybox {
+        width: 100%;
+        min-height: 160px;
+        font:
+          13px/1.45 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      .banner {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--rose-soft);
+        color: var(--ink);
+        border: 1px solid transparent;
+      }
+      .banner.warn {
+        background: light-dark(#fff4dc, #33290f);
+      }
+      .screenhead {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .toggle {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .toggle input {
+        width: 18px;
+        height: 18px;
+      }
+      .zoom {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 18, 15, 0.72);
+        display: none;
+        z-index: 50;
+        overflow: auto;
+        padding: 24px;
+      }
+      .zoom.open {
+        display: block;
+      }
+      .zoom .shot {
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      .zoom .close {
+        position: fixed;
+        top: 14px;
+        right: 18px;
+        z-index: 51;
+      }
+      .loading {
+        padding: 60px 24px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .remark {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 1180px) {
+        .app {
+          grid-template-columns: 240px minmax(0, 1fr) 380px;
+        }
+      }
+      @media (max-width: 900px) {
+        body {
+          overflow: auto;
+        }
+        .app {
+          display: block;
+          height: auto;
+        }
+        .nav {
+          max-height: none;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .side {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+        .top {
+          height: auto;
+          flex-wrap: wrap;
+          padding: 10px 12px;
+        }
+        .search {
+          order: 5;
+          max-width: none;
+          flex-basis: 100%;
+        }
+        .row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .row .s {
+          justify-content: flex-start;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <b>Lektorat Klassenplan</b
+        ><span>Alle deutschen Texte · Stand {{BUILT_AT}}</span>
+      </div>
+      <nav class="tabs" aria-label="Ansichten">
+        <button class="tab" data-view="anleitung">Anleitung</button>
+        <button class="tab" data-view="bild">Bildschirme</button>
+        <button class="tab" data-view="abschnitt">Alle Texte</button>
+        <button class="tab" data-view="vorschlaege">
+          Vorschläge <span id="tabCount"></span>
+        </button>
+      </nav>
+      <div class="search">
+        <input
+          id="q"
+          type="search"
+          placeholder="Text suchen (deutsch, englisch oder Schlüssel)"
+          aria-label="Text suchen"
+        />
+      </div>
+      <div class="state" id="state" role="status">
+        <span class="dot"></span><span>Wird geladen …</span>
+      </div>
+    </header>
+    <div class="app">
+      <nav class="nav" id="nav" aria-label="Navigation"></nav>
+      <main class="main" id="main">
+        <div class="loading" id="loading">
+          Texte und Bildschirme werden geladen …
+        </div>
+      </main>
+      <aside class="side" id="side" aria-label="Text bearbeiten">
+        <div class="ed">
+          <div class="empty">Wähle einen Text – im Bild oder in der Liste.</div>
+        </div>
+      </aside>
+    </div>
+    <div
+      class="zoom"
+      id="zoom"
+      role="dialog"
+      aria-label="Bildschirm in voller Größe"
+    >
+      <button class="btn close" id="zoomClose">Schließen</button>
+      <div id="zoomBody"></div>
+    </div>
+    <script>
+      {
+        const $ = (s, r = document) => r.querySelector(s);
+        const esc = (v) =>
+          String(v ?? '').replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+              })[c],
+          );
+        const ROLE = {
+          button: 'Knopf',
+          link: 'Link',
+          menuitem: 'Menüeintrag',
+          tab: 'Reiter',
+          option: 'Auswahl-Eintrag',
+          switch: 'Schalter',
+          radio: 'Auswahl',
+          select: 'Auswahlliste',
+          field: 'Eingabefeld',
+          summary: 'Aufklapper',
+          heading: 'Überschrift',
+          label: 'Beschriftung',
+          legend: 'Gruppenüberschrift',
+          columnheader: 'Spaltenkopf',
+          tooltip: 'Tooltip',
+          status: 'Meldung',
+          listitem: 'Listeneintrag',
+          caption: 'Bildunterschrift',
+          graphic: 'Text in der Zeichnung',
+          paragraph: 'Text',
+          text: 'Text',
+          title: 'Seitentitel',
+        };
+        const KIND = {
+          'aria-label': 'Screenreader-Beschriftung',
+          'aria-description': 'Screenreader-Beschreibung',
+          'aria-roledescription': 'Screenreader-Rolle',
+          'aria-valuetext': 'Screenreader-Wert',
+          'aria-placeholder': 'Platzhalter',
+          title: 'Tooltip',
+          placeholder: 'Platzhalter im Feld',
+          alt: 'Bildbeschreibung',
+          value: 'Feldinhalt',
+          label: 'Beschriftung',
+          documentTitle: 'Titel im Browser-Tab',
+        };
+        const KIND_HELP = {
+          'aria-label':
+            'Wird vorgelesen, nicht angezeigt – gehört zum markierten Element.',
+          'aria-description': 'Wird vorgelesen, nicht angezeigt.',
+          title:
+            'Erscheint, wenn man mit der Maus über das markierte Element fährt.',
+          placeholder: 'Steht grau im leeren Feld.',
+          alt: 'Wird vorgelesen, wenn das Bild nicht zu sehen ist.',
+          documentTitle: 'Steht als Titel im Browser-Tab.',
+        };
+        const REGION = {
+          dialog: 'Dialog',
+          menu: 'Menü',
+          tooltip: 'Tooltip',
+          statusbar: 'Statusleiste',
+          inspector: 'Inspektor',
+          toolbar: 'Werkzeugleiste',
+          header: 'Kopfleiste',
+          footer: 'Fußzeile',
+          nav: 'Navigation',
+          main: 'Hauptbereich',
+          toast: 'Meldung',
+          sheet: 'Exportblatt',
+        };
+        const STATUS = {
+          offen: ['Vorschlag', 'mark'],
+          uebernommen: ['Übernommen', 'green'],
+          abgelehnt: ['Nicht übernommen', 'rose'],
+          rueckfrage: ['Rückfrage', 'blue'],
+        };
+        const LOCAL = 'kp-lektorat-v1';
+        const SHORT_ROLES = new Set([
+          'button',
+          'link',
+          'menuitem',
+          'tab',
+          'option',
+          'switch',
+          'radio',
+          'label',
+          'heading',
+          'columnheader',
+          'legend',
+        ]);
+
+        let texts = [],
+          byDoc = new Map(),
+          byId = new Map(),
+          screens = [],
+          meta = {},
+          sections = [],
+          sectionById = new Map();
+        let occ = new Map(); // text index -> [{screen, row}]
+        const pictured = new Set(); // text indices some screen shows in a frame
+        const sug = new Map(); // doc -> suggestion
+        const done = new Map(); // section id -> {done}
+        let remarks = [];
+        let db = null,
+          user = null,
+          me = null,
+          mode = 'loading',
+          loaded = false;
+        let view = 'anleitung',
+          current = { screen: null, section: null, query: '' },
+          selected = null,
+          listOrder = [];
+        const pending = new Map(),
+          timers = new Map(),
+          writing = new Set();
+
+        function readLocal() {
+          try {
+            return JSON.parse(localStorage.getItem(LOCAL) || '{}');
+          } catch {
+            return {};
+          }
+        }
+        function writeLocal() {
+          try {
+            localStorage.setItem(
+              LOCAL,
+              JSON.stringify({
+                suggestions: Object.fromEntries(sug),
+                sections: Object.fromEntries(done),
+                remarks,
+                pending: Object.fromEntries(pending),
+              }),
+            );
+          } catch {
+            /* no storage */
+          }
+        }
+
+        function setState(kind, text) {
+          $('#state').innerHTML =
+            `<span class="dot ${kind}"></span><span>${esc(text)}</span>`;
+        }
+
+        function tokensOf(t) {
+          return (
+            t.match(/\{\{[^}]+\}\}|\$t\([^)]*\)|<\/?[A-Za-z0-9]+\s*\/?>/g) || []
+          ).sort();
+        }
+        function showTokens(t) {
+          return esc(t).replace(
+            /\{\{[^}]+\}\}|\$t\([^)]*\)|&lt;\/?[A-Za-z0-9]+\s*\/?&gt;/g,
+            (m) => `<span class="tok">${m}</span>`,
+          );
+        }
+        function words(t) {
+          return t.match(/\s+|[^\s]+/g) || [];
+        }
+        function diff(a, b) {
+          const x = words(a),
+            y = words(b),
+            n = x.length,
+            m = y.length;
+          if (n * m > 40000) return `<del>${esc(a)}</del> <ins>${esc(b)}</ins>`;
+          const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+          for (let i = n - 1; i >= 0; i--)
+            for (let j = m - 1; j >= 0; j--)
+              L[i][j] =
+                x[i] === y[j]
+                  ? L[i + 1][j + 1] + 1
+                  : Math.max(L[i + 1][j], L[i][j + 1]);
+          let i = 0,
+            j = 0,
+            out = '';
+          while (i < n && j < m) {
+            if (x[i] === y[j]) {
+              out += esc(x[i]);
+              i++;
+              j++;
+            } else if (L[i + 1][j] >= L[i][j + 1])
+              out += `<del>${esc(x[i++])}</del>`;
+            else out += `<ins>${esc(y[j++])}</ins>`;
+          }
+          while (i < n) out += `<del>${esc(x[i++])}</del>`;
+          while (j < m) out += `<ins>${esc(y[j++])}</ins>`;
+          return out;
+        }
+        function roleLabel(code) {
+          if (!code) return 'Text';
+          const [r, inside] = code.split('<');
+          return inside
+            ? `${ROLE[r] || r} in ${ROLE[inside] || inside}`
+            : ROLE[r] || r;
+        }
+        function kindOf(row) {
+          const kind = meta.kinds[row[1]];
+          const role = meta.roles[row[2]];
+          if (row[8] & 2) return 'Nur für Screenreader';
+          return kind === 'text' ? roleLabel(role) : KIND[kind] || kind;
+        }
+        function regionOf(row, screen) {
+          const r = meta.regions[row[3]];
+          if (!r) return '';
+          const name = screen.regionLabels?.[row[3]];
+          return (
+            (REGION[r] || r) + (name && r === 'dialog' ? ` „${name}“` : '')
+          );
+        }
+        function suggestionState(t) {
+          const s = sug.get(t.doc);
+          if (!s) return null;
+          if (s.status && s.status !== 'offen') return s.status;
+          if (s.text != null && s.text !== t.de) return 'offen';
+          if (s.note) return 'note';
+          return null;
+        }
+        function pills(t) {
+          const st = suggestionState(t);
+          const s = sug.get(t.doc);
+          let out = '';
+          if (st && STATUS[st])
+            out += `<span class="pill ${STATUS[st][1]}">${STATUS[st][0]}</span>`;
+          if (st === 'note' || (s?.note && st !== 'note'))
+            out += '<span class="pill">Anmerkung</span>';
+          if (!pictured.has(byDoc.get(t.doc)))
+            out += '<span class="pill">ohne Bild</span>';
+          return out;
+        }
+        function shown(t) {
+          const s = sug.get(t.doc);
+          return s && s.text != null && s.text !== t.de
+            ? `<del>${esc(t.de)}</del> ${esc(s.text)}`
+            : esc(t.de);
+        }
+
+        function bestOccurrence(index) {
+          const list = occ.get(index) || [];
+          let best = null,
+            score = Infinity;
+          const isTourText = /tour\.|:help\./.test(texts[index].id);
+          for (const o of list) {
+            const r = o.row;
+            let s = o.order;
+            if (r[8] & 1) s += 1e5;
+            if (r[8] & 2) s += 5e4;
+            if (o.screen.id.startsWith('tour-') && !isTourText) s += 2e4;
+            if (o.screen.id.startsWith('handy-')) s += 1e4;
+            if (meta.kinds[r[1]] === 'documentTitle' || !r[6] || !r[7])
+              continue;
+            if (s < score) {
+              score = s;
+              best = o;
+            }
+          }
+          return best;
+        }
+
+        function navItem(label, count, opts) {
+          return `<button class="item" data-go="${esc(opts.go)}" aria-current="${opts.current ? 'true' : 'false'}"><span>${esc(label)}</span>${opts.ok ? '<span class="ok" title="erledigt">✓</span>' : ''}<span class="n">${esc(count)}</span></button>`;
+        }
+        function renderNav() {
+          const nav = $('#nav');
+          if (view === 'bild') {
+            const groups = new Map();
+            for (const s of screens) {
+              const g = meta.sceneTitles[s.scene] || s.scene;
+              if (!groups.has(g)) groups.set(g, []);
+              groups.get(g).push(s);
+            }
+            let html = '<h3>Bildschirme der App</h3>';
+            for (const [g, list] of groups) {
+              const open = list.some((s) => s.id === current.screen);
+              html += `<details ${open ? 'open' : ''}><summary>${esc(g)}</summary>${list.map((s) => navItem(s.title.replace(/^[^:]+: /, ''), new Set(s.rows.map((r) => r[0])).size, { go: `bild-${s.id}`, current: s.id === current.screen })).join('')}</details>`;
+            }
+            nav.innerHTML = html;
+          } else {
+            const areas = new Map();
+            for (const s of sections) {
+              if (!areas.has(s.area)) areas.set(s.area, []);
+              areas.get(s.area).push(s);
+            }
+            let html = '<h3>Abschnitte der Sprachdateien</h3>';
+            for (const [a, list] of areas) {
+              const open = list.some((s) => s.id === current.section);
+              const doneCount = list.filter((s) => done.get(s.id)?.done).length;
+              html += `<details ${open ? 'open' : ''}><summary>${esc(a)} <span class="n" style="margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)">${doneCount}/${list.length}</span></summary>${list.map((s) => navItem(s.title, s.count, { go: `abschnitt-${s.id.replaceAll('.', '-')}`, current: s.id === current.section, ok: done.get(s.id)?.done })).join('')}</details>`;
+            }
+            nav.innerHTML = html;
+          }
+          nav
+            .querySelector('[aria-current=true]')
+            ?.scrollIntoView({ block: 'nearest' });
+        }
+
+        function rowsHtml(items) {
+          listOrder = items.map((x) => x.t.doc);
+          return `<div class="rows">${items.map(({ t, label, i }) => `<button class="row" data-doc="${esc(t.doc)}" ${i !== undefined ? `data-box="${i}"` : ''} aria-current="${selected === t.doc}"><span class="k">${esc(label)}</span><span class="t">${shown(t)}</span><span class="s">${pills(t)}</span></button>`).join('')}</div>`;
+        }
+
+        function renderScreen() {
+          const s = screens.find((x) => x.id === current.screen) || screens[0];
+          if (!s) {
+            $('#main').innerHTML = '<p>Keine Bildschirme.</p>';
+            return;
+          }
+          current.screen = s.id;
+          const plain = readLocal().plain === true;
+          const boxes = s.rows
+            .map((r, i) => {
+              if (!r[6] || !r[7]) return '';
+              const t = texts[r[0]];
+              const st = suggestionState(t);
+              const cls = [
+                'box',
+                st === 'offen' ? 'has' : '',
+                selected === t.doc ? 'sel' : '',
+                r[8] ? 'hidden' : '',
+              ].join(' ');
+              return `<button class="${cls}" data-doc="${esc(t.doc)}" data-box="${i}" style="left:${(r[4] / s.width) * 100}%;top:${(r[5] / s.height) * 100}%;width:${(r[6] / s.width) * 100}%;height:${(r[7] / s.height) * 100}%" aria-label="${esc(kindOf(r) + ': ' + t.de)}" title="${esc(kindOf(r) + ': ' + t.de)}"></button>`;
+            })
+            .join('');
+          // One row per text, in reading order; a text shown as a label and as a
+          // tooltip names both kinds.
+          const sorted = s.rows
+            .map((r, i) => ({ r, i }))
+            .sort(
+              (a, b) => !a.r[7] - !b.r[7] || a.r[5] - b.r[5] || a.r[4] - b.r[4],
+            );
+          const rowOf = new Map();
+          for (const { r, i } of sorted) {
+            const t = texts[r[0]];
+            const hit = rowOf.get(t.doc);
+            if (hit) {
+              if (!hit.kinds.includes(kindOf(r))) hit.kinds.push(kindOf(r));
+              continue;
+            }
+            rowOf.set(t.doc, {
+              t,
+              i: r[7] ? i : undefined,
+              kinds: [kindOf(r)],
+              region: regionOf(r, s),
+            });
+          }
+          const items = [...rowOf.values()].map((x) => ({
+            t: x.t,
+            i: x.i,
+            label:
+              x.kinds.slice(0, 2).join(' · ') +
+              (x.region ? ' · ' + x.region : ''),
+          }));
+          const index = screens.indexOf(s);
+          $('#main').innerHTML =
+            `${banner()}<div class="screenhead"><div><h1>${esc(s.title)}</h1><p class="sub" style="margin:0">${esc(meta.sceneTitles[s.scene] || '')} · ${items.length} Texte</p></div>
+    <div class="bar" style="margin:0"><label class="toggle"><input type="checkbox" id="plain" ${plain ? '' : 'checked'}> Rahmen zeigen</label>
+    <button class="btn" data-zoom="${esc(s.id)}" data-zbox="${s.rows.findIndex((r) => texts[r[0]].doc === selected)}">Groß zeigen</button>
+    <button class="btn" data-go="${index > 0 ? 'bild-' + screens[index - 1].id : ''}" ${index > 0 ? '' : 'disabled'}>← Voriger</button>
+    <button class="btn" data-go="${index < screens.length - 1 ? 'bild-' + screens[index + 1].id : ''}" ${index < screens.length - 1 ? '' : 'disabled'}>Nächster →</button></div></div>
+    <div class="shot ${plain ? 'plain' : ''}" id="shot" style="aspect-ratio:${s.width}/${s.height}"><img src="${esc(s.file)}" alt="Bildschirm: ${esc(s.title)}" width="${s.width}" height="${s.height}">${boxes}</div>
+    <h2>Texte auf diesem Bildschirm</h2>${rowsHtml(items)}`;
+        }
+
+        function renderSection() {
+          const sec = sectionById.get(current.section) || sections[0];
+          current.section = sec.id;
+          const items = texts
+            .filter((t) => t.section === sec.id)
+            .map((t) => ({ t, label: labelFor(t) }));
+          const isDone = done.get(sec.id)?.done;
+          $('#main').innerHTML =
+            `${banner()}<div class="sechead"><div><h1>${esc(sec.title)}</h1><p class="sub">${esc(sec.area)} · ${items.length} Texte${sec.note ? '' : ''}</p></div>
+    <label class="check"><input type="checkbox" id="secDone" ${isDone ? 'checked' : ''} ${canWrite() ? '' : 'disabled'}> Abschnitt erledigt</label></div>
+    ${sec.note ? `<p class="note">${esc(sec.note)}</p>` : ''}${rowsHtml(items)}`;
+        }
+
+        function labelFor(t) {
+          const o = bestOccurrence(byDoc.get(t.doc));
+          if (o) return kindOf(o.row);
+          return t.hint || (t.plural ? t.form : 'Text');
+        }
+
+        function renderSearch() {
+          const q = current.query.trim().toLowerCase();
+          const hits = texts
+            .filter(
+              (t) =>
+                t.de.toLowerCase().includes(q) ||
+                t.en.toLowerCase().includes(q) ||
+                t.id.toLowerCase().includes(q) ||
+                (sug.get(t.doc)?.text || '').toLowerCase().includes(q),
+            )
+            .slice(0, 300);
+          $('#main').innerHTML =
+            `${banner()}<h1>Suche: „${esc(current.query)}“</h1><p class="sub">${hits.length >= 300 ? 'Die ersten 300 Treffer' : hits.length + ' Treffer'}</p>${rowsHtml(hits.map((t) => ({ t, label: sectionById.get(t.section)?.title || '' })))}`;
+        }
+
+        function renderSuggestions() {
+          const list = texts.filter(
+            (t) =>
+              sug.has(t.doc) && (suggestionState(t) || sug.get(t.doc).note),
+          );
+          const counts = {
+            offen: 0,
+            uebernommen: 0,
+            abgelehnt: 0,
+            rueckfrage: 0,
+            note: 0,
+          };
+          for (const t of list) counts[suggestionState(t) || 'note']++;
+          $('#main').innerHTML =
+            `${banner()}<div class="sechead"><div><h1>Vorschläge und Anmerkungen</h1><p class="sub">${list.length} Texte · offen ${counts.offen} · übernommen ${counts.uebernommen} · nicht übernommen ${counts.abgelehnt} · Rückfragen ${counts.rueckfrage} · nur Anmerkung ${counts.note}</p></div>
+    <button class="btn" id="copyAll">Alles als Text kopieren</button></div>
+    <div id="copyOut"></div>
+    ${
+      list.length
+        ? `<div class="rows">${list
+            .map((t) => {
+              const s = sug.get(t.doc);
+              return `<button class="row" data-doc="${esc(t.doc)}" aria-current="${selected === t.doc}"><span class="k">${esc(sectionById.get(t.section)?.title || '')}</span><span class="t diff">${s.text != null && s.text !== t.de ? diff(t.de, s.text) : esc(t.de)}${s.note ? `<br><i>Anmerkung: ${esc(s.note)}</i>` : ''}${s.reply ? `<br><b>Antwort:</b> ${esc(s.reply)}` : ''}</span><span class="s">${pills(t)}</span></button>`;
+            })
+            .join('')}</div>`
+        : '<p class="note">Noch keine Vorschläge.</p>'
+    }
+    <h2>Allgemeine Anmerkungen</h2><p class="sub">Für alles, was viele Texte betrifft: ein Begriff, der wechselt, eine Schreibweise, ein Ton.</p>
+    <div id="remarks">${remarks.map((r) => `<div class="remark"><div>${esc(r.text)}</div>${r.reply ? `<div class="reply">${esc(r.reply)}</div>` : ''}<div class="info">${esc(fmt(r.at))}${r.status && r.status !== 'offen' ? ' · ' + esc(STATUS[r.status]?.[0] || r.status) : ''}</div></div>`).join('') || '<p class="info">Noch keine.</p>'}</div>
+    <textarea id="remarkText" rows="3" placeholder="Allgemeine Anmerkung" ${canWrite() ? '' : 'disabled'}></textarea><div class="bar"><button class="btn primary" id="remarkAdd" ${canWrite() ? '' : 'disabled'}>Anmerkung speichern</button></div>`;
+          listOrder = list.map((t) => t.doc);
+        }
+
+        function renderGuide() {
+          $('#main').innerHTML =
+            `${banner()}<div class="lede"><h1>Lektorat der deutschen Texte</h1>
+  <p class="sub">Klassenplan ist eine Web-App, mit der Lehrkräfte Sitzpläne für ihre Klassen erstellen. Hier stehen alle ${texts.length.toLocaleString('de-DE')} deutschen Texte der App – Knöpfe, Überschriften, Erklärtexte, Meldungen, Tooltips, die Hilfe, die FAQ und die Startseite. ${countWithPicture().toLocaleString('de-DE')} davon sind auf einem Bildschirm der App markiert.</p>
+  <h2>So arbeitest du hier</h2><ol class="steps">
+  <li><b>Bildschirme</b> zeigen die App, wie eine Lehrkraft sie sieht. Jeder Text darauf ist umrandet: Ein Klick öffnet ihn rechts. <b>Alle Texte</b> listet dieselben Texte nach Abschnitten der Sprachdateien – dort findest du auch die, die nur in seltenen Momenten erscheinen (Fehlermeldungen, Rückfragen) und deshalb kein Bild haben.</li>
+  <li>Rechts schreibst du deinen <b>Vorschlag</b> ins Feld darunter. Er wird von selbst gespeichert, sobald du kurz aufhörst zu tippen. Für Fragen oder Bedenken ohne neue Fassung gibt es das Feld <b>Anmerkung</b>.</li>
+  <li>Bist du mit einem Abschnitt fertig, setze das Häkchen <b>Abschnitt erledigt</b>. So siehst du links, wie weit du bist.</li>
+  <li>Unter <b>Vorschläge</b> stehen alle Änderungen mit dem alten und neuen Wortlaut. Übernommene Vorschläge werden dort als <span class="pill green">Übernommen</span> markiert, andere bekommen eine kurze Antwort.</li></ol>
+  <h2>Was du wissen solltest</h2><ul class="rules">
+  <li><b>Gelb markiert = dein Vorschlag.</b> Im Bild und in den Listen erkennst du so, was du schon bearbeitet hast. Blau ist der gerade gewählte Text.</li>
+  <li><b>Gestrichelter Rahmen = unsichtbarer Text.</b> Screenreader-Beschriftungen werden blinden Nutzern vorgelesen; Tooltips erscheinen, wenn man mit der Maus über das Element fährt. Der Rahmen zeigt das Element, zu dem sie gehören.</li>
+  <li><b>Platzhalter bleiben stehen.</b> <span class="tok">{{count}}</span>, <span class="tok">{{name}}</span> und ähnliche werden beim Anzeigen ersetzt, Tags wie <span class="tok">&lt;1&gt;</span>…<span class="tok">&lt;/1&gt;</span> machen ein Wort zum Link oder fett. Ihre Reihenfolge darf sich ändern, sie selbst nicht. Die Seite warnt, wenn einer fehlt.</li>
+  <li><b>Einzahl und Mehrzahl</b> sind zwei Texte („1 Plan“, „3 Pläne“); die Seite zeigt sie nebeneinander.</li>
+  <li><b>Knöpfe sind knapp.</b> Bei kurzen Texten zeigt die Seite die Länge vorher und nachher. Deutlich länger passt oft nicht mehr in eine Zeile.</li></ul>
+  <h2>Hausregeln, die schon gelten</h2><ul class="rules">
+  <li><b>Du-Form.</b> Die App duzt die Lehrkraft („Wähle eine Klasse“).</li>
+  <li><b>„Schüler“ im generischen Maskulinum.</b> Bewusst so gewählt und in der FAQ begründet (Lesbarkeit, Barrierefreiheit).</li>
+  <li><b>Klicken oder tippen.</b> „Klicken“, wo man mit der Maus arbeitet; „tippen“, wo meist ein Finger arbeitet (Präsentation an der Tafel, „Markieren“ in der Klassenliste). Wo beides gemeint ist: „Fahre mit der Maus über … oder tippe es an“. Darüberfahren heißt „fahren“, nie „zeigen“ oder „Mauszeiger“.</li>
+  <li><b>Feste Begriffe.</b> „Werkzeugleiste“ (links), „Inspektor“ (rechte Spalte), „Statusleiste“ (unten), die drei Ebenen „Klasse“, „Raum“, „Sitzplan“. Ein Merkmal-Symbol heißt „Merkmal-Symbol“, nie „Icon“. „Sitzordnung“ meint die Aufstellung der Tische, „Sitzplan“ wer wo sitzt.</li>
+  <li><b>Auslassungspunkte.</b> Kein „…“ an Beschriftungen, die einen Dialog oder eine Dateiauswahl öffnen. Nur ein laufender Vorgang bekommt „…“, mit Leerzeichen davor („Wird gespeichert …“).</li>
+  <li><b>Tastenkürzel.</b> Windows-Name zuerst, Mac-Symbol danach, ohne Leerzeichen um „+“: <span class="tok">Strg/⌘+S</span>, <span class="tok">Alt/⌥+←</span>, <span class="tok">Strg/⌘+Umschalt+Z</span>. Tasten heißen Umschalt, Entf, Rücktaste, Eingabetaste; Alternativen werden mit „ / “ oder „oder“ verbunden. Im Tooltip steht das Kürzel in Klammern hinter der Beschriftung.</li>
+  <li><b>Hilfe-Themen</b> haben zwei oder drei Wörter als Titel und ein bis zwei kurze Sätze. <b>Versionshinweise</b> sagen in einem kurzen Satz, was sich für Lehrkräfte ändert – nicht wie oder warum.</li>
+  <li><b>Anführungszeichen</b> sind deutsche: „so“. Meldungen sind Sätze mit Punkt.</li></ul>
+  <h2>Was nicht hier steht</h2><p>Impressum und Datenschutzerklärung (Rechtstexte), die Namen der erfundenen Beispielschüler und die älteren Versionshinweise. Die englische Fassung wird erst angepasst, wenn die deutschen Texte stehen; du kannst sie rechts zum Vergleich aufklappen.</p></div>`;
+        }
+
+        function countWithPicture() {
+          return pictured.size;
+        }
+        function banner() {
+          if (mode === 'local')
+            return '<div class="banner warn"><b>Gespeichert wird nur in diesem Browser.</b> Die gemeinsame Ablage ist nicht erreichbar oder du hast nur Leserechte. Deine Vorschläge gehen nicht verloren: Kopiere sie unter „Vorschläge“ mit „Alles als Text kopieren“ und schicke sie per Mail.</div>';
+          if (mode === 'error')
+            return '<div class="banner"><b>Einige Änderungen sind noch nicht gespeichert.</b> Die Seite versucht es weiter; lass sie offen, bis oben „Gespeichert“ steht.</div>';
+          return '';
+        }
+        function canWrite() {
+          return loaded && mode !== 'readonly';
+        }
+        function fmt(iso) {
+          if (!iso) return '';
+          const d = new Date(iso);
+          return isNaN(d)
+            ? ''
+            : d.toLocaleString('de-DE', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+              });
+        }
+
+        function crop(o) {
+          const s = o.screen,
+            r = o.row,
+            W = 400;
+          const cw = Math.min(s.width, Math.max(r[6] + 260, 420)),
+            ch = Math.min(s.height, Math.max(r[7] + 160, 220));
+          const cx = Math.max(
+              0,
+              Math.min(s.width - cw, r[4] + r[6] / 2 - cw / 2),
+            ),
+            cy = Math.max(0, Math.min(s.height - ch, r[5] + r[7] / 2 - ch / 2));
+          const k = Math.min(1, W / cw);
+          return `<button class="crop" data-zoom="${esc(s.id)}" data-zbox="${s.rows.indexOf(r)}" style="height:${Math.round(ch * k)}px;max-width:${Math.round(cw * k)}px" title="Bildschirm ganz zeigen"><img src="${esc(s.file)}" alt="" loading="lazy" style="width:${s.width * k}px;left:${-cx * k}px;top:${-cy * k}px"><i style="left:${(r[4] - cx) * k}px;top:${(r[5] - cy) * k}px;width:${r[6] * k}px;height:${r[7] * k}px"></i></button>`;
+        }
+
+        function renderEditor() {
+          const side = $('#side');
+          const t =
+            byDoc.get(selected) !== undefined
+              ? texts[byDoc.get(selected)]
+              : null;
+          if (!t) {
+            side.innerHTML =
+              '<div class="ed"><div class="empty">Wähle einen Text – im Bild oder in der Liste.</div></div>';
+            return;
+          }
+          const index = byDoc.get(t.doc),
+            s = sug.get(t.doc),
+            best = bestOccurrence(index),
+            list = occ.get(index) || [];
+          const others = [
+            ...new Map(
+              list
+                .filter(
+                  (o) => o !== best && meta.kinds[o.row[1]] !== 'documentTitle',
+                )
+                .map((o) => [o.screen.id, o]),
+            ).values(),
+          ].slice(0, 8);
+          const inTab = list.some(
+            (o) => meta.kinds[o.row[1]] === 'documentTitle',
+          );
+          const kind = best ? kindOf(best.row) : t.hint || 'Text';
+          const region = best ? regionOf(best.row, best.screen) : '';
+          const kindHelp = best
+            ? KIND_HELP[meta.kinds[best.row[1]]] ||
+              (best.row[8] & 2 ? 'Wird vorgelesen, nicht angezeigt.' : '')
+            : '';
+          const sec = sectionById.get(t.section);
+          const value = s?.text ?? t.de;
+          const siblings = (t.siblings || [])
+            .filter((id) => id !== t.id)
+            .map((id) => texts[byId.get(id)])
+            .filter(Boolean);
+          const pos = listOrder.indexOf(t.doc);
+          const state = suggestionState(t);
+          side.innerHTML = `<div class="ed">
+    <div class="meta"><span class="pill blue">${esc(kind)}</span>${region ? `<span class="pill">${esc(region)}</span>` : ''}${t.plural ? `<span class="pill">${esc(t.form)}</span>` : ''}${state && STATUS[state] ? `<span class="pill ${STATUS[state][1]}">${STATUS[state][0]}</span>` : ''}</div>
+    <div class="key">${esc(t.id)}</div>
+    ${
+      best
+        ? `<p class="where">${kindHelp ? esc(kindHelp) + ' ' : ''}Bildschirm: <a href="#bild-${esc(best.screen.id)}" data-go="bild-${esc(best.screen.id)}" data-pick="${esc(t.doc)}">${esc(best.screen.title)}</a></p>${crop(best)}${others.length ? `<div class="also">${others.map((o) => `<button data-go="bild-${esc(o.screen.id)}" data-pick="${esc(t.doc)}">${esc(o.screen.title)}</button>`).join('')}</div>` : ''}`
+        : `<p class="where">${inTab ? 'Steht als Titel im Browser-Tab. ' : ''}<b>Ohne Bild:</b> erscheint nur in bestimmten Momenten${t.where ? ` – laut Code bei <b>${esc(t.where)}</b>` : ''}${t.hint ? ` (${esc(t.hint)})` : ''}.</p>`
+    }
+    <p class="info">Abschnitt: <a href="#abschnitt-${esc(t.section.replaceAll('.', '-'))}" data-go="abschnitt-${esc(t.section.replaceAll('.', '-'))}">${esc(sec?.title || t.section)}</a></p>
+    <div class="label"><span>Jetziger Text</span><span>${t.de.length} Zeichen</span></div>
+    <div class="orig">${showTokens(t.de)}</div>
+    ${s?.original && s.original !== t.de && state === 'offen' ? `<p class="warn">Der Text hat sich geändert, seit du den Vorschlag geschrieben hast. Damals: „${esc(s.original)}“</p>` : ''}
+    <div class="label"><label for="prop">Dein Vorschlag</label><span id="len"></span></div>
+    <textarea id="prop" class="prop" ${canWrite() ? '' : 'disabled'} spellcheck="true" lang="de">${esc(value)}</textarea>
+    <div id="checks"></div>
+    <div class="label"><label for="note">Anmerkung (optional)</label></div>
+    <textarea id="note" rows="2" ${canWrite() ? '' : 'disabled'} placeholder="Frage, Begründung oder Hinweis">${esc(s?.note || '')}</textarea>
+    ${s?.reply ? `<div class="reply ${state === 'abgelehnt' ? 'rose' : ''}"><b>Antwort:</b> ${esc(s.reply)}</div>` : ''}
+    <div class="status" id="saveState">${s?.at ? 'Gespeichert ' + esc(fmt(s.at)) : ''}</div>
+    <div class="bar">
+      <button class="btn" id="prev" ${pos > 0 ? '' : 'disabled'}>← Voriger Text</button>
+      <button class="btn primary" id="next" ${pos >= 0 && pos < listOrder.length - 1 ? '' : 'disabled'} title="Nächster Text (Strg/⌘+Eingabetaste)">Nächster Text →</button>
+      <button class="btn quiet" id="reset" ${s ? '' : 'disabled'}>Vorschlag zurücknehmen</button>
+    </div>
+    ${siblings.length ? `<div class="label"><span>Andere Formen desselben Textes</span></div>${siblings.map((x) => `<button class="row" data-doc="${esc(x.doc)}"><span class="k">${esc(x.form)}</span><span class="t">${shown(x)}</span><span class="s">${pills(x)}</span></button>`).join('')}` : ''}
+    ${t.en ? `<details class="en"><summary>Englische Fassung zum Vergleich</summary><div class="orig" lang="en">${showTokens(t.en)}</div></details>` : ''}
+    <details class="en"><summary>Fundort im Code</summary><div class="info">${esc(t.file)}${(t.usage || []).map((u) => `<br>${esc(u[0])}:${esc(u[1])}${u[3] ? ' – ' + esc(u[3]) : ''}`).join('')}</div></details>
+  </div>`;
+          updateChecks();
+          highlight();
+        }
+
+        function updateChecks() {
+          const t = texts[byDoc.get(selected)];
+          const prop = $('#prop');
+          if (!t || !prop) return;
+          const v = prop.value;
+          let out = '';
+          const a = tokensOf(t.de),
+            b = tokensOf(v);
+          const missing = a.filter((x) => {
+            const i = b.indexOf(x);
+            if (i >= 0) {
+              b.splice(i, 1);
+              return false;
+            }
+            return true;
+          });
+          if (missing.length)
+            out += `<p class="warn">Es fehlt: ${missing.map((m) => `<span class="tok">${esc(m)}</span>`).join(' ')} – bitte stehen lassen.</p>`;
+          if (b.length)
+            out += `<p class="warn">Neu, aber unbekannt: ${b.map((m) => `<span class="tok">${esc(m)}</span>`).join(' ')} – die App kennt nur die Platzhalter des jetzigen Textes.</p>`;
+          if (v !== t.de) out += `<p class="info diff">${diff(t.de, v)}</p>`;
+          const best = bestOccurrence(byDoc.get(t.doc));
+          const short =
+            (best &&
+              SHORT_ROLES.has((meta.roles[best.row[2]] || '').split('<')[0])) ||
+            t.de.length <= 32;
+          $('#len').textContent =
+            short && v !== t.de
+              ? `${t.de.length} → ${v.length} Zeichen`
+              : `${v.length} Zeichen`;
+          if (short && v.length > t.de.length * 1.3 + 3)
+            out +=
+              '<p class="warn">Deutlich länger als bisher – auf Knöpfen und in Menüs passt das oft nicht mehr in eine Zeile.</p>';
+          $('#checks').innerHTML = out;
+        }
+
+        function highlight() {
+          document
+            .querySelectorAll('.box.sel')
+            .forEach((b) => b.classList.remove('sel'));
+          document
+            .querySelectorAll('.row[aria-current=true]')
+            .forEach((b) => b.setAttribute('aria-current', 'false'));
+          if (!selected) return;
+          document
+            .querySelectorAll(`.box[data-doc="${CSS.escape(selected)}"]`)
+            .forEach((b) => b.classList.add('sel'));
+          document
+            .querySelectorAll(`.row[data-doc="${CSS.escape(selected)}"]`)
+            .forEach((b) => b.setAttribute('aria-current', 'true'));
+        }
+
+        function select(doc, { scroll = true } = {}) {
+          selected = doc;
+          renderEditor();
+          if (scroll)
+            document
+              .querySelector(`#main .box.sel, #main .row[aria-current=true]`)
+              ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
+        function queueSave(doc) {
+          clearTimeout(timers.get(doc));
+          timers.set(
+            doc,
+            setTimeout(() => saveNow(doc), 900),
+          );
+        }
+        async function saveNow(doc) {
+          clearTimeout(timers.get(doc));
+          timers.delete(doc);
+          const t = texts[byDoc.get(doc)];
+          if (!t) return;
+          const prev = sug.get(doc);
+          const isSel = selected === doc && $('#prop');
+          const text = isSel ? $('#prop').value : (prev?.text ?? t.de);
+          const note = isSel ? $('#note').value.trim() : prev?.note || '';
+          const changed = text !== t.de;
+          if (!changed && !note) {
+            if (!prev) return;
+            sug.delete(doc);
+            pending.set(doc, null);
+          } else {
+            if (
+              prev &&
+              prev.text === (changed ? text : null) &&
+              prev.note === note
+            )
+              return;
+            const data = {
+              key: t.id,
+              original: t.de,
+              text: changed ? text : null,
+              note,
+              status: 'offen',
+              reply: prev?.reply || '',
+              at: new Date().toISOString(),
+              by: me || '',
+            };
+            sug.set(doc, data);
+            pending.set(doc, data);
+          }
+          writeLocal();
+          refreshMarks(doc);
+          await flush();
+        }
+        async function flush() {
+          // Saved only here, edits stay queued: they go up once the shared store takes them.
+          if ((mode !== 'db' && mode !== 'error') || !db) {
+            setState('warn', 'Nur in diesem Browser gespeichert');
+            writeLocal();
+            return;
+          }
+          setState('', 'Wird gespeichert …');
+          for (const [doc, data] of [...pending]) {
+            if (writing.has(doc)) continue;
+            writing.add(doc);
+            pending.delete(doc);
+            try {
+              const ref = db.doc('suggestions/' + doc);
+              if (data === null) await ref.delete();
+              else await ref.set(data);
+            } catch (error) {
+              if (!pending.has(doc)) pending.set(doc, data);
+              mode = /permission|denied|forbidden|not allowed/i.test(
+                String(error?.message || error),
+              )
+                ? 'local'
+                : 'error';
+            } finally {
+              writing.delete(doc);
+            }
+          }
+          writeLocal();
+          if (pending.size) {
+            setState('bad', 'Nicht gespeichert – neuer Versuch …');
+            setTimeout(flush, 4000);
+          } else if (mode === 'local')
+            setState('warn', 'Nur in diesem Browser gespeichert');
+          else {
+            if (mode === 'error') {
+              mode = 'db';
+              render();
+            }
+            setState('ok', 'Gespeichert');
+          }
+          const el = $('#saveState');
+          if (el && sug.get(selected)?.at)
+            el.textContent = 'Gespeichert ' + fmt(sug.get(selected).at);
+        }
+        function refreshMarks(doc) {
+          const t = texts[byDoc.get(doc)];
+          const st = suggestionState(t);
+          document
+            .querySelectorAll(`#main .box[data-doc="${CSS.escape(doc)}"]`)
+            .forEach((b) => b.classList.toggle('has', st === 'offen'));
+          document
+            .querySelectorAll(`.row[data-doc="${CSS.escape(doc)}"]`)
+            .forEach((r) => {
+              r.querySelector('.t').innerHTML = shown(t);
+              r.querySelector('.s').innerHTML = pills(t);
+            });
+          updateCount();
+        }
+        function updateCount() {
+          const n = texts.filter((t) => suggestionState(t) === 'offen').length;
+          $('#tabCount').textContent = n ? `(${n})` : '';
+        }
+
+        async function saveSection(id, value) {
+          done.set(id, {
+            done: value,
+            at: new Date().toISOString(),
+            by: me || '',
+          });
+          writeLocal();
+          renderNav();
+          if (mode !== 'db' || !db) return;
+          try {
+            await db
+              .doc('sections/' + id.replaceAll('.', '-'))
+              .set(done.get(id));
+            setState('ok', 'Gespeichert');
+          } catch {
+            setState('bad', 'Häkchen nicht gespeichert');
+          }
+        }
+        async function addRemark(text) {
+          const r = {
+            text,
+            at: new Date().toISOString(),
+            by: me || '',
+            status: 'offen',
+            reply: '',
+          };
+          const id =
+            'r' +
+            Date.now().toString(36) +
+            Math.random().toString(36).slice(2, 6);
+          remarks.push({ ...r, id });
+          writeLocal();
+          render();
+          if (mode !== 'db' || !db) return;
+          try {
+            await db.doc('remarks/' + id).set(r);
+            setState('ok', 'Gespeichert');
+          } catch {
+            setState('bad', 'Anmerkung nicht gespeichert');
+          }
+        }
+
+        function copyText() {
+          const lines = ['Lektorat Klassenplan – Vorschläge', ''];
+          for (const t of texts) {
+            const s = sug.get(t.doc);
+            if (!s || (s.text == null && !s.note)) continue;
+            lines.push(`[${t.id}]`, `Alt: ${t.de}`);
+            if (s.text != null && s.text !== t.de) lines.push(`Neu: ${s.text}`);
+            if (s.note) lines.push(`Anmerkung: ${s.note}`);
+            lines.push('');
+          }
+          for (const r of remarks) lines.push('[Allgemein]', r.text, '');
+          return lines.join('\n');
+        }
+
+        function render() {
+          document
+            .querySelectorAll('.tab')
+            .forEach((b) =>
+              b.setAttribute(
+                'aria-current',
+                b.dataset.view === view && !current.query ? 'page' : 'false',
+              ),
+            );
+          renderNav();
+          if (current.query) renderSearch();
+          else if (view === 'bild') renderScreen();
+          else if (view === 'abschnitt') renderSection();
+          else if (view === 'vorschlaege') renderSuggestions();
+          else renderGuide();
+          renderEditor();
+        }
+
+        function route() {
+          const h = decodeURIComponent(location.hash.slice(1));
+          current.query = '';
+          $('#q').value = '';
+          if (h.startsWith('bild-')) {
+            view = 'bild';
+            current.screen = h.slice(5);
+          } else if (h.startsWith('abschnitt-')) {
+            view = 'abschnitt';
+            const id = h.slice(10);
+            current.section =
+              sections.find((s) => s.id.replaceAll('.', '-') === id)?.id ||
+              sections[0]?.id;
+          } else if (h === 'vorschlaege') view = 'vorschlaege';
+          else if (h === 'bild') {
+            view = 'bild';
+            current.screen = current.screen || screens[0]?.id;
+          } else if (h === 'abschnitt') {
+            view = 'abschnitt';
+            current.section = current.section || sections[0]?.id;
+          } else view = 'anleitung';
+          render();
+          $('#main').scrollTop = 0;
+          document
+            .querySelector('#main .box.sel')
+            ?.scrollIntoView({ block: 'center' });
+        }
+        function go(target) {
+          if (!target) return;
+          if (location.hash.slice(1) === target) route();
+          else location.hash = target;
+        }
+
+        function zoom(screenId, boxIndex) {
+          const s = screens.find((x) => x.id === screenId);
+          if (!s) return;
+          const r = s.rows[boxIndex];
+          $('#zoomBody').innerHTML =
+            `<div class="shot" style="aspect-ratio:${s.width}/${s.height}"><img src="${esc(s.file)}" alt="${esc(s.title)}">${r ? `<span class="box sel" style="left:${(r[4] / s.width) * 100}%;top:${(r[5] / s.height) * 100}%;width:${(r[6] / s.width) * 100}%;height:${(r[7] / s.height) * 100}%"></span>` : ''}</div>`;
+          $('#zoom').classList.add('open');
+          $('#zoomClose').focus();
+        }
+
+        document.addEventListener('click', (e) => {
+          const zoomBtn = e.target.closest('[data-zoom]');
+          if (zoomBtn) {
+            zoom(zoomBtn.dataset.zoom, Number(zoomBtn.dataset.zbox));
+            return;
+          }
+          const goEl = e.target.closest('[data-go]');
+          if (goEl) {
+            e.preventDefault();
+            if (goEl.dataset.pick) selected = goEl.dataset.pick;
+            go(goEl.dataset.go);
+            return;
+          }
+          const tab = e.target.closest('.tab');
+          if (tab) {
+            const v = tab.dataset.view;
+            go(
+              v === 'bild'
+                ? `bild-${current.screen || screens[0]?.id}`
+                : v === 'abschnitt'
+                  ? `abschnitt-${(current.section || sections[0]?.id || '').replaceAll('.', '-')}`
+                  : v,
+            );
+            return;
+          }
+          const pick = e.target.closest('[data-doc]');
+          if (pick) {
+            if (
+              selected &&
+              selected !== pick.dataset.doc &&
+              timers.has(selected)
+            )
+              saveNow(selected);
+            select(pick.dataset.doc, {
+              scroll: !pick.classList.contains('row'),
+            });
+            return;
+          }
+          if (e.target.id === 'zoomClose' || e.target.id === 'zoom') {
+            $('#zoom').classList.remove('open');
+            return;
+          }
+          if (e.target.id === 'next' || e.target.id === 'prev') {
+            step(e.target.id === 'next' ? 1 : -1);
+            return;
+          }
+          if (e.target.id === 'reset') {
+            $('#prop').value = texts[byDoc.get(selected)].de;
+            $('#note').value = '';
+            updateChecks();
+            saveNow(selected);
+            return;
+          }
+          if (e.target.id === 'copyAll') {
+            const text = copyText();
+            navigator.clipboard?.writeText(text).then(
+              () => {
+                $('#copyOut').innerHTML =
+                  '<p class="info">Kopiert. Du kannst den Text jetzt in eine Mail einfügen.</p>';
+              },
+              () => {
+                $('#copyOut').innerHTML =
+                  `<p class="info">Kopieren wurde nicht erlaubt – markiere den Text und kopiere ihn von Hand.</p><textarea class="copybox" readonly>${esc(text)}</textarea>`;
+              },
+            );
+            return;
+          }
+          if (e.target.id === 'remarkAdd') {
+            const v = $('#remarkText').value.trim();
+            if (v) addRemark(v);
+          }
+        });
+        function step(d) {
+          if (selected && timers.has(selected)) saveNow(selected);
+          const i = listOrder.indexOf(selected) + d;
+          if (i >= 0 && i < listOrder.length) select(listOrder[i]);
+        }
+        document.addEventListener('input', (e) => {
+          if (e.target.id === 'prop') {
+            updateChecks();
+            queueSave(selected);
+          }
+          if (e.target.id === 'note') queueSave(selected);
+        });
+        document.addEventListener('focusout', (e) => {
+          if (
+            (e.target.id === 'prop' || e.target.id === 'note') &&
+            timers.has(selected)
+          )
+            saveNow(selected);
+        });
+        document.addEventListener('change', (e) => {
+          if (e.target.id === 'secDone')
+            saveSection(current.section, e.target.checked);
+          if (e.target.id === 'plain') {
+            const l = readLocal();
+            l.plain = !e.target.checked;
+            try {
+              localStorage.setItem(LOCAL, JSON.stringify(l));
+            } catch {
+              /* none */
+            }
+            $('#shot')?.classList.toggle('plain', !e.target.checked);
+          }
+        });
+        document.addEventListener('mouseover', (e) => {
+          const el = e.target.closest('[data-box]');
+          document
+            .querySelectorAll('.hot')
+            .forEach((x) => x.classList.remove('hot'));
+          if (!el) return;
+          const doc = el.dataset.doc;
+          document
+            .querySelectorAll(`#main [data-doc="${CSS.escape(doc)}"]`)
+            .forEach((x) => x.classList.add('hot'));
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && $('#zoom').classList.contains('open')) {
+            $('#zoom').classList.remove('open');
+            return;
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            step(1);
+          }
+        });
+        let qTimer = 0;
+        $('#q').addEventListener('input', (e) => {
+          clearTimeout(qTimer);
+          qTimer = setTimeout(() => {
+            current.query = e.target.value;
+            if (current.query.trim().length < 2) {
+              current.query = '';
+            }
+            render();
+          }, 250);
+        });
+        window.addEventListener('hashchange', route);
+        window.addEventListener('beforeunload', () => {
+          for (const doc of [...timers.keys()]) saveNow(doc);
+        });
+
+        async function readJson(url, label) {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(label + ' fehlt');
+          const reader = response.body.getReader();
+          const chunks = [];
+          let got = 0;
+          for (;;) {
+            const { done: end, value } = await reader.read();
+            if (end) break;
+            chunks.push(value);
+            got += value.length;
+            $('#loading').textContent =
+              `${label} werden geladen … ${(got / 1048576).toFixed(1)} MB`;
+          }
+          return JSON.parse(
+            new TextDecoder().decode(await new Blob(chunks).arrayBuffer()),
+          );
+        }
+
+        async function connect() {
+          const local = readLocal();
+          for (const [k, v] of Object.entries(local.suggestions || {}))
+            sug.set(k, v);
+          for (const [k, v] of Object.entries(local.sections || {}))
+            done.set(k, v);
+          remarks = local.remarks || [];
+          const localPending = local.pending || {};
+          let api = null;
+          try {
+            api = await Promise.race([
+              window.claude?.use?.('db'),
+              new Promise((r) => setTimeout(() => r(null), 12000)),
+            ]);
+          } catch {
+            api = null;
+          }
+          try {
+            user = await window.claude?.use?.('user');
+            me = await user?.id?.();
+          } catch {
+            user = null;
+          }
+          if (!api) {
+            mode = 'local';
+            loaded = true;
+            setState('warn', 'Nur in diesem Browser gespeichert');
+            render();
+            return;
+          }
+          db = api;
+          try {
+            const may = await user?.can?.('data.write');
+            if (may === false) mode = 'readonly-maybe';
+          } catch {
+            /* unknown */
+          }
+          let first = true;
+          const timeout = setTimeout(() => {
+            if (!loaded) {
+              mode = 'local';
+              loaded = true;
+              setState(
+                'warn',
+                'Ablage antwortet nicht – nur in diesem Browser',
+              );
+              render();
+            }
+          }, 10000);
+          db.collection('suggestions').onSnapshot(
+            (snap) => {
+              if (snap.metadata?.fromCache && first) return;
+              const fresh = new Map();
+              for (const d of snap.docs) fresh.set(d.id, d.data());
+              sug.clear();
+              for (const [k, v] of fresh) sug.set(k, { ...v });
+              for (const [k, v] of Object.entries(localPending)) {
+                if (v === null) sug.delete(k);
+                else sug.set(k, v);
+                pending.set(k, v);
+              }
+              if (first) {
+                first = false;
+                clearTimeout(timeout);
+                loaded = true;
+                mode = mode === 'readonly-maybe' ? 'local' : 'db';
+                setState(
+                  mode === 'db' ? 'ok' : 'warn',
+                  mode === 'db'
+                    ? 'Gespeichert'
+                    : 'Nur in diesem Browser gespeichert',
+                );
+                if (pending.size) flush();
+                render();
+              } else {
+                updateCount();
+                renderNav();
+                if (view === 'vorschlaege') renderSuggestions();
+                if (
+                  selected &&
+                  document.activeElement?.id !== 'prop' &&
+                  document.activeElement?.id !== 'note'
+                )
+                  renderEditor();
+              }
+              writeLocal();
+            },
+            () => {
+              clearTimeout(timeout);
+              mode = 'local';
+              loaded = true;
+              setState('warn', 'Nur in diesem Browser gespeichert');
+              render();
+            },
+          );
+          db.collection('sections').onSnapshot(
+            (snap) => {
+              if (snap.metadata?.fromCache) return;
+              for (const d of snap.docs) {
+                const data = d.data();
+                const id = sections.find(
+                  (s) => s.id.replaceAll('.', '-') === d.id,
+                )?.id;
+                if (id) done.set(id, { ...data });
+              }
+              renderNav();
+              if (view === 'abschnitt') {
+                const c = $('#secDone');
+                if (c) c.checked = Boolean(done.get(current.section)?.done);
+              }
+            },
+            () => {},
+          );
+          db.collection('remarks').onSnapshot(
+            (snap) => {
+              if (snap.metadata?.fromCache) return;
+              remarks = snap.docs
+                .map((d) => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+              if (view === 'vorschlaege') renderSuggestions();
+            },
+            () => {},
+          );
+        }
+
+        (async () => {
+          try {
+            const [t, s] = await Promise.all([
+              readJson('texts.json', 'Texte'),
+              readJson('screens.json', 'Bildschirme'),
+            ]);
+            texts = t;
+            meta = s;
+            screens = s.screens;
+            sections = s.sections;
+            texts.forEach((x, i) => {
+              byDoc.set(x.doc, i);
+              byId.set(x.id, i);
+            });
+            sections.forEach((x) => sectionById.set(x.id, x));
+            screens.forEach((screen, order) =>
+              screen.rows.forEach((row) => {
+                const list = occ.get(row[0]) || [];
+                list.push({ screen, row, order });
+                occ.set(row[0], list);
+                if (row[6] && row[7] && meta.kinds[row[1]] !== 'documentTitle')
+                  pictured.add(row[0]);
+              }),
+            );
+            route();
+            updateCount();
+            connect();
+          } catch (error) {
+            $('#main').innerHTML =
+              `<div class="banner">Die Daten konnten nicht geladen werden: ${esc(error.message)}</div>`;
+          }
+        })();
+      }
+    </script>
+  </body>
+</html>
