@@ -206,7 +206,17 @@ describe('SceneTable seat lock hover reveal', () => {
   });
 
   it('stays always visible without hover capability (touch fallback)', () => {
-    // No matchMedia stub → jsdom fallback = no hover pointer
+    // A touch screen: no query for a hovering pointer matches. jsdom answers
+    // media queries itself since 31.1, as a desktop with a mouse would.
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
     const { lockButton } = renderTable(false);
     expect(lockButton.style.opacity).toBe('1');
     expect(lockButton.style.pointerEvents).toBe('auto');
@@ -379,7 +389,9 @@ describe('SceneTable rotation with parent updates', () => {
       const centerX = bbox.left + bbox.width / 2;
       const centerY = bbox.top + bbox.height / 2;
       const radius = 50;
-      const pointerId = 10;
+      // jsdom (31.1) captures only the mouse's pointer, id 1; another id
+      // throws in setPointerCapture.
+      const pointerId = 1;
 
       fireEvent.pointerDown(rotationHandle, {
         pointerId,
@@ -472,7 +484,7 @@ describe('SceneTable rotation with parent updates', () => {
       expect(rotationHandle).toBeTruthy();
       if (!rotationHandle) return;
 
-      const pointerId = 11;
+      const pointerId = 1;
       fireEvent.pointerDown(rotationHandle, {
         pointerId,
         clientX: 200,
@@ -727,19 +739,19 @@ describe('SceneTable rotation measuring', () => {
     const rad = (angle * Math.PI) / 180;
 
     fireEvent.pointerDown(rotationHandle, {
-      pointerId: 2,
+      pointerId: 1,
       clientX: centerX + radius,
       clientY: centerY,
     });
     fireEvent(
       window,
       new PointerEvent('pointermove', {
-        pointerId: 2,
+        pointerId: 1,
         clientX: centerX + radius * Math.cos(rad),
         clientY: centerY + radius * Math.sin(rad),
       }),
     );
-    fireEvent(window, new PointerEvent('pointerup', { pointerId: 2 }));
+    fireEvent(window, new PointerEvent('pointerup', { pointerId: 1 }));
   };
 
   it('reports the angle turned around the table centre, unsnapped', () => {
