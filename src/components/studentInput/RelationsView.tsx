@@ -463,7 +463,6 @@ function RelationsRow({
         type="button"
         onClick={() => onOpen(student.id)}
         aria-current={opened ? 'true' : undefined}
-        aria-label={t('listStatus.openStudent', { name: nameOf(student) })}
         aria-describedby={summaryId}
         className={`flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 text-left hover:bg-(--surface-sunken) focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none focus-visible:ring-inset @2xl:min-h-14 ${ROW_GRID_CLASS}`}
       >
@@ -471,13 +470,16 @@ function RelationsRow({
           <StudentAvatar student={student} size={32} />
           <span className="truncate text-name text-(--text-page)">
             {nameOf(student)}
-          </span>
+          </span>{' '}
           {own.inContradiction && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-(--status-alert-surface) px-1.5 py-0.5 text-caption font-semibold text-(--status-alert)">
               <WarningIcon size={12} aria-hidden="true" />
               {t('relations.contradictionTag')}
             </span>
           )}
+          {/* Named by what it shows and what a press does, as a row of the
+              class list is (WCAG 2.5.3). */}{' '}
+          <span className="sr-only">{t('listStatus.openAction')}</span>
         </span>
         {/* Below `@2xl` the relations fold under the name; above it this
             wrapper steps aside, and its three parts are the grid's columns. */}

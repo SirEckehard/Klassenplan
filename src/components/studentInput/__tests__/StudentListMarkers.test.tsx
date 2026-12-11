@@ -316,11 +316,11 @@ describe('the brush', () => {
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
 
     const aylin = screen.getByRole('button', {
-      name: /Unruhig bei Aylin|Restless for Aylin/i,
+      name: /Aylin.*(Merkmal Unruhig|attribute Restless)$/i,
     });
     expect(aylin).toHaveAttribute('aria-pressed', 'true');
     const ben = screen.getByRole('button', {
-      name: /Unruhig bei Ben|Restless for Ben/i,
+      name: /Ben.*(Merkmal Unruhig|attribute Restless)$/i,
     });
     expect(ben).toHaveAttribute('aria-pressed', 'false');
 

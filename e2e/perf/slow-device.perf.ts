@@ -67,7 +67,9 @@ test.beforeEach(async ({ page }) => {
     // student.
     const ready = new MutationObserver(() => {
       if (
-        document.querySelector('[aria-label="Emma Becker im Inspektor öffnen"]')
+        [...document.querySelectorAll('[data-row-part="open"]')].some((row) =>
+          row.textContent?.includes('Emma Becker'),
+        )
       ) {
         perf.ready = performance.now();
         ready.disconnect();
@@ -198,7 +200,7 @@ async function loadSampleClass(page: Page) {
     .getByRole('button', { name: 'Beispielklasse laden', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: /Aktive Klasse: Beispielklasse/ }),
+    page.getByRole('button', { name: /^Beispielklasse\b.*Klasse wechseln$/ }),
   ).toContainText('24 Schüler');
 }
 
@@ -207,7 +209,9 @@ async function openWorkspace(page: Page, rate: number) {
   // runs slowed down.
   await page.reload();
   await expect(
-    page.getByRole('button', { name: 'Emma Becker im Inspektor öffnen' }),
+    page.getByRole('button', {
+      name: /^\d+\. Emma Becker\b.*im Inspektor öffnen$/,
+    }),
   ).toBeVisible();
   const ready = await page.evaluate(
     () => (window as unknown as { __perf: { ready: number } }).__perf.ready,

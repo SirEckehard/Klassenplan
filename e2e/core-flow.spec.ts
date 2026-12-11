@@ -62,7 +62,9 @@ async function addStudents(page: Page, names: string[]): Promise<void> {
     await popover.getByRole('button', { name: 'Schüler hinzufügen' }).click();
     // The list row is one button now; the name is edited in the inspector.
     await expect(
-      page.getByRole('button', { name: `${name} im Inspektor öffnen` }),
+      page.getByRole('button', {
+        name: new RegExp(`^\\d+\\. ${name}\\b.*im Inspektor öffnen$`),
+      }),
     ).toBeVisible();
   }
 
@@ -84,7 +86,7 @@ test('a teacher can go from an empty app to an exportable seating plan', async (
     await addStudents(page, STUDENTS);
 
     await expect(
-      page.getByRole('button', { name: /Aktive Klasse: E2E Klasse/ }),
+      page.getByRole('button', { name: /^E2E Klasse\b.*Klasse wechseln$/ }),
     ).toContainText('4 Schüler');
   });
 
@@ -92,7 +94,9 @@ test('a teacher can go from an empty app to an exportable seating plan', async (
     // The list was drawn only once the class had students; its cards have
     // to open all the same, not only after a reload.
     await page
-      .getByRole('button', { name: `${STUDENTS[0]} im Inspektor öffnen` })
+      .getByRole('button', {
+        name: new RegExp(`^\\d+\\. ${STUDENTS[0]}\\b.*im Inspektor öffnen$`),
+      })
       .locator('[data-card-profile]')
       .last()
       .hover();
@@ -219,7 +223,7 @@ test('the class and its plan survive a reload', async ({ page }) => {
   await addStudents(page, ['Ada Lovelace', 'Grace Hopper']);
 
   await expect(
-    page.getByRole('button', { name: /Aktive Klasse: Persistenz 8c/ }),
+    page.getByRole('button', { name: /^Persistenz 8c\b.*Klasse wechseln$/ }),
   ).toContainText('2 Schüler');
   // Writes are queued behind an idle callback: the reload waits for them.
   await waitForSaved(page);
@@ -227,9 +231,11 @@ test('the class and its plan survive a reload', async ({ page }) => {
   await page.reload();
 
   await expect(
-    page.getByRole('button', { name: /Aktive Klasse: Persistenz 8c/ }),
+    page.getByRole('button', { name: /^Persistenz 8c\b.*Klasse wechseln$/ }),
   ).toContainText('2 Schüler');
   await expect(
-    page.getByRole('button', { name: 'Ada Lovelace im Inspektor öffnen' }),
+    page.getByRole('button', {
+      name: /^\d+\. Ada Lovelace\b.*im Inspektor öffnen$/,
+    }),
   ).toBeVisible();
 });

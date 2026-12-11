@@ -171,15 +171,10 @@ function StudentRow({
         onClick={handlePress}
         aria-current={isInspected ? 'true' : undefined}
         aria-pressed={brush ? brushed : ticks ? Boolean(selected) : undefined}
-        aria-label={
-          brush
-            ? t('brush.stroke', { name: displayName, marker: brushLabel })
-            : ticks
-              ? t('listToolbar.selectStudent', { name: displayName })
-              : isInspected
-                ? t('listStatus.closeStudent', { name: displayName })
-                : t('listStatus.openStudent', { name: displayName })
-        }
+        // Named by what it shows — number, name, the attributes — and what a
+        // press does, said to a screen reader at its end: a name of its own
+        // left the attributes unheard and differed from the visible words
+        // speech input goes by (WCAG 2.5.3, review of 2026-12-11, N52).
         // The chips stand beside the name where the list is wide enough
         // (`@2xl`, the list card being the container) and under it where it
         // is not. At least 60px, not exactly: a row of fixed height spilled
@@ -190,7 +185,7 @@ function StudentRow({
       >
         <span className="w-6 shrink-0 text-xs tabular-nums text-(--text-muted)">
           {index + 1}.
-        </span>
+        </span>{' '}
         <span data-card-profile={student.id} className="shrink-0">
           <StudentAvatar student={student} size={32} />
         </span>
@@ -203,7 +198,7 @@ function StudentRow({
           }`}
         >
           {displayName}
-        </span>
+        </span>{' '}
         <StudentChips
           student={student}
           allStudents={allStudents}
@@ -226,7 +221,18 @@ function StudentRow({
           >
             <brush.marker.icon size={15} />
           </span>
-        )}
+        )}{' '}
+        {/* The spaces between the parts keep the words of the name apart
+            wherever the layout does not (a test's DOM has none). */}
+        <span className="sr-only">
+          {brush
+            ? t('brush.strokeAction', { marker: brushLabel })
+            : ticks
+              ? t('listToolbar.selectAction')
+              : isInspected
+                ? t('listStatus.closeAction')
+                : t('listStatus.openAction')}
+        </span>
       </button>
       {canExpand && (
         <button

@@ -24,7 +24,9 @@ test.beforeEach(async ({ page }) => {
 
 const STUDENTS = ['Ada Lovelace', 'Grace Hopper'];
 const rowOf = (page: Page, name: string) =>
-  page.getByRole('button', { name: `${name} im Inspektor öffnen` });
+  page.getByRole('button', {
+    name: new RegExp(`^\\d+\\. ${name}\\b.*im Inspektor öffnen$`),
+  });
 const statusBar = (page: Page) =>
   page.getByRole('region', { name: 'Statusleiste' });
 

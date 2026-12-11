@@ -48,7 +48,9 @@ async function createClassWithStudents(page: Page): Promise<void> {
     await nameField.fill(name);
     await popover.getByRole('button', { name: 'Schüler hinzufügen' }).click();
     await expect(
-      page.getByRole('button', { name: `${name} im Inspektor öffnen` }),
+      page.getByRole('button', {
+        name: new RegExp(`^\\d+\\. ${name}\\b.*im Inspektor öffnen$`),
+      }),
     ).toBeVisible();
   }
   await page.keyboard.press('Escape');
@@ -313,7 +315,9 @@ test('a preset of your own is kept and found in "Bibliothek"', async ({
       ['Alan Turing', 'Männlich'],
     ] as const) {
       await page
-        .getByRole('button', { name: `${student} im Inspektor öffnen` })
+        .getByRole('button', {
+          name: new RegExp(`^\\d+\\. ${student}\\b.*im Inspektor öffnen$`),
+        })
         .click();
       const choice = page
         .getByRole('group', { name: 'Geschlecht' })
@@ -360,7 +364,9 @@ test('a preset of your own is kept and found in "Bibliothek"', async ({
     await waitForSaved(page);
     await page.reload();
     await expect(
-      page.getByRole('button', { name: `${STUDENTS[0]} im Inspektor öffnen` }),
+      page.getByRole('button', {
+        name: new RegExp(`^\\d+\\. ${STUDENTS[0]}\\b.*im Inspektor öffnen$`),
+      }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Sitzplan', exact: true }).click();
     await expect(presetButton).toHaveAccessibleName(

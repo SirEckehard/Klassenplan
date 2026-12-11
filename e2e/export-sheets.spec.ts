@@ -87,7 +87,9 @@ async function restoreFixture(page: Page): Promise<void> {
   // be left before the import says it is done, or they are lost on the way.
   await expect(page.getByText('Daten importiert.')).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Emma Becker im Inspektor öffnen' }),
+    page.getByRole('button', {
+      name: /^\d+\. Emma Becker\b.*im Inspektor öffnen$/,
+    }),
   ).toBeVisible();
 }
 

@@ -100,14 +100,14 @@ test('a reload with a class draws the workspace in place', async ({ page }) => {
     .getByRole('button', { name: 'Beispielklasse laden', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: /Aktive Klasse: Beispielklasse/ }),
+    page.getByRole('button', { name: /^Beispielklasse\b.*Klasse wechseln$/ }),
   ).toContainText('24 Schüler');
 
   // A reload opens the class layer, the class read back from storage.
   await waitForSaved(page);
   await page.reload();
   await expect(
-    page.getByRole('button', { name: /^Emma Becker im Inspektor/ }),
+    page.getByRole('button', { name: /^\d+\. Emma Becker\b.*im Inspektor/ }),
   ).toBeVisible();
   await expectSteady(page);
 });

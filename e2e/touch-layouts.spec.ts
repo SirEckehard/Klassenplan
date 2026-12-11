@@ -205,13 +205,15 @@ async function loadSampleClass(page: Page): Promise<void> {
     .getByRole('button', { name: 'Beispielklasse laden', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: /Aktive Klasse: Beispielklasse/ }),
+    page.getByRole('button', { name: /^Beispielklasse\b.*Klasse wechseln$/ }),
   ).toContainText('24 Schüler');
 }
 
 /** Opens a student and sets a gender in whatever form the inspector takes. */
 async function editStudent(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /^Emma Becker im Inspektor/ }).click();
+  await page
+    .getByRole('button', { name: /^\d+\. Emma Becker\b.*im Inspektor/ })
+    .click();
   const gender = page.getByRole('group', { name: 'Geschlecht' });
   await expect(gender).toBeVisible();
   const diverse = gender.getByRole('button', { name: 'Divers' });
@@ -234,7 +236,9 @@ async function addStudentFromToolbar(page: Page, name: string): Promise<void> {
   await field.fill(name);
   await panel.getByRole('button', { name: 'Schüler hinzufügen' }).click();
   await expect(
-    page.getByRole('button', { name: `${name} im Inspektor öffnen` }),
+    page.getByRole('button', {
+      name: new RegExp(`^\\d+\\. ${name}\\b.*im Inspektor öffnen$`),
+    }),
   ).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
@@ -254,13 +258,17 @@ async function addStudentFromToolbar(page: Page, name: string): Promise<void> {
   // The room has a seat for each of the 24; the extra student leaves again
   // the way one does, from the inspector.
   await page
-    .getByRole('button', { name: `${name} im Inspektor öffnen` })
+    .getByRole('button', {
+      name: new RegExp(`^\\d+\\. ${name}\\b.*im Inspektor öffnen$`),
+    })
     .click();
   await page
     .getByRole('button', { name: 'Schüler löschen', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: `${name} im Inspektor öffnen` }),
+    page.getByRole('button', {
+      name: new RegExp(`^\\d+\\. ${name}\\b.*im Inspektor öffnen$`),
+    }),
   ).toHaveCount(0);
 }
 
@@ -329,7 +337,7 @@ test(
         name: 'Werkzeugleiste',
       });
       const firstRow = page.getByRole('button', {
-        name: /^Emma Becker im Inspektor/,
+        name: /^\d+\. Emma Becker\b.*im Inspektor/,
       });
       await expect(firstRow).toBeInViewport();
       const toolbarBox = await boxOf(toolbar);
@@ -495,7 +503,7 @@ test(
     await swipe(isPhone ? 'y' : 'x');
     await expect(gender).toBeHidden();
     await expect(
-      page.getByRole('button', { name: /^Emma Becker im Inspektor/ }),
+      page.getByRole('button', { name: /^\d+\. Emma Becker\b.*im Inspektor/ }),
     ).toBeVisible();
   },
 );
@@ -674,13 +682,15 @@ test(
       // Which class is open shows on a phone too: its name, cut to fit.
       await expect(
         page
-          .getByRole('button', { name: /Aktive Klasse: Beispielklasse/ })
+          .getByRole('button', { name: /^Beispielklasse\b.*Klasse wechseln$/ })
           .getByText('Beispielklasse', { exact: true }),
       ).toBeVisible();
       await layers.getByRole('button', { name: 'Raum' }).click();
       await layers.getByRole('button', { name: 'Klasse' }).click();
       await expect(
-        page.getByRole('button', { name: /^Emma Becker im Inspektor/ }),
+        page.getByRole('button', {
+          name: /^\d+\. Emma Becker\b.*im Inspektor/,
+        }),
       ).toBeVisible();
     });
 
@@ -886,7 +896,7 @@ test(
     await page.clock.setFixedTime(new Date(Date.now() + 13 * 7 * 864e5));
     await page.reload();
     await expect(
-      page.getByRole('button', { name: /Aktive Klasse: Beispielklasse/ }),
+      page.getByRole('button', { name: /^Beispielklasse\b.*Klasse wechseln$/ }),
     ).toContainText('24 Schüler');
     await page.getByRole('button', { name: 'Weiter zum Raum' }).click();
     await page.getByRole('button', { name: 'Weiter zum Sitzplan' }).click();

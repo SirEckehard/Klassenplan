@@ -51,7 +51,7 @@ async function openPlan(page: Page): Promise<void> {
     .getByRole('button', { name: 'Beispielklasse laden', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: /Aktive Klasse: Beispielklasse/ }),
+    page.getByRole('button', { name: /^Beispielklasse\b.*Klasse wechseln$/ }),
   ).toContainText('24 Schüler');
   await page.getByRole('button', { name: 'Sitzplan', exact: true }).click();
   await expect(

@@ -278,7 +278,8 @@
     "countNarrowed": "{{visible}} von {{total}}",
     "clear": "Suche und Filter zurücksetzen",
     "noMatches": "Keine Schüler passen zu Suche und Filter.",
-    "selectStudent": "{{name}} auswählen"
+    "selectStudent": "{{name}} auswählen",
+    "selectAction": "auswählen"
   },
   "bulkEdit": {
     "regionLabel": "Mehrfachbearbeitung",
@@ -336,7 +337,7 @@
     "done": "Fertig",
     "count_one": "{{count}} Schüler",
     "count_other": "{{count}} Schüler",
-    "stroke": "{{marker}} bei {{name}}",
+    "strokeAction": "Merkmal {{marker}}",
     "questions": {
       "restless": "Wer zeigt aktuell Unruhe?",
       "concentrationIssues": "Wer lässt sich aktuell leicht ablenken?",
@@ -410,6 +411,7 @@
   },
   "listStatus": {
     "openStudent": "{{name}} im Inspektor öffnen",
-    "closeStudent": "{{name}} im Inspektor schließen"
+    "openAction": "im Inspektor öffnen",
+    "closeAction": "im Inspektor schließen"
   }
 }

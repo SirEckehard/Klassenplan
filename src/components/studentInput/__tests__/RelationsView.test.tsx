@@ -108,10 +108,7 @@ describe('RelationsView', () => {
   it('sorts by how often a student was named, the class order breaking ties', () => {
     renderView();
     const names = () =>
-      rows().map(
-        (row) =>
-          row.getAttribute('aria-label')?.match(/Ada|Ben|Cem|Dua|Eli/)?.[0],
-      );
+      rows().map((row) => row.textContent?.match(/Ada|Ben|Cem|Dua|Eli/)?.[0]);
     expect(names()).toEqual(['Ada', 'Ben', 'Cem', 'Dua', 'Eli']);
 
     fireEvent.click(

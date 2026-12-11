@@ -278,7 +278,8 @@
     "countNarrowed": "{{visible}} of {{total}}",
     "clear": "Reset search and filter",
     "noMatches": "No students match the search and filter.",
-    "selectStudent": "Select {{name}}"
+    "selectStudent": "Select {{name}}",
+    "selectAction": "select"
   },
   "bulkEdit": {
     "regionLabel": "Bulk editing",
@@ -336,7 +337,7 @@
     "done": "Done",
     "count_one": "{{count}} student",
     "count_other": "{{count}} students",
-    "stroke": "{{marker}} for {{name}}",
+    "strokeAction": "attribute {{marker}}",
     "questions": {
       "restless": "Who is currently restless?",
       "concentrationIssues": "Who is currently easily distracted?",
@@ -410,6 +411,7 @@
   },
   "listStatus": {
     "openStudent": "Open {{name}} in the inspector",
-    "closeStudent": "Close {{name}} in the inspector"
+    "openAction": "open in the inspector",
+    "closeAction": "close in the inspector"
   }
 }

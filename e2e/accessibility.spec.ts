@@ -26,14 +26,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 /**
- * Rules left out, each with why. `label-content-name-mismatch` (WCAG 2.5.3,
- * new in axe-core 4.14's default set): the class switch shows "7b 24 Schüler"
- * under the name "Klasse wechseln — Aktive Klasse: 7b", and a row of the
- * class list shows its attributes in words under "Emma Becker im Inspektor
- * öffnen". Naming them by what they show changes names that speech input and
- * the specs go by, which is a decision of its own (review of 2026-11-28).
+ * Rules left out, each with why. None at present: `label-content-name-mismatch`
+ * (WCAG 2.5.3) was, until the class switch and the rows of the class list
+ * were named by what they show (review of 2026-12-11, N52).
  */
-const RULES_LEFT_OUT = ['label-content-name-mismatch'];
+const RULES_LEFT_OUT: string[] = [];
 
 /** The violations, each with the first places it was found, for a message. */
 async function violations(page: Page): Promise<string[]> {
@@ -55,7 +52,7 @@ async function loadSampleClass(page: Page): Promise<void> {
     .getByRole('button', { name: 'Beispielklasse laden', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: /Aktive Klasse: Beispielklasse/ }),
+    page.getByRole('button', { name: /^Beispielklasse\b.*Klasse wechseln$/ }),
   ).toContainText('24 Schüler');
 }
 
@@ -72,7 +69,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await test.step('the class list', async () => {
       await loadSampleClass(page);
       await expect(
-        page.getByRole('button', { name: /^Emma Becker im Inspektor/ }),
+        page.getByRole('button', {
+          name: /^\d+\. Emma Becker\b.*im Inspektor/,
+        }),
       ).toBeVisible();
       expect(await violations(page)).toEqual([]);
     });

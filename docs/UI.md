@@ -21,7 +21,8 @@ afterwards.
   layer, `SeatingPlanHeader` carries the class (`HeaderClassMenu`: its name
   and size from `md` up, a mark between `sm` and `md` where the layers carry
   their words, and on a phone the name again, cut to what fits, without the
-  caret),
+  caret; named by what it shows, "7b, 24 Schüler – Klasse wechseln", for
+  speech input, WCAG 2.5.3),
   `LayerSwitcher`, Help and the settings menu (`AppSettingsMenu`),
   `AppStatusBar` holds the toolbar's switch and the live status line at its left
   end, undo/redo in the middle — one bordered control under the stage, the same
@@ -399,6 +400,14 @@ afterwards.
 
 ## The class list
 
+- **A row is named by what it shows.** The button of a row (`StudentRow`)
+  carries no name of its own: number, name and attributes are its name, and
+  what a press does follows for a screen reader alone ("im Inspektor öffnen",
+  "auswählen", the brush's marker). So speech input finds it by its visible
+  words (WCAG 2.5.3, which the axe spec checks), and the attributes are heard,
+  which a name of its own left out. Spaces stand between its parts, so the
+  words stay apart where no layout separates them. The rows of "Beziehungen"
+  follow it.
 - **Editing a thing happens in the inspector, not in the list.**
   `InspectorContext` holds what is selected (students; the room, the plan and
   the circle portal their own panels, see below) and whether the drawer is open

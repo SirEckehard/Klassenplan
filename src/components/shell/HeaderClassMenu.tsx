@@ -95,8 +95,19 @@ export default function HeaderClassMenu() {
   const activeName =
     summaries.find((entry) => entry.id === activeClass.id)?.name ??
     t('students:classManagement.selectClass');
+  // The name starts with what the button shows — the class and its count —
+  // so speech input finds it by those words (WCAG 2.5.3, review of
+  // 2026-12-11, N52).
+  const shownText = [
+    activeName,
+    students.length > 0
+      ? t('students:classManagement.studentCount', { count: students.length })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
   const buttonLabel = hasActiveClass
-    ? `${t('students:classManagement.switchClass')} — ${t('students:classManagement.activeClass')}: ${activeName}`
+    ? `${shownText} – ${t('students:classManagement.switchClass')}`
     : t('students:classManagement.noClassSelected');
 
   const handleSelect = (classId: string) => {
@@ -148,7 +159,7 @@ export default function HeaderClassMenu() {
           {hasActiveClass
             ? activeName
             : t('students:classManagement.noClassSelected')}
-        </span>
+        </span>{' '}
         {hasActiveClass && students.length > 0 && (
           <span className="hidden whitespace-nowrap text-xs font-normal tabular-nums text-(--text-muted) md:inline">
             {t('students:classManagement.studentCount', {

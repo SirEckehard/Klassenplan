@@ -68,7 +68,9 @@ async function walkTour(page: Page): Promise<string[]> {
 }
 
 const activeClassButton = (page: Page, className: string) =>
-  page.getByRole('button', { name: new RegExp(`Aktive Klasse: ${className}`) });
+  page.getByRole('button', {
+    name: new RegExp(`^${className}\\b.*Klasse wechseln$`),
+  });
 
 test('a first visitor tries the sample class with the tours as a guide', async ({
   page,
@@ -96,7 +98,7 @@ test('a first visitor tries the sample class with the tours as a guide', async (
     // the inspector, where "Foto ändern" only replaces "Foto hinzufügen" for a
     // student whose picture was drawn and stored.
     await page
-      .getByRole('button', { name: /^Emma Becker im Inspektor/ })
+      .getByRole('button', { name: /^\d+\. Emma Becker\b.*im Inspektor/ })
       .click();
     await expect(
       page.getByRole('button', { name: /^Foto ändern – / }),

@@ -939,7 +939,7 @@ export default function SeatingPlanEditorView({
               <ChartBarIcon size={16} aria-hidden="true" className="shrink-0" />
               <span className={statusBarWordClass}>
                 {t('editor.fulfillmentLabel')}
-              </span>
+              </span>{' '}
               <span className="font-semibold text-(--text-page)">
                 {formatPercent(statisticsScore)}
               </span>
