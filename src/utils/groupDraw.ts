@@ -39,6 +39,9 @@ export type GroupDrawResult = {
 export function planGroupSizes(total: number, size: number): number[] {
   if (total <= 0 || size <= 0) return [];
   let count = Math.max(1, Math.round(total / size));
+  // Rounding down can leave a group two larger than asked: 7 in fives made
+  // one group of seven. One group more makes it four and three.
+  while (Math.ceil(total / count) > size + 1) count += 1;
   // Rounding pairs up: 25 in twos makes 13 groups, one of them a single
   // student. One group fewer turns that student into a third member instead.
   while (count > 1 && Math.floor(total / count) < 2) count -= 1;

@@ -33,6 +33,19 @@ describe('planGroupSizes', () => {
     }
   });
 
+  it('never makes a group more than one larger than asked', () => {
+    // 7 in fives and 8 in sixes once made a single group of seven or eight.
+    expect(planGroupSizes(7, 5)).toEqual([4, 3]);
+    expect(planGroupSizes(8, 6)).toEqual([4, 4]);
+    for (let total = 2; total <= 36; total += 1) {
+      for (const size of [2, 3, 4, 5, 6]) {
+        expect(Math.max(...planGroupSizes(total, size))).toBeLessThanOrEqual(
+          size + 1,
+        );
+      }
+    }
+  });
+
   it('keeps everyone in a group', () => {
     for (const total of [3, 7, 13, 24, 31]) {
       for (const size of [2, 3, 4, 5, 6]) {
