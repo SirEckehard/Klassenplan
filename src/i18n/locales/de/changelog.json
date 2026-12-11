@@ -1,4 +1,17 @@
 {
+  "v3_5_1": {
+    "0": "„Mischen“ fragt einmal, wie ein genutzter Plan lief, bevor es neu mischt, und die Tische, an denen es nicht lief, tippst du auf dem Plan an",
+    "1": "Auf dem Handy öffnet langes Drücken in der Klassenliste keine abgeschnittene Karte mehr – die aufgeklappte Zeile erklärt die Merkmale",
+    "2": "Auf dem Handy zeigt der Kopf den Namen der offenen Klasse, und die Bestätigungen in der Statusleiste werden nicht mehr abgeschnitten",
+    "3": "„Dienste verteilen“ sagt vorher, wie viele Schüler einen Dienst bekommen",
+    "4": "Bildschirmleser lesen die Merkmale in der Klassenliste vor, und die Spracheingabe findet jede Zeile an den Wörtern, die sie zeigt",
+    "5": "Ein Plan ohne eigenen Namen heißt nach Datum und Minute, ohne Sekunden",
+    "6": "Klarere, einheitlichere Texte in der ganzen App",
+    "7": "Ein Plan, der kurz vor dem Schließen oder Neuladen der Seite gespeichert wurde, geht nicht mehr verloren, und der Browser fragt vor dem Verlassen, solange eine Änderung noch gespeichert wird",
+    "8": "Zusammengeschobene Tische zählen jetzt als zusammengesessen: bei „Wiederholung“, unter „Wie lief der Plan?“ und als Tischnachbarn im Sitzkreis",
+    "9": "„Gruppen bilden“ macht keine Gruppe mehr zwei größer als gewählt, etwa bei sieben Schülern in Fünfergruppen",
+    "10": "Weitere kleine Fehler behoben"
+  },
   "v3_5_0": {
     "0": "In Chrome und Edge kann „Backup“ selbst ein verschlüsseltes Backup in einem Ordner deiner Wahl speichern, einmal am Tag nach einer Änderung",
     "1": "Die Klassenliste erklärt ein Merkmal, wenn du darauf zeigst oder den Finger darauf hältst, wie es der Sitzplan tut, und „Ansichtseinstellungen“ schaltet das ab",

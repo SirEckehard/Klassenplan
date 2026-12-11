@@ -7,18 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-11
+
 ### Improved
 
 - "Mix" asks once how a plan in use went before mixing it again, and you tap the tables where it did not work on the plan
 - On a phone, a long press in the class list no longer opens a cut-off card – the unfolded row explains the attributes
-- On a phone, the header shows the name of the open class
+- On a phone, the header shows the name of the open class, and the status bar's confirmations are no longer cut off
 - "Hand out duties" says beforehand how many students get a duty
+- Screen readers read out the attributes in the class list, and speech input finds each row by the words it shows
+- A plan you do not name is named to the minute, without seconds
 - Clearer, more consistent texts throughout the app
 
 ### Fixed
 
-- Tables pushed together now count as sitting together: for "Repetition", under "How did the plan go?" and as table neighbors in the seating circle
 - A plan saved just before closing or reloading the page is no longer lost, and the browser asks before leaving while a change is still being saved
+- Tables pushed together now count as sitting together: for "Repetition", under "How did the plan go?" and as table neighbors in the seating circle
+- "Build groups" no longer makes a group two larger than chosen, as with seven students in groups of five
 - Other small fixes
 
 ## [3.5.0] - 2026-11-25

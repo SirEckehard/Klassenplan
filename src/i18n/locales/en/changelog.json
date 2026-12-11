@@ -1,4 +1,17 @@
 {
+  "v3_5_1": {
+    "0": "\"Mix\" asks once how a plan in use went before mixing it again, and you tap the tables where it did not work on the plan",
+    "1": "On a phone, a long press in the class list no longer opens a cut-off card – the unfolded row explains the attributes",
+    "2": "On a phone, the header shows the name of the open class, and the status bar's confirmations are no longer cut off",
+    "3": "\"Hand out duties\" says beforehand how many students get a duty",
+    "4": "Screen readers read out the attributes in the class list, and speech input finds each row by the words it shows",
+    "5": "A plan you do not name is named to the minute, without seconds",
+    "6": "Clearer, more consistent texts throughout the app",
+    "7": "A plan saved just before closing or reloading the page is no longer lost, and the browser asks before leaving while a change is still being saved",
+    "8": "Tables pushed together now count as sitting together: for \"Repetition\", under \"How did the plan go?\" and as table neighbors in the seating circle",
+    "9": "\"Build groups\" no longer makes a group two larger than chosen, as with seven students in groups of five",
+    "10": "Other small fixes"
+  },
   "v3_5_0": {
     "0": "In Chrome and Edge, \"Backup\" can save an encrypted backup into a folder of your choice by itself, once a day after a change",
     "1": "The class list explains an attribute when you point at it or press and hold it, as the seating plan does, and \"View settings\" switches it off",
