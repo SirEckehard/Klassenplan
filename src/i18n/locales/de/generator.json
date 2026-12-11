@@ -1141,7 +1141,8 @@
       "planSaved": "Plan gespeichert",
       "backupSaved": "Backup gespeichert",
       "fileSaved": "Datei gespeichert",
-      "autoBackupOn": "Automatische Sicherung eingerichtet"
+      "autoBackupOn": "Automatische Sicherung eingerichtet",
+      "autoBackupOnShort": "Sicherung an"
     },
     "layers": {
       "class": "Klasse",

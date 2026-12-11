@@ -104,14 +104,16 @@ export default function AppHeader({
     >
       <div
         {...(inColumn ? { [BRAND_HAIR_ATTR]: '' } : {})}
-        className={`flex items-center justify-between gap-3 ${
+        // On a phone the gaps narrow, so the open class's name keeps a few
+        // letters more beside the layers (review of 2026-12-11, K43).
+        className={`flex items-center justify-between gap-3 max-sm:gap-2 ${
           inColumn
             ? 'mx-auto max-w-6xl border-b border-(--border-card) py-3 sm:py-4'
             : 'h-14 px-4'
         }`}
       >
         <div
-          className={`flex min-w-0 items-center gap-3 ${
+          className={`flex min-w-0 items-center gap-3 max-sm:gap-2 ${
             center ? 'shrink lg:w-95' : 'flex-1'
           }`}
         >

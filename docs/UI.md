@@ -21,7 +21,7 @@ afterwards.
   layer, `SeatingPlanHeader` carries the class (`HeaderClassMenu`: its name
   and size from `md` up, a mark between `sm` and `md` where the layers carry
   their words, and on a phone the name again, cut to what fits, without the
-  caret; named by what it shows, "7b, 24 Schüler – Klasse wechseln", for
+  caret and with the header's gaps narrowed to leave it a few letters more; named by what it shows, "7b, 24 Schüler – Klasse wechseln", for
   speech input, WCAG 2.5.3),
   `LayerSwitcher`, Help and the settings menu (`AppSettingsMenu`),
   `AppStatusBar` holds the toolbar's switch and the live status line at its left
@@ -52,7 +52,9 @@ afterwards.
   stands there too, a quiet "Neue Version" that takes it on (`useUpdateReady`), and "Sicherung fortsetzen" while the automatic backup waits for its folder to be allowed again, or "Sicherung fehlgeschlagen" in the alert's ink once it could not write its file — a click tries again and says why (`autoBackupStatus`, decision 0050),
   and what was kept without the screen showing it — a plan saved while its
   inspector is out of sight, a backup written, writes that work again — the line
-  says for three seconds in place of the layer's status (`confirmInStatusBar`);
+  says for three seconds in place of the layer's status (`confirmInStatusBar`),
+  below `sm` in its short form ("Gespeichert", "Sicherung an"), since the full
+  one was cut to "Plan gespei…";
   both were toasts over the inspector's head (decision 0037). The status line
   states numbers on the class and the room layer, in the fulfilment's look: an
   icon of what it counts first (the class's three people, the room's chair), the

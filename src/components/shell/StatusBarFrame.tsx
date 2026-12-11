@@ -53,6 +53,18 @@ const NOTICE_TEXT: Record<StatusNoticeKind, string> = {
   autoBackupOn: 'shell.notice.autoBackupOn',
 };
 
+/**
+ * What the line says below `sm`, where the full words were cut to "Plan
+ * gespei…": the word that matters (review of 2026-12-11, K43).
+ */
+const NOTICE_SHORT_TEXT: Record<StatusNoticeKind, string> = {
+  saved: 'shell.notice.saved',
+  planSaved: 'shell.notice.saved',
+  backupSaved: 'shell.notice.saved',
+  fileSaved: 'shell.notice.saved',
+  autoBackupOn: 'shell.notice.autoBackupOnShort',
+};
+
 /** The toolbar's switch: quiet, and as high as the bar's other controls. */
 const statusBarIconButtonClass = `${quietIconButtonClass} ${touchHitAreaBorderlessClass} h-9 w-9 shrink-0`;
 
@@ -457,8 +469,11 @@ export default function StatusBarFrame({
           {shownNotice && (
             <p className="flex min-w-0 items-center gap-1.5 text-xs text-(--text-page) sm:text-sm">
               <StatusCheckIcon />
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 truncate max-sm:hidden">
                 {t(NOTICE_TEXT[shownNotice.kind])}
+              </span>
+              <span className="min-w-0 truncate sm:hidden">
+                {t(NOTICE_SHORT_TEXT[shownNotice.kind])}
               </span>
             </p>
           )}

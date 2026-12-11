@@ -152,7 +152,7 @@ export default function HeaderClassMenu() {
         <span
           className={`min-w-0 truncate md:inline md:max-w-44 ${
             hasActiveClass
-              ? 'max-w-16 font-semibold sm:hidden'
+              ? 'max-w-24 font-semibold sm:hidden'
               : 'hidden text-(--text-muted)'
           }`}
         >

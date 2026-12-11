@@ -1141,7 +1141,8 @@
       "planSaved": "Plan saved",
       "backupSaved": "Backup saved",
       "fileSaved": "File saved",
-      "autoBackupOn": "Automatic backup set up"
+      "autoBackupOn": "Automatic backup set up",
+      "autoBackupOnShort": "Backup on"
     },
     "layers": {
       "class": "Class",
