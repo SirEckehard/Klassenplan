@@ -18,6 +18,21 @@
 
 const CLASS = 'class';
 const PHONE = { width: 390, height: 844 };
+/** The backup the export sheets are drawn from, and its password. */
+const FIXTURE = new URL(
+  '../../e2e/fixtures/sheets.klassenplan',
+  import.meta.url,
+).pathname;
+const FIXTURE_PASSWORD = 'klassenplan-e2e';
+
+/** Types into the password fields of the dialog on screen, in order. */
+async function fillPasswords(s, ...values) {
+  const fields = s.page.locator('[role=dialog] input[type=password]');
+  for (const [index, value] of values.entries()) {
+    await fields.nth(index).fill(value);
+  }
+  await s.settle(200);
+}
 
 /**
  * Steps through the tour on screen, one screen per mark. A tour can start a
@@ -822,6 +837,78 @@ export const SCENES = [
     },
   },
   {
+    // What is read when something does not work: a backup with the wrong
+    // password, the questions of a restore, a password refused, offline
+    // (review of 2026-12-11, I24). A profile of its own: the restore
+    // replaces what is stored.
+    id: 'fehler',
+    title: 'Wenn etwas nicht klappt',
+    async run(s) {
+      await loadSampleClass(s);
+      await s.step('backup-entschluesseln', async () => {
+        await s.page
+          .locator('input[type="file"][accept*=".klassenplan"]')
+          .setInputFiles(FIXTURE);
+        await s.settle(800);
+        await s.shot('backup-entschluesseln', 'Backup öffnen: Passwort');
+        await fillPasswords(s, 'falsches-passwort');
+        await s.click('common:backupPassword.submitUnlock', {
+          within: '[role=dialog]',
+          wait: 2500,
+        });
+        await s.shot('backup-falsches-passwort', 'Backup: falsches Passwort');
+        await fillPasswords(s, FIXTURE_PASSWORD);
+        await s.click('common:backupPassword.submitUnlock', {
+          within: '[role=dialog]',
+          wait: 2500,
+        });
+        await s.shot('backup-wiederherstellen', 'Backup wiederherstellen');
+        await s.close();
+      });
+      await s.step('backup-passwort', async () => {
+        await s.goto('/generator', { wait: 1200 });
+        await layer(s, 'class');
+        await toolbar(s, 'generator:storage.backup');
+        await s.click('generator:storage.exportBackup', { wait: 800 });
+        await s.click('common:backupPassword.submitCreate', {
+          within: '[role=dialog]',
+          wait: 400,
+        });
+        await s.shot('backup-passwort-leer', 'Backup: kein Passwort');
+        await fillPasswords(s, 'kurz', 'kurz');
+        await s.click('common:backupPassword.submitCreate', {
+          within: '[role=dialog]',
+          wait: 400,
+        });
+        await s.shot('backup-passwort-kurz', 'Backup: Passwort zu kurz');
+        await fillPasswords(s, 'lang-genug-1', 'lang-genug-2');
+        await s.click('common:backupPassword.submitCreate', {
+          within: '[role=dialog]',
+          wait: 400,
+        });
+        await s.shot(
+          'backup-passwort-ungleich',
+          'Backup: Passwörter verschieden',
+        );
+        await s.close();
+      });
+      await s.step('offline', async () => {
+        await s.goto('/generator', { wait: 1200 });
+        await s.page.context().setOffline(true);
+        await s.settle(800);
+        await s.shot('offline', 'Offline in der Arbeitsfläche');
+        // A page not loaded yet cannot open offline: its code is missing.
+        await s.page.evaluate(() => {
+          window.history.pushState({}, '', '/changelog');
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        });
+        await s.settle(2500);
+        await s.shot('offline-seite', 'Seite offline noch nicht geladen');
+        await s.page.context().setOffline(false);
+      });
+    },
+  },
+  {
     id: 'handy',
     title: 'Auf dem Handy',
     viewport: PHONE,
@@ -860,6 +947,7 @@ export const CHAPTERS = [
   { id: 'werkzeuge', title: 'Klassenwerkzeuge', scenes: ['werkzeuge'] },
   { id: 'hilfe', title: 'Hilfe', scenes: ['hilfe'] },
   { id: 'hinweise', title: 'Hinweise', scenes: ['hinweise'] },
+  { id: 'fehler', title: 'Wenn etwas nicht klappt', scenes: ['fehler'] },
   { id: 'handy', title: 'Auf dem Handy', scenes: ['handy'] },
   { id: 'faq', title: 'Häufige Fragen', screens: ['faq'] },
   { id: 'seiten', title: 'Weitere Seiten', scenes: ['seiten'] },
