@@ -114,6 +114,7 @@ file.
 ## Internationalization (i18n)
 
 - The application is fully bilingual (German is the primary language; English must stay complete and consistent)
+- English is spelled the American way — color, fulfillment, neighbor, center; `src/i18n/__tests__/englishSpelling.test.ts` fails on the British forms (the changelog of earlier versions aside)
 - Translation files are located in `src/i18n/locales/{de,en}/`
 - Namespaces: `common`, `toast`, `pages`, `generator`, `students`, `changelog`
 - **IMPORTANT**: When adding or modifying UI texts, BOTH language versions MUST be updated (key parity is checked in reviews)

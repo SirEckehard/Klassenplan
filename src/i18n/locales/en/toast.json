@@ -81,7 +81,7 @@
   "generation": {
     "error": "Could not create seating plan. Please try again.",
     "circleError": "Could not create seating circle. Please try again.",
-    "circleCancelled": "Creating the seating circle was cancelled."
+    "circleCancelled": "Creating the seating circle was canceled."
   },
   "validation": {
     "nameRequired": "Please enter a name.",
@@ -172,9 +172,9 @@
     "recorded": "Noted as a seating chart in use – so the same pairs sit together less often in the mix.",
     "recordedAction": "Just a test",
     "dismissed": "This seating chart will not be counted.",
-    "reset": "Neighbourhoods reset – counting starts afresh now.",
+    "reset": "Neighborhoods reset – counting starts afresh now.",
     "resetAction": "Undo",
-    "resetUndone": "Neighbourhoods restored."
+    "resetUndone": "Neighborhoods restored."
   },
   "room": {
     "noFreeSpot": "There is no free space left in the room – drag it to a spot of your choice."

@@ -135,7 +135,7 @@
     "classLabel": "Class",
     "classHint_one": "Found {{count}} class in the file",
     "classHint_other": "Found {{count}} classes in the file",
-    "presetDetected": "{{vendor}} export recognised",
+    "presetDetected": "{{vendor}} export recognized",
     "presetNote": "The column names and values of this format are mapped automatically.",
     "presetIgnore": "Import without the preset"
   },
@@ -237,7 +237,7 @@
     "scrollToListTop": "Jump to top of list",
     "emptyClassTitle": "{{className}} is still empty.",
     "emptyClassHint": "Add students by creating placeholders, adding them individually, or importing an existing CSV file. All entries apply only to this class.",
-    "emptyClassImportHint": "Already have a list from your school administration software – WebUntis, Schulmanager or SchILD, say? You can usually upload it as it is: Klassenplan recognises the usual column names and accented characters on its own, so there is nothing to rename.",
+    "emptyClassImportHint": "Already have a list from your school administration software – WebUntis, Schulmanager or SchILD, say? You can usually upload it as it is: Klassenplan recognizes the usual column names and accented characters on its own, so there is nothing to rename.",
     "studentRemoved": "{{studentName}} has been deleted.",
     "yourClass": "your class",
     "placeholdersCreated_one": "1 placeholder added – type the name.",
@@ -321,7 +321,7 @@
       "person": "Person",
       "learning": "Learning",
       "language": "Language",
-      "behavior": "Behaviour",
+      "behavior": "Behavior",
       "social": "Social",
       "space": "Seat & room"
     }

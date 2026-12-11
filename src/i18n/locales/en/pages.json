@@ -160,7 +160,7 @@
         "li3": "the seat directly beside at the next table, with no aisle in between (medium weight)",
         "li4": "the other seats at the same group table, such as diagonally across (slightly lower weight)",
         "li5": "the seat directly in front or behind in the next row (lowest weight)",
-        "outro": "Seats offset diagonally at another table and seats across an aisle do not count as neighbors. Tables pushed together count like a group table: round the corner (such as two desks forming an L) or across counts strongly, and the gender mix, roles and tutoring apply to the whole island. In a row of desks pushed together side by side, the two seats at each join are neighbors like seat partners. The same steps apply when mixing and in the fulfilment the inspector shows you."
+        "outro": "Seats offset diagonally at another table and seats across an aisle do not count as neighbors. Tables pushed together count like a group table: round the corner (such as two desks forming an L) or across counts strongly, and the gender mix, roles and tutoring apply to the whole island. In a row of desks pushed together side by side, the two seats at each join are neighbors like seat partners. The same steps apply when mixing and in the fulfillment the inspector shows you."
       },
       "no_account": {
         "q": "Do I need an account or internet?",
@@ -184,7 +184,7 @@
       },
       "csv": {
         "q": "How do I import an existing class list?",
-        "a": "Use \"Import class list\" to upload a CSV file, the kind you can save from Excel, LibreOffice, Numbers or Google Sheets. A list from your school administration software – WebUntis, Schulmanager or SchILD, say – can usually be uploaded as it is: Klassenplan recognises the usual column names and skips a title line above the headers. The only requirement is a name column – \"Name\", \"First name\" or \"Last name\"; every other possible column such as gender, restless, window seat or preferred partner is optional, and unknown columns are simply ignored. Click \"What the CSV file must look like\" to see an example, or download the CSV template and fill it in. If your file contains several name columns or several classes, Klassenplan asks what to import."
+        "a": "Use \"Import class list\" to upload a CSV file, the kind you can save from Excel, LibreOffice, Numbers or Google Sheets. A list from your school administration software – WebUntis, Schulmanager or SchILD, say – can usually be uploaded as it is: Klassenplan recognizes the usual column names and skips a title line above the headers. The only requirement is a name column – \"Name\", \"First name\" or \"Last name\"; every other possible column such as gender, restless, window seat or preferred partner is optional, and unknown columns are simply ignored. Click \"What the CSV file must look like\" to see an example, or download the CSV template and fill it in. If your file contains several name columns or several classes, Klassenplan asks what to import."
       },
       "photos": {
         "q": "Can I store photos of my students?",
@@ -308,7 +308,7 @@
       },
       "multi": {
         "q": "How do multiple preferred and distant partners work?",
-        "a": "You can choose up to 3 preferred and distance partners per student. The order sets the priority – the first partner chosen weighs more than the third. The algorithm tries to meet as many wishes as possible, with priority 1 taking precedence. Since everybody has only one seat partner, the fulfilment counts each student by the wish met best."
+        "a": "You can choose up to 3 preferred and distance partners per student. The order sets the priority – the first partner chosen weighs more than the third. The algorithm tries to meet as many wishes as possible, with priority 1 taking precedence. Since everybody has only one seat partner, the fulfillment counts each student by the wish met best."
       },
       "force": {
         "q": "Are preferred partners always considered?",
@@ -320,7 +320,7 @@
       },
       "height": {
         "q": "How does Klassenplan consider body heights and room preferences?",
-        "a": "Body heights feed into the choice of seat so that smaller students sit as far forward as possible. Window and door preferences are stored per student and weighed against the windows and doors you placed in the room. In the fulfilment, the seats nearest the window or the door count as fully met. A student who needs the seat beside them free gets an empty seat there, as long as the room has more seats than students. Left-handers sit with nobody writing right-handed to their left."
+        "a": "Body heights feed into the choice of seat so that smaller students sit as far forward as possible. Window and door preferences are stored per student and weighed against the windows and doors you placed in the room. In the fulfillment, the seats nearest the window or the door count as fully met. A student who needs the seat beside them free gets an empty seat there, as long as the room has more seats than students. Left-handers sit with nobody writing right-handed to their left."
       }
     },
     "layout": {
@@ -348,7 +348,7 @@
       }
     },
     "settings": {
-      "title": "Criteria & fulfilment",
+      "title": "Criteria & fulfillment",
       "description": "How you set the criteria and read how well a plan meets them.",
       "recipes": {
         "q": "What are presets?",
@@ -362,10 +362,10 @@
       },
       "check": {
         "q": "How do I recognize that a mix meets the criteria?",
-        "a": "On the seating plan, the status bar shows the fulfilment of the plan at its bottom left. A click on it adds a bar with a percentage under every criterion in the inspector."
+        "a": "On the seating plan, the status bar shows the fulfillment of the plan at its bottom left. A click on it adds a bar with a percentage under every criterion in the inspector."
       },
       "colors": {
-        "q": "What do the fulfilment colors mean?",
+        "q": "What do the fulfillment colors mean?",
         "intro": "The bars take their color from how far a criterion is met:",
         "green": "Green",
         "red": "Red",
@@ -386,7 +386,7 @@
       },
       "values": {
         "q": "What do the individual statistics values indicate?",
-        "intro": "Each criterion has its own degree of fulfilment, measured against what the class and the room allow – 100% means it cannot get better on that point. For example:",
+        "intro": "Each criterion has its own degree of fulfillment, measured against what the class and the room allow – 100% means it cannot get better on that point. For example:",
         "li1_b": "Preferred partners:",
         "li1": "Share of students whose wish is met (see above)",
         "li2_b": "Distance wishes:",
@@ -410,9 +410,9 @@
         "usage2": "Printing a seating chart or exporting it as PDF, PNG or SVG",
         "usage3": "Saving a seating chart under a name you chose yourself",
         "usage4": "Swapping seats by hand",
-        "usageOutro": "Only the seating neighbourhoods and a timestamp are stored – as always, entirely on your own device.",
+        "usageOutro": "Only the seating neighborhoods and a timestamp are stored – as always, entirely on your own device.",
         "weightNote": "The plan you are looking at does not count against itself: even after you presented, exported or saved it, “Repetition” compares it only with the other plans in use.",
-        "viewNote": "In the “Library” at the foot of the toolbar, a class’s “Neighbourhoods” folder shows for every student whom they have sat next to and how often – including the data it rests on, from which you can remove individual plans. “Reset” forgets every neighbourhood so far at once, say for a new school year.",
+        "viewNote": "In the “Library” at the foot of the toolbar, a class’s “Neighborhoods” folder shows for every student whom they have sat next to and how often – including the data it rests on, from which you can remove individual plans. “Reset” forgets every neighborhood so far at once, say for a new school year.",
         "feedbackNote": "Before you mix a plan in use again, “Mix” asks how it worked; you choose the tables where it did not work on the plan. You can change the answer in the seating plan’s inspector or in the “Library”: “Good” weakens the repetition avoidance for its pairs, so they can sit together again sooner, “Not good” keeps the students of the chosen tables apart for longer than repetition does – fully for a while, then less and less, until it ends after about twice the time. The “Experience” criterion sets how much this feedback should count; it appears as soon as at least one plan has feedback."
       }
     },

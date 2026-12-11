@@ -79,7 +79,7 @@
     "title": "Wo sitzt wer? – Sitzplatz nachschlagen | Klassenplan",
     "description": "Schlage in der Vertretungsstunde nach, wo ein Schüler sitzt: Name eintippen, Tisch, Lage im Raum und Sitznachbar ablesen.",
     "titleEn": "Where Does Who Sit? – Look Up a Seat | Klassenplan",
-    "descriptionEn": "Covering a lesson? Look up where a student sits: type the name and read off the table, the place in the room and the seat neighbour.",
+    "descriptionEn": "Covering a lesson? Look up where a student sits: type the name and read off the table, the place in the room and the seat neighbor.",
     "changefreq": "monthly",
     "priority": 0.5,
     "ogType": "article",
@@ -142,7 +142,7 @@
     "title": "FAQ | Klassenplan",
     "description": "Antworten auf häufige Fragen rund um Algorithmus, Bedienung und Organisation von Klassenplan.",
     "titleEn": "FAQ | Klassenplan",
-    "descriptionEn": "Answers to common questions about the algorithm, usage and organisation of Klassenplan.",
+    "descriptionEn": "Answers to common questions about the algorithm, usage and organization of Klassenplan.",
     "changefreq": "monthly",
     "priority": 0.65,
     "ogType": "article"

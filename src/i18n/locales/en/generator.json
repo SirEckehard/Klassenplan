@@ -81,8 +81,8 @@
         "body": "Drag students to other seats. Click the lock on a seat to keep its student out of the mix."
       },
       "fulfilment": {
-        "title": "Fulfilment",
-        "body": "“Fulfilment” in the status bar shows how well the seating plan meets the criteria you set. A click on it shows the values per criterion, a click on a value marks the seats it concerns."
+        "title": "Fulfillment",
+        "body": "“Fulfillment” in the status bar shows how well the seating plan meets the criteria you set. A click on it shows the values per criterion, a click on a value marks the seats it concerns."
       },
       "badges": {
         "title": "Attributes",
@@ -97,7 +97,7 @@
       "title": "Seating Circle",
       "origin": {
         "title": "From the seating plan",
-        "body": "The seating circle is built from the seating plan and keeps table neighbours side by side in the circle too. “Shuffle” orders it at random, “Align” lines it up with the seating plan again."
+        "body": "The seating circle is built from the seating plan and keeps table neighbors side by side in the circle too. “Shuffle” orders it at random, “Align” lines it up with the seating plan again."
       },
       "seats": {
         "title": "Swapping and locking places",
@@ -105,7 +105,7 @@
       },
       "connections": {
         "title": "Connections",
-        "body": "The lines show table neighbours from the seating plan; the inspector shows how many sit side by side."
+        "body": "The lines show table neighbors from the seating plan; the inspector shows how many sit side by side."
       },
       "save": {
         "title": "Saving",
@@ -151,7 +151,7 @@
       },
       "size": {
         "title": "Size",
-        "body": "The slider, the mouse wheel or two fingers zoom, dragging pans; “Recentre” resets the view."
+        "body": "The slider, the mouse wheel or two fingers zoom, dragging pans; “Recenter” resets the view."
       },
       "pick": {
         "title": "Who's next?",
@@ -182,7 +182,7 @@
       },
       "history": {
         "title": "History",
-        "body": "“Recent mixes” and “Neighbourhoods” show the last 20 mixes and who has sat side by side."
+        "body": "“Recent mixes” and “Neighborhoods” show the last 20 mixes and who has sat side by side."
       },
       "add": {
         "title": "Creating",
@@ -235,7 +235,7 @@
     "features": "Room",
     "featuresTitle": "Show or hide room elements (board, windows, doors, furniture)",
     "zoomTitle": "Zoom the view in or out",
-    "resetView": "Recentre view",
+    "resetView": "Recenter view",
     "back": "Back",
     "backTitle": "Back to the seating plan (Alt/⌥+←)",
     "empty": "No seating chart to present yet.",
@@ -252,7 +252,7 @@
     "size": "Size",
     "planShort": "Plan",
     "circleShort": "Circle",
-    "resetViewShort": "Recentre",
+    "resetViewShort": "Recenter",
     "fullscreen": "Fullscreen",
     "end": "End",
     "exit": "End the presentation",
@@ -300,8 +300,8 @@
     "connectionsTitle": "Connections",
     "inspector": {
       "tableNeighbors": {
-        "title": "Table neighbours",
-        "none": "The seating plan has no table neighbours for the circle to keep.",
+        "title": "Table neighbors",
+        "none": "The seating plan has no table neighbors for the circle to keep.",
         "allKept_one": "The pair sits side by side in the circle too.",
         "allKept_other": "All {{count}} pairs sit side by side in the circle too.",
         "noneKept_one": "The pair no longer sits side by side in the circle.",
@@ -329,7 +329,7 @@
     "keyboard": {
       "grabbed": "{{name}} picked up. Use the arrow keys to choose a target seat, Enter to drop, Escape to cancel.",
       "moved": "{{name}} dropped on table {{table}}, seat {{seat}}.",
-      "cancelled": "Move cancelled.",
+      "cancelled": "Move canceled.",
       "lockedTarget": "Table {{table}}, seat {{seat}} is locked. Please choose another seat.",
       "sourceLocked": "This seat is locked and cannot be moved.",
       "moveFailed": "Move not possible."
@@ -396,7 +396,7 @@
     "mixLoaded": "Mix result from {{time}} loaded.",
     "mixDeleted": "Mix result deleted.",
     "neighbors": {
-      "tab": "Neighbourhoods",
+      "tab": "Neighborhoods",
       "empty": "Nothing to evaluate yet.",
       "emptyHint": "As soon as you present, print, export or name-save a seating chart, it is counted here.",
       "emptyHintManual": "Automatic detection is off for this class. Mark a plan as used in the library, and it counts.",
@@ -418,7 +418,7 @@
         "marked": "marked"
       },
       "reset": "Reset",
-      "resetTitle": "Forget all neighbourhoods and count afresh from now",
+      "resetTitle": "Forget all neighborhoods and count afresh from now",
       "countingSince": "Counting since {{date}}.",
       "basisTitle": "Data behind this",
       "studentMeta_one": "next to {{count}} classmate",
@@ -426,7 +426,7 @@
       "studentNone": "next to nobody yet",
       "emptyStudent": "{{name}} has not sat next to anyone in the counted plans yet.",
       "pair": "{{a}} & {{b}}",
-      "pairSection": "Neighbourhood",
+      "pairSection": "Neighborhood",
       "together": "Side by side",
       "lastTogether": "Last"
     }
@@ -523,9 +523,9 @@
       "optionLabel": "{{label}}: {{level}}"
     },
     "fulfillment": {
-      "plainLabel": "Fulfilment {{label}}: {{value}}",
-      "pinLabel": "Fulfilment {{label}}: {{value}} – mark the seats concerned",
-      "unpinLabel": "Fulfilment {{label}}: {{value}} – clear the marking"
+      "plainLabel": "Fulfillment {{label}}: {{value}}",
+      "pinLabel": "Fulfillment {{label}}: {{value}} – mark the seats concerned",
+      "unpinLabel": "Fulfillment {{label}}: {{value}} – clear the marking"
     },
     "hints": {
       "title": "Notes",
@@ -861,7 +861,7 @@
     "canvasLabel": "Seating plan: {{occupied}} of {{total}} seats taken",
     "classDataChanged": "Class data has been changed",
     "classDataChangedHint": "Mix the plan again to apply the changes.",
-    "fulfillmentLabel": "Fulfilment",
+    "fulfillmentLabel": "Fulfillment",
     "hideNotice": "Hide notice",
     "tablesChanged": "The tables have changed",
     "tablesChangedHint": "This plan was mixed for other tables. Mix again to seat the class at the tables in the room.",
@@ -884,8 +884,8 @@
     "rotateTable": "Rotate table",
     "showBoard": "Show blackboard",
     "showGrid": "Show grid",
-    "showFulfillment": "Show fulfilment per criterion",
-    "hideFulfillment": "Hide fulfilment per criterion",
+    "showFulfillment": "Show fulfillment per criterion",
+    "hideFulfillment": "Hide fulfillment per criterion",
     "snapToGrid": "Snap to grid",
     "studentPhotos": "Student photos",
     "viewSettings": "View Settings",
@@ -1000,7 +1000,7 @@
       "present_pick": "“Who's next?”: draw someone",
       "present_reset": "Start “Who's next?” over",
       "present_zoom": "Zoom in and out",
-      "present_centre": "Centre the view"
+      "present_centre": "Center the view"
     },
     "keys": {
       "global_toggleHelp": "?",
@@ -1498,7 +1498,7 @@
     "openTitle": "Open (Enter)",
     "openHintNothing": "Choose a class, a room, a plan or a mix.",
     "openHintFolder": "Choose what to open inside it.",
-    "openHintNeighbours": "Neighbourhoods can only be read, not opened.",
+    "openHintNeighbours": "Neighborhoods can only be read, not opened.",
     "openHintNoClass": "Add a class first.",
     "backTitle": "Back (Alt/⌥+←)",
     "chipOpen": "open",
@@ -1552,7 +1552,7 @@
       "locks": "Locked seats",
       "used": "Used",
       "usage": "Use",
-      "usedHint": "A plan in use counts towards the neighbourhoods: who sat next to each other in it is kept apart as far as possible when mixing with the “Repetition” criterion switched on.",
+      "usedHint": "A plan in use counts towards the neighborhoods: who sat next to each other in it is kept apart as far as possible when mixing with the “Repetition” criterion switched on.",
       "detect": "Detect automatically",
       "detectOn": "Applies to every plan of this class: a plan counts as used as soon as you present it, export it or save it under a name of its own.",
       "detectOff": "Applies to every plan of this class: only the plans you mark as used yourself count.",
