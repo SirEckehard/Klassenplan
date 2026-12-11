@@ -46,6 +46,29 @@ export type ResolvePlanSlotParams = {
 };
 
 /**
+ * The names a save into this slot may not take: those of every plan it does
+ * not write over (`resolvePlanSlot`) — all but the open plan and, for an
+ * auto-save, the open room's auto-save.
+ */
+export function namesTakenBySave({
+  history,
+  activePlanId,
+  autoSave,
+  roomId = null,
+}: Omit<ResolvePlanSlotParams, 'name' | 'rename'>): string[] {
+  const previousAutoSave = autoSave
+    ? history.find(
+        (plan) => plan.autoSaved && (roomId === null || plan.roomId === roomId),
+      )
+    : undefined;
+  return history
+    .filter(
+      (plan) => plan.id !== activePlanId && plan.id !== previousAutoSave?.id,
+    )
+    .map((plan) => plan.name);
+}
+
+/**
  * Decides which history entry a save writes to.
  *
  * Three outcomes: update the active plan when the name is unchanged or the

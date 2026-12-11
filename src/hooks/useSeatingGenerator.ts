@@ -142,6 +142,7 @@ export function useSeatingGenerator() {
 
   const {
     saveSeatingPlan,
+    generatePlanName,
     loadSeatingPlan,
     deleteSeatingPlan,
     releaseOpenPlan,
@@ -552,6 +553,7 @@ export function useSeatingGenerator() {
     classroomEdited,
     hasUnsavedSeatingChanges,
     saveSeatingPlan,
+    generatePlanName,
     generateSeatingPlan,
     regenerateCircle,
     setPlanName,
@@ -698,6 +700,7 @@ export function useSeatingGenerator() {
       hasPlan: hasPlanForScene(classroomScene, currentSeating),
       circleLayout,
       saveSeatingPlan,
+      generatePlanName,
       loadSeatingPlan,
       setPlanName,
       setPlanNameError,

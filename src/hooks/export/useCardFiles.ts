@@ -128,7 +128,11 @@ export function useCardFiles(active: boolean) {
             setCardFile(kind, held)
               .then((restored) => {
                 if (!restored.success) {
-                  logError('Restoring a card file failed', { kind }, LOG_SOURCE);
+                  logError(
+                    'Restoring a card file failed',
+                    { kind },
+                    LOG_SOURCE,
+                  );
                   showToast('error', CARD_FILE_ERRORS.saveFailed);
                 }
               })

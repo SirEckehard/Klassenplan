@@ -3,7 +3,6 @@
 import { useCallback, useRef, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
-  createTimestampPlanName,
   showToast,
   TOAST_MESSAGES,
   hasPlanForScene,
@@ -60,6 +59,8 @@ export interface WizardConfig {
     circleLayout?: CircleLayout | null,
     options?: SaveSeatingPlanOptions,
   ) => boolean;
+  /** A name for a plan the teacher did not name (`generatePlanName`). */
+  generatePlanName: (options?: { autoSave?: boolean }) => string;
   circleLayout: CircleLayout | null;
   setPlanName: (name: string) => void;
   setMixSettings: (settings: MixSettings) => void;
@@ -113,6 +114,7 @@ export function useSeatingWizard(
     classroomEdited,
     mixSettings,
     saveSeatingPlan,
+    generatePlanName,
     circleLayout,
     setPlanName,
     setMixSettings,
@@ -180,7 +182,9 @@ export function useSeatingWizard(
     // stays in the room's auto-save slot until it is named, saved on
     // purpose or used — exporting and presenting keep it as a plan.
     const hasCustomName = trimmed.length > 0 && !openPlanIsAutoSave;
-    const finalName = hasCustomName ? trimmed : createTimestampPlanName();
+    const finalName = hasCustomName
+      ? trimmed
+      : generatePlanName({ autoSave: true });
 
     if (!hasCustomName) {
       setPlanName(finalName);
@@ -209,6 +213,7 @@ export function useSeatingWizard(
     classroomScene,
     circleLayout,
     saveSeatingPlan,
+    generatePlanName,
     setPlanName,
     setPlanNameError,
     syncSeatingSnapshot,

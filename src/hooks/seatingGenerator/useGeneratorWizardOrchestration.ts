@@ -37,6 +37,8 @@ interface WizardOrchestrationParams {
     circleLayout?: CircleLayout | null,
     options?: SaveSeatingPlanOptions,
   ) => boolean;
+  /** A name for a plan the teacher did not name (`generatePlanName`). */
+  generatePlanName: (options?: { autoSave?: boolean }) => string;
   generateSeatingPlan: (
     settings: MixSettings,
     scene: ClassroomScene,
@@ -104,6 +106,7 @@ export function useGeneratorWizardOrchestration(
     classroomEdited,
     hasUnsavedSeatingChanges,
     saveSeatingPlan,
+    generatePlanName,
     generateSeatingPlan,
     regenerateCircle,
     setPlanName,
@@ -145,6 +148,7 @@ export function useGeneratorWizardOrchestration(
     classroomScene,
     mixSettings,
     saveSeatingPlan,
+    generatePlanName,
     circleLayout,
     setPlanName,
     setMixSettings,

@@ -25,6 +25,7 @@ import {
 const students = [createMockStudent({ id: '1', name: 'Alice' })];
 
 const config: WizardConfig = {
+  generatePlanName: vi.fn(() => 'Plan'),
   students,
   currentSeating: [[students[0] ?? null]],
   planName: '',

@@ -459,7 +459,10 @@ export function useRoomManagement({
         targetRoom,
         {
           id: generateId(),
-          name: createTimestampPlanName(),
+          name: createTimestampPlanName(
+            new Date(),
+            nextPlans.map((entry) => entry.name),
+          ),
           date: toIsoDate(),
         },
         planId,

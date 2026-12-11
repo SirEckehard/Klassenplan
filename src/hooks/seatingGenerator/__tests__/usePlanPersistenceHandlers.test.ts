@@ -35,6 +35,7 @@ const setup = () => {
     hasPlan: true,
     circleLayout: null,
     saveSeatingPlan: vi.fn(() => true),
+    generatePlanName: vi.fn(() => 'Plan 11.12.2026, 14:05'),
     loadSeatingPlan: vi.fn(),
     setPlanName: vi.fn(),
     setPlanNameError: vi.fn(),

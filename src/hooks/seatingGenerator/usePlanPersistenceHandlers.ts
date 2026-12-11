@@ -3,7 +3,6 @@
 import { useCallback } from 'react';
 import type React from 'react';
 import {
-  createTimestampPlanName,
   DEFAULT_CLASSROOM_SCENE,
   migrateStoredMixSettings,
   showToast,
@@ -44,6 +43,8 @@ type UsePlanPersistenceHandlersParams = {
     circleLayout?: CircleLayout | null,
     options?: SaveSeatingPlanOptions,
   ) => boolean;
+  /** A name for a plan the teacher did not name (`generatePlanName`). */
+  generatePlanName: (options?: { autoSave?: boolean }) => string;
   /** Puts the plan on screen as the class is now; null when it has none. */
   loadSeatingPlan: (plan: SavedPlan) => OpenedPlan | null;
   setPlanName: React.Dispatch<React.SetStateAction<string>>;
@@ -74,6 +75,7 @@ export function usePlanPersistenceHandlers({
   hasPlan,
   circleLayout,
   saveSeatingPlan,
+  generatePlanName,
   loadSeatingPlan,
   setPlanName,
   setPlanNameError,
@@ -108,7 +110,7 @@ export function usePlanPersistenceHandlers({
       }
 
       const trimmed = (name ?? '').trim();
-      const finalName = trimmed === '' ? createTimestampPlanName() : trimmed;
+      const finalName = trimmed === '' ? generatePlanName() : trimmed;
 
       if (trimmed === '') {
         setPlanName(finalName);
@@ -131,6 +133,7 @@ export function usePlanPersistenceHandlers({
       circleLayout,
       hasPlan,
       saveSeatingPlan,
+      generatePlanName,
       setPlanName,
       setPlanNameError,
       markClassroomSynced,

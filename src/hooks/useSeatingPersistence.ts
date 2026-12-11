@@ -40,12 +40,17 @@ import {
   uniqueName,
   MAX_NAME_LENGTH,
   syncSeatingWithStudents,
+  createTimestampPlanName,
 } from '@/utils';
 import { RepositoryErrorType, type ActiveClassSnapshot } from '@/repositories';
 import type { SeatingState } from './useSeatingState';
 import { DB_KEYS } from '@/utils/data/storageKeys';
 import { APP_DATA_VERSION } from '@/utils/data/indexedDb';
-import { resolvePlanSlot, upsertPlan } from '@/utils/data/planNormalization';
+import {
+  namesTakenBySave,
+  resolvePlanSlot,
+  upsertPlan,
+} from '@/utils/data/planNormalization';
 import { fittingLocks } from '@/utils/data/classRooms';
 import {
   buildStudentsCsvFilename,
@@ -631,6 +636,25 @@ export function useSeatingPersistence(state: SeatingState) {
     ],
   );
 
+  /**
+   * A name for a plan the teacher did not name: the date and the minute, a
+   * copy's "(2)" where another plan of the class has it already, so the
+   * save is never refused for its name (`resolvePlanSlot`).
+   */
+  const generatePlanName = useCallback(
+    (options?: { autoSave?: boolean }): string =>
+      createTimestampPlanName(
+        new Date(),
+        namesTakenBySave({
+          history: seatingHistory,
+          activePlanId,
+          autoSave: options?.autoSave === true,
+          roomId: activeRoomId,
+        }),
+      ),
+    [seatingHistory, activePlanId, activeRoomId],
+  );
+
   // The plan as the class is now: a student renamed since sits there under
   // the new name, one who left leaves the seat empty — as opening a plan of
   // another room has it (`useRoomManagement`). Returns what went on screen.
@@ -1210,6 +1234,7 @@ export function useSeatingPersistence(state: SeatingState) {
 
   return {
     saveSeatingPlan,
+    generatePlanName,
     loadSeatingPlan,
     deleteSeatingPlan,
     releaseOpenPlan,

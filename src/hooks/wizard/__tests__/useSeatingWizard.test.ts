@@ -18,7 +18,12 @@ import type {
 } from '../../../types';
 import type { CircleLayout } from '../../../types/Circle';
 import { confirmDialog } from '../../../services/ui/dialogs';
-import { neutralSettings, normalizeMixSettings, TOAST_MESSAGES } from '@/utils';
+import {
+  createTimestampPlanName,
+  neutralSettings,
+  normalizeMixSettings,
+  TOAST_MESSAGES,
+} from '@/utils';
 import i18n from '@/i18n';
 import { resetAlgorithmStore } from '@/stores/algorithmStore';
 
@@ -123,6 +128,7 @@ describe('useSeatingWizard', () => {
     syncSeatingSnapshotMock = vi.fn();
 
     mockConfig = {
+      generatePlanName: vi.fn(() => createTimestampPlanName()),
       students: [
         createMockStudent('1', 'Alice'),
         createMockStudent('2', 'Bob'),
@@ -284,11 +290,15 @@ describe('useSeatingWizard', () => {
       const [planName, scene, layout, options] =
         mockSaveSeatingPlanWithCircle.mock.calls[0];
       // The timestamp follows the active UI language, so both the German
-      // (31.07.2026, 14:05:03) and the English (07/31/2026, 02:05:03 PM)
-      // spelling are valid — which one appears depends on the test environment.
+      // (31.07.2026, 14:05) and the English (07/31/2026, 02:05 PM) spelling
+      // are valid — which one appears depends on the test environment.
       expect(planName).toMatch(
-        /^Plan \d{1,2}[./]\d{1,2}[./]\d{4}, \d{1,2}:\d{2}:\d{2}(?:\s[AP]M)?$/,
+        /^Plan \d{1,2}[./]\d{1,2}[./]\d{4}, \d{1,2}:\d{2}(?:\s[AP]M)?$/,
       );
+      // Named for the auto-save, whose slot it may take over.
+      expect(mockConfig.generatePlanName).toHaveBeenCalledWith({
+        autoSave: true,
+      });
       expect(scene).toBe(mockConfig.classroomScene);
       expect(layout).toBe(circleLayout);
       // Generated name ⇒ throwaway auto-save that replaces the previous one.
@@ -300,7 +310,7 @@ describe('useSeatingWizard', () => {
     });
 
     it('keeps saving into the auto-save while the plan carries only its generated name', async () => {
-      mockConfig.planName = 'Plan 10.10.2026, 11:30:00';
+      mockConfig.planName = 'Plan 10.10.2026, 11:30';
       mockConfig.openPlanIsAutoSave = true;
 
       const { result } = renderHook(() => useSeatingWizard(mockConfig));

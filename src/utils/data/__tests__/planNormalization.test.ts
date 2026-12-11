@@ -2,7 +2,12 @@
 // Copyright (C) 2026 Eike Schäfer
 import { describe, it, expect } from 'vitest';
 import type { SavedPlan } from '@/types';
-import { resolvePlanSlot, upsertPlan } from '../planNormalization';
+import {
+  namesTakenBySave,
+  resolvePlanSlot,
+  upsertPlan,
+} from '../planNormalization';
+import { createTimestampPlanName } from '@/utils/planNames';
 import { createMockClassroomScene } from '@/__tests__/utils';
 
 const createPlan = (overrides: Partial<SavedPlan> = {}): SavedPlan => ({
@@ -184,6 +189,54 @@ describe('resolvePlanSlot', () => {
     });
     expect(gym?.planId).not.toBe('auto-classroom');
     expect(gym?.planId).not.toBe('auto-lab');
+  });
+});
+
+/**
+ * A plan the teacher did not name gets the date and the minute, and a copy's
+ * "(2)" where another plan has that name: a save under a taken name is
+ * refused (review of 2026-12-11, I22).
+ */
+describe('generated plan names', () => {
+  const at = new Date(2026, 11, 11, 14, 5, 58);
+
+  it('name the minute, not the second', () => {
+    expect(createTimestampPlanName(at, [])).toMatch(
+      /^Plan \d{1,2}[./]\d{1,2}[./]\d{4}, \d{1,2}:05(?:\s[AP]M)?$/,
+    );
+  });
+
+  it('count up where another plan has the name', () => {
+    const first = createTimestampPlanName(at, []);
+    expect(createTimestampPlanName(at, [first])).toBe(`${first} (2)`);
+    expect(createTimestampPlanName(at, [first, `${first} (2)`])).toBe(
+      `${first} (3)`,
+    );
+  });
+
+  it('take a name from neither the open plan nor the room it auto-saves into', () => {
+    const open = createPlan({ id: 'open', name: 'Offen' });
+    const autoSaved = createPlan({
+      id: 'auto',
+      name: 'Automatisch',
+      autoSaved: true,
+      roomId: 'lab',
+    });
+    const other = createPlan({ id: 'other', name: 'Andere' });
+    const history = [open, autoSaved, other];
+
+    expect(
+      namesTakenBySave({
+        history,
+        activePlanId: 'open',
+        autoSave: true,
+        roomId: 'lab',
+      }),
+    ).toEqual(['Andere']);
+    // A plan saved on purpose takes a slot of its own.
+    expect(
+      namesTakenBySave({ history, activePlanId: 'open', autoSave: false }),
+    ).toEqual(['Automatisch', 'Andere']);
   });
 });
 

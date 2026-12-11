@@ -127,9 +127,9 @@ export function formatTime(
 }
 
 /**
- * Full date and time down to the second, used for auto-generated plan names.
- * Seconds are not decoration: two plans saved in the same minute would
- * otherwise carry identical names in the history list.
+ * Full date and time down to the second: when a mix was made and when the
+ * last backup was written, where two of the same minute stand side by side.
+ * Plan names take the minute alone (`createTimestampPlanName`).
  */
 export function formatDateAndTime(
   value: Date | number | string,
