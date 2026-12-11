@@ -12,13 +12,13 @@ in the browser as a Progressive Web App; student data never leaves the device.
 
 - Klassenlisten anlegen oder per CSV importieren, auch die Exporte von WebUntis, Schulmanager Online und SchILD-NRW
 - Beliebig viele Klassen, jede mit eigenen Räumen, Sitzplänen und Mischungen; die Bibliothek zeigt sie als Ordner
-- Klassenraum frei einrichten: Tische, Tafel, Fenster, Türen und Möbel per Drag & Drop, Räume als Vorlagen für andere Klassen
-- Sitzplan nach sechzehn pädagogischen Kriterien mischen, etwa Wunsch- und Distanzpartner, Unruhe, vordere Plätze, Sprachstand und soziale Rollen; gesperrte Plätze bleiben, und wer in genutzten Plänen schon nebeneinandersaß, sitzt seltener wieder zusammen
+- Klassenraum frei einrichten: Tische, Tafel, Fenster, Türen und Möbel per Drag & Drop, fertige Aufstellungen wie Hufeisen, Fischgräte oder Inseln, Räume als Vorlagen für andere Klassen
+- Sitzplan nach sechzehn pädagogischen Kriterien mischen, etwa Wunsch- und Distanzpartner, Unruhe, vordere Plätze, Sprachstand und soziale Rollen; gesperrte Plätze bleiben, wer in genutzten Plänen schon nebeneinandersaß, sitzt seltener wieder zusammen, und „Wie lief der Plan?“ hält Tische auseinander, an denen es nicht lief
 - Sitzkreis, der aus dem Sitzplan entsteht
-- Präsentieren an der digitalen Tafel oder am Beamer, aus Lehrer- oder Schülersicht
-- Export als PDF, PNG oder SVG und direkter Druck: Sitzplan, Sitzkreis und eine Liste mit Platz für Notizen
+- Präsentieren an der digitalen Tafel oder am Beamer, aus Lehrer- oder Schülersicht; wer heute fehlt, wird angetippt und bei Zufallsauswahl, Gruppen und Diensten übergangen
+- Export als PDF, PNG oder SVG und direkter Druck: Sitzplan, Sitzkreis, eine Liste mit Platz für Notizen, ein Blatt für die Vertretung und Namensschilder
 - Klassenwerkzeuge: „Wer kommt dran?“, „Wo sitzt wer?“, „Gruppen bilden“, „Dienste verteilen“ und ein Namensspiel
-- Verschlüsseltes Backup zum Umziehen auf ein anderes Gerät
+- Verschlüsseltes Backup als `.klassenplan`-Datei zum Umziehen auf ein anderes Gerät; in Chrome und Edge auf Wunsch täglich automatisch in einen Ordner
 - Zweisprachig: Deutsch (Standard) und Englisch (/en)
 - Offline nutzbar (PWA), installierbar; für Desktop, Tablet, Smartphone und digitale Tafel
 

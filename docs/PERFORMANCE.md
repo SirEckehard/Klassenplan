@@ -1,5 +1,7 @@
 # PERFORMANCE – Measurements & Optimizations
 
+> **Status:** current · **Last reviewed:** 2026-11-25
+
 ## Overview
 
 Klassenplan approaches performance from two angles: Core Web Vitals at runtime, and build/bundle optimizations that keep the initial load small. The runtime half is deliberately thin: Web Vitals go to the console, and for profiling the browser's own tools answer the questions ([decision 0008](decisions/0008-no-telemetry.md)).

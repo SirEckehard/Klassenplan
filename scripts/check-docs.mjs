@@ -10,7 +10,10 @@
 //   - links to a relative file that does not exist,
 //   - links to a heading anchor that the target file does not have, or
 //   - names a repository path in inline code (`src/…`, `scripts/…`, …) that
-//     does not exist.
+//     does not exist, or
+//   - is a page of docs/ itself (not a decision record) without a
+//     "**Last reviewed:** YYYY-MM-DD" in its head, which the release workflow
+//     brings up to date (AGENTS.md).
 //
 // docs/CHANGELOG.md is skipped on purpose: it records files as they were at
 // each release, and renaming them later must not rewrite history.
@@ -168,9 +171,34 @@ const checkFile = (file) => {
   return problems;
 };
 
+/** Lines of a page's head in which the review date must stand. */
+const REVIEW_HEAD_LINES = 8;
+const REVIEW_DATE_PATTERN = /\*\*Last reviewed:\*\* \d{4}-\d{2}-\d{2}/;
+
+/** A page of docs/ says when it was last checked against the code. */
+const checkReviewDate = (file) => {
+  if (path.posix.dirname(file) !== 'docs') return [];
+  const head = readFileSync(path.join(rootDir, file), 'utf8')
+    .split('\n')
+    .slice(0, REVIEW_HEAD_LINES)
+    .join('\n');
+  return REVIEW_DATE_PATTERN.test(head)
+    ? []
+    : [
+        {
+          where: `${file}:1`,
+          problem:
+            'Page without "**Last reviewed:** YYYY-MM-DD" in its first lines',
+        },
+      ];
+};
+
 const run = () => {
   const files = listDocs();
-  const problems = files.flatMap(checkFile);
+  const problems = [
+    ...files.flatMap(checkFile),
+    ...files.flatMap(checkReviewDate),
+  ];
 
   if (problems.length > 0) {
     for (const { where, problem } of problems) {

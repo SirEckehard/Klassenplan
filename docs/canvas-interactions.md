@@ -1,5 +1,7 @@
 # Event inventory for canvas interactions
 
+> **Status:** current · **Last reviewed:** 2026-10-31
+
 ## Scope
 
 This document describes the current pointer and keyboard flows around

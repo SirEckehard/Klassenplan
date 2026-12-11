@@ -1,5 +1,7 @@
 # Error Handling – Philosophy and Conventions
 
+> **Status:** current · **Last reviewed:** 2026-11-06
+
 This document describes how Klassenplan detects errors, propagates them, and communicates them to the teacher. It is aimed at developers writing new repositories, services, or hooks, or modifying existing paths. The goal is consistent behavior across layers – not the individual elegance of any one `try/catch` block.
 
 ---

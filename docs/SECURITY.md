@@ -1,5 +1,7 @@
 # Security Best Practices
 
+> **Status:** current · **Last reviewed:** 2026-11-28
+
 This document outlines the security measures implemented in Klassenplan and best practices for maintaining secure code.
 
 ## Threat model

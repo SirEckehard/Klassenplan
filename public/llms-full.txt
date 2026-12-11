@@ -19,7 +19,9 @@ Die Arbeitsfläche hat drei Ebenen: Klasse, Raum und Sitzplan.
 1. Klasse: Schülernamen eingeben oder per CSV importieren; bei Bedarf Merkmale wie Unruhe,
    Wunschpartner, Sprachstand oder vordere Plätze hinterlegen.
 2. Raum: Tische, Tafel, Fenster und Türen anordnen oder mit „Neu einrichten“ so viele Tische
-   aufstellen, wie die Klasse braucht. Eine Klasse kann mehrere Räume haben, etwa einen Fachraum.
+   aufstellen, wie die Klasse braucht – in Reihen zur Tafel oder in einer von sieben Aufstellungen
+   wie Hufeisen, Fischgräte, Inseln oder Marktplatz. Eine Klasse kann mehrere Räume haben,
+   etwa einen Fachraum.
 3. Sitzplan: mischen, einzelne Plätze von Hand tauschen oder sperren, speichern; daneben der
    Sitzkreis. Dann präsentieren oder exportieren.
 
@@ -31,16 +33,21 @@ Die Arbeitsfläche hat drei Ebenen: Klasse, Raum und Sitzplan.
 - Raum: Tische und Raumelemente per Drag & Drop, Tastatur und Finger; Räume als Vorlagen für
   andere Klassen.
 - Mischen: sechzehn Kriterien in vier Stufen von „Aus“ bis „Sehr wichtig“, Voreinstellungen für
-  typische Stunden, gesperrte Plätze; wer in genutzten Plänen schon nebeneinandersaß, sitzt
-  seltener wieder zusammen.
+  typische Stunden und eigene, gesperrte Plätze; wer in genutzten Plänen schon nebeneinandersaß,
+  sitzt seltener wieder zusammen. Vor dem nächsten Mischen fragt Klassenplan „Wie lief der Plan?“;
+  wer an Tischen saß, an denen es nicht lief, bleibt länger getrennt.
   Die Erfüllung je Kriterium steht neben dem Plan.
 - Präsentieren: der Plan oder Sitzkreis groß an der digitalen Tafel, aus Lehrer- oder
-  Schülersicht, mit Kontrastmodus für helle Räume.
-- Export: PDF, PNG und SVG oder direkter Druck – Sitzplan, Sitzkreis und eine Liste mit Platz für
-  Notizen neben jedem Namen.
+  Schülersicht, mit Kontrastmodus für helle Räume. Wer heute fehlt, wird dort angetippt und bei
+  „Wer kommt dran?“, „Gruppen bilden“ und „Dienste verteilen“ übergangen; gespeichert wird das nicht.
+- Export: PDF, PNG und SVG oder direkter Druck – Sitzplan, Sitzkreis, eine Liste mit Platz für
+  Notizen neben jedem Namen, ein Blatt für die Vertretung und Namensschilder zum Aufstellen.
 - Klassenwerkzeuge: „Wer kommt dran?“, „Wo sitzt wer?“, „Gruppen bilden“, „Dienste verteilen“
   und ein Namensspiel mit Foto-Quiz und Memory.
-- Backup: eine mit Passwort verschlüsselte Datei (AES-GCM) zum Umziehen auf ein anderes Gerät.
+- Backup: eine mit Passwort verschlüsselte `.klassenplan`-Datei (AES-GCM) zum Umziehen auf ein
+  anderes Gerät; ein Doppelklick öffnet sie in der installierten App (Chrome, Edge). In Chrome und
+  Edge schreibt Klassenplan auf Wunsch einmal am Tag nach einer Änderung eine solche Datei in einen
+  gewählten Ordner und behält die sieben neuesten.
 - PWA: offline nutzbar, installierbar, schnelle Ladezeiten.
 - Mehrsprachigkeit: Deutsch (Standard) und Englisch unter dem Präfix /en.
 - Barrierearmut: Tastaturbedienung, Bildschirmleser, helles und dunkles Farbschema; für Desktop,

@@ -33,7 +33,7 @@ it for Antigravity — edit this file, never those two.
 - Bundle budgets: `npm run check:bundle` (after a build; part of `npm run build:static`)
 - Live addressing: `npm run check:live-seo` (after a deploy, by hand: every sitemap address answers 200 and is its own canonical, slash/`http://`/`www.` spellings redirect permanently, unknown addresses are 404; decision 0029)
 - Licences: `npm run check:licenses` (every production package in the lockfile is under a licence of `ALLOWED_LICENSES` in `scripts/utils/thirdPartyLicenses.ts`; the build itself writes `dist/third-party-licenses.txt` and fails on the same; `docs/SECURITY.md` § 4)
-- Docs consistency: `npm run check:docs` (relative links, heading anchors and `src/…`-style paths in Markdown resolve; `docs/CHANGELOG.md` is skipped)
+- Docs consistency: `npm run check:docs` (relative links, heading anchors and `src/…`-style paths in Markdown resolve, and every page of `docs/` names its **Last reviewed** date; `docs/CHANGELOG.md` is skipped)
 - Algorithm runtime: `npm run bench` (by hand, not in CI; figures in `docs/PERFORMANCE.md`)
 - Slow devices: `npm run measure:slow-device` (by hand, not in CI: the production bundle at CPU ÷1 and ÷6 — `SLOW_DEVICE_CPU=1,4,6`, `SLOW_DEVICE_RUNS` — opening the workspace, mixing, dragging, the PDFs and the backup; Chromium throttles no worker, so the mix is timed once more without one; figures in `docs/PERFORMANCE.md` § Slow devices)
 - Mix quality: `MIX_QUALITY=1 npx vitest run mixQuality --silent=false` (by hand: six rooms, 30 seeds each, every criterion's fulfilment and the time per mix; figures in `docs/PERFORMANCE.md` and decision 0031)
@@ -68,7 +68,8 @@ the image for both architectures, pushes the multi-arch manifest to GHCR as
    E2E specs and `build:static` with the bundle budgets included — and make
    sure the last CI run on `update` is green (`gh run list --limit 3`).
    Bring the docs up to date for what the release changed — the affected
-   `docs/` pages with their **Last reviewed** date, and a decision record in
+   `docs/` pages with their **Last reviewed** date, `public/llms.txt` and
+   `public/llms-full.txt` where a feature came or went, and a decision record in
    `docs/decisions/` where one is needed (see its README); every record whose
    **In place since** still reads "— (the next release)" takes the version
    and the day of this one

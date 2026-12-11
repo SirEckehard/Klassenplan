@@ -1,5 +1,7 @@
 # Backup import format
 
+> **Status:** current · **Last reviewed:** 2026-12-09
+
 This document describes the structure of JSON backups and the limits that apply
 when importing them into Klassenplan.
 

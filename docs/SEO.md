@@ -1,5 +1,7 @@
 # SEO
 
+> **Status:** current · **Last reviewed:** 2026-11-21
+
 Klassenplan is a client-rendered SPA. Everything a crawler needs — title,
 description, `<html lang>`, canonical, hreflang, JSON-LD and the page copy
 itself — is produced by React at runtime. To make that visible to crawlers, the

@@ -1,5 +1,7 @@
 # Logging
 
+> **Status:** current · **Last reviewed:** 2026-10-29
+
 How the app logs: one logger, four levels, the browser console as the only
 destination.
 

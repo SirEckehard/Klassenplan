@@ -1,5 +1,7 @@
 # Pedagogical Foundations and Design Decisions
 
+> **Status:** current · **Last reviewed:** 2026-11-22
+
 This document explains the pedagogical assumptions Klassenplan is built on, why the default weights are set the way they are, and where the tool's limits lie. It is aimed at developers extending the model as well as teachers who want to understand which value judgments the tool encodes.
 
 ---
