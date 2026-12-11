@@ -5,6 +5,7 @@ import { useSeatingRepository } from '@/hooks/useSeatingRepository';
 import {
   registerAutoBackupActions,
   setAutoBackupState,
+  supportsAutoBackup,
   type AutoBackupDeps,
 } from '@/hooks/persistence/autoBackupStatus';
 import { loadAutoBackupConfig } from '@/repositories/autoBackupStore';
@@ -30,7 +31,8 @@ const runner = loadOnDemand(
  * The automatic backup (decision 0050): once a day after a change, an
  * encrypted `.klassenplan` file into the folder the teacher chose, the
  * newest seven kept (`autoBackupRunner`, loaded when first needed). Looked
- * for at start, every five minutes and when the page goes to the background.
+ * for at start, every five minutes and when the page goes to the background,
+ * where the browser has the folder API and a backup is set up.
  * Where the browser wants the folder allowed again, the status bar offers it
  * (`autoBackupStatus`).
  */
@@ -107,10 +109,19 @@ export function useAutoBackup({
   }, []);
 
   useEffect(() => {
+    // The work loads only where there is a backup to look after: never in a
+    // browser without the folder API, and not before one was set up — here
+    // or in another window (review of 2026-12-11, K44).
     const runCheck = () => {
-      runner
-        .load()
-        .then((module) => module.default.check(depsRef.current))
+      if (!supportsAutoBackup()) return;
+      const loaded = runner.get();
+      const ready = loaded
+        ? Promise.resolve(loaded)
+        : loadAutoBackupConfig().then((config) =>
+            config ? runner.load() : null,
+          );
+      ready
+        .then((module) => module?.default.check(depsRef.current))
         .catch((error: unknown) => {
           logError('Automatic backup check failed', { error }, LOG_SOURCE);
         });

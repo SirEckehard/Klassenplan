@@ -30,7 +30,8 @@ password for the automatic backup. From then on, once a day after a class
 changed, Klassenplan writes `klassenplan-auto-YYYY-MM-DD.klassenplan` into that
 folder and keeps the newest seven; files of the teacher's own stay. It looks
 when the app starts, every five minutes and when the page goes to the
-background. Each file is an ordinary backup: "Backup importieren" opens it
+background — in a browser with the folder API and once a backup is set up,
+before which its code is not loaded (addendum of 2026-12-11). Each file is an ordinary backup: "Backup importieren" opens it
 with that password on any device.
 
 - **The password is not kept, a key is.** PBKDF2 derives an AES-GCM key from

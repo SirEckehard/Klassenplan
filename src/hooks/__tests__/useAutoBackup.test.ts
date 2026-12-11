@@ -153,6 +153,10 @@ describe('the automatic backup', () => {
     await removeAutoBackupConfig();
     vi.clearAllMocks();
     vi.stubGlobal('indexedDB', {});
+    // A browser with the folder API: without it nothing is looked for.
+    vi.stubGlobal('isSecureContext', true);
+    window.showDirectoryPicker =
+      vi.fn() as unknown as typeof window.showDirectoryPicker;
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'setInterval'] });
     vi.setSystemTime(NOW);
     setAutoBackupState({
@@ -169,6 +173,7 @@ describe('the automatic backup', () => {
     unsubscribeToasts();
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    delete window.showDirectoryPicker;
   });
 
   it('writes today’s file after a change since yesterday’s', async () => {
@@ -211,6 +216,22 @@ describe('the automatic backup', () => {
     await firstLook();
 
     expect(folder.files.size).toBe(0);
+  });
+
+  // Firefox and Safari have no folder API: nothing is looked for or loaded
+  // there (review of 2026-12-11, K44).
+  it('looks for nothing in a browser without the folder API', async () => {
+    const folder = makeFolder();
+    await setUpWith(folder, new Date(NOW - 20 * HOUR).toISOString());
+    delete window.showDirectoryPicker;
+    vi.mocked(loadAutoBackupConfig).mockClear();
+
+    mount();
+    await firstLook();
+
+    expect(folder.files.size).toBe(0);
+    // Only the look at mount whether one is set up, none of the checks.
+    expect(loadAutoBackupConfig).toHaveBeenCalledTimes(1);
   });
 
   it('knows at once that it is set up, before the first look', async () => {
