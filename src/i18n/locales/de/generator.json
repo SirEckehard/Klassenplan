@@ -1451,6 +1451,8 @@
       },
       "emptyTitle": "Keine Klasse für Dienste",
       "emptyBody": "Lege zuerst eine Klasse mit Schülern an.",
+      "loadFailedTitle": "Dienste nicht geladen",
+      "loadFailedBody": "Die gespeicherten Dienste ließen sich gerade nicht lesen. Ändern kannst du sie, sobald sie geladen sind.",
       "help": {
         "fair": {
           "title": "Gerecht verteilt",

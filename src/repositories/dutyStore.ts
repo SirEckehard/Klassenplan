@@ -114,9 +114,16 @@ function mutate(change: (data: DutyData) => DutyData | null): Promise<boolean> {
   });
 }
 
-/** A class's duties, or an empty list when it has none yet. */
-export async function loadClassDuties(classId: string): Promise<ClassDuties> {
-  const data = await readData();
+/**
+ * A class's duties, an empty list when it has none yet, or `null` when the
+ * stored record cannot be read: a change made on an empty list would then
+ * replace the class's duties and rounds once a later read succeeds.
+ */
+export async function loadClassDuties(
+  classId: string,
+): Promise<ClassDuties | null> {
+  const data = await readStoredData();
+  if (!data) return null;
   const entry = data.byClass[classId];
   return entry ? normalizeClassDuties(entry) : emptyClassDuties();
 }

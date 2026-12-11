@@ -1451,6 +1451,8 @@
       },
       "emptyTitle": "No class for duties",
       "emptyBody": "Create a class with students first.",
+      "loadFailedTitle": "Duties not loaded",
+      "loadFailedBody": "The saved duties could not be read just now. You can change them once they have loaded.",
       "help": {
         "fair": {
           "title": "Fair turns",

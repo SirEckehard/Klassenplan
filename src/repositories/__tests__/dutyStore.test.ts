@@ -54,7 +54,7 @@ describe('dutyStore', () => {
     );
     await saveClassDuties('class-2', duties({ board: ['x'] }));
 
-    expect((await loadClassDuties('class-1')).current?.assignments).toEqual({
+    expect((await loadClassDuties('class-1'))?.current?.assignments).toEqual({
       board: ['a'],
     });
     expect(Object.keys((await getAllDuties()) ?? {})).toEqual([
@@ -92,7 +92,7 @@ describe('dutyStore', () => {
       { 'class-1': duties({ board: ['b'] }), 'class-2': duties({}) },
       { merge: true },
     );
-    expect((await loadClassDuties('class-1')).current?.assignments).toEqual({
+    expect((await loadClassDuties('class-1'))?.current?.assignments).toEqual({
       board: ['a'],
     });
     expect(Object.keys((await getAllDuties()) ?? {})).toHaveLength(2);
@@ -111,10 +111,21 @@ describe('dutyStore with a record that cannot be read', () => {
       false,
     );
 
-    expect((await loadClassDuties('class-1')).current?.assignments).toEqual({
+    expect((await loadClassDuties('class-1'))?.current?.assignments).toEqual({
       board: ['a'],
     });
     expect(await loadClassDuties('class-2')).toEqual(emptyClassDuties());
+  });
+
+  it('loads nothing rather than an empty list', async () => {
+    await saveClassDuties('class-1', duties({ board: ['a'] }));
+    vi.mocked(get).mockRejectedValueOnce(new Error('read failed'));
+
+    // An empty list would invite a change that replaces the stored rounds.
+    expect(await loadClassDuties('class-1')).toBeNull();
+    expect((await loadClassDuties('class-1'))?.current?.assignments).toEqual({
+      board: ['a'],
+    });
   });
 
   it('replaces it on a full restore without reading it first', async () => {

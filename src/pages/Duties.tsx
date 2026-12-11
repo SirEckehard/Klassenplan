@@ -15,11 +15,7 @@ import ToolPage, { ToolEmptyState } from '@/components/tools/ToolPage';
 import { PAGE_HELP_TOPICS } from '@/components/help/pageHelpTopics';
 import { useSeatingPlanState } from '@/contexts/SeatingPlanContext';
 import { useAbsentIds } from '@/stores/absenceStore';
-import {
-  emptyClassDuties,
-  loadClassDuties,
-  saveClassDuties,
-} from '@/repositories/dutyStore';
+import { loadClassDuties, saveClassDuties } from '@/repositories/dutyStore';
 import {
   MAX_DUTIES,
   MAX_DUTY_COUNT,
@@ -67,11 +63,16 @@ export default function Duties() {
 
   // What was loaded carries the class it belongs to, as the group draw does:
   // switching classes must not show — or write — another class's duties.
+  // `null` duties: they could not be read, and nothing may be changed — a
+  // change on an empty list would replace the stored rounds.
   const [loaded, setLoaded] = React.useState<{
     classId: string;
-    duties: ClassDuties;
+    duties: ClassDuties | null;
   } | null>(null);
-  const state = classId && loaded?.classId === classId ? loaded.duties : null;
+  const [attempt, setAttempt] = React.useState(0);
+  const current = classId && loaded?.classId === classId ? loaded : null;
+  const state = current?.duties ?? null;
+  const loadFailed = current !== null && current.duties === null;
 
   React.useEffect(() => {
     if (!classId) return;
@@ -82,12 +83,12 @@ export default function Duties() {
       })
       .catch((error: unknown) => {
         logError('Loading the duties failed', { error }, LOG_SOURCE);
-        if (!cancelled) setLoaded({ classId, duties: emptyClassDuties() });
+        if (!cancelled) setLoaded({ classId, duties: null });
       });
     return () => {
       cancelled = true;
     };
-  }, [classId]);
+  }, [classId, attempt]);
 
   const named = React.useMemo(
     () => students.filter((student) => student.name.trim().length > 0),
@@ -333,6 +334,25 @@ export default function Duties() {
           actionLabel={t('tools.toClass')}
           step={1}
         />
+      ) : loadFailed ? (
+        <div
+          role="status"
+          className="flex h-full flex-col items-center justify-center gap-3 text-center"
+        >
+          <p className="text-base font-semibold text-(--text-page)">
+            {t('tools.duties.loadFailedTitle')}
+          </p>
+          <p className="max-w-xs text-sm text-(--text-muted)">
+            {t('tools.duties.loadFailedBody')}
+          </p>
+          <button
+            type="button"
+            onClick={() => setAttempt((count) => count + 1)}
+            className={`${primaryButtonClass} h-10 px-4 text-sm font-semibold`}
+          >
+            {t('common:common.retry')}
+          </button>
+        </div>
       ) : state === null ? null : (
         <div className="mx-auto flex max-w-2xl flex-col gap-6">
           <section aria-labelledby="duties-heading">

@@ -36,10 +36,17 @@ vi.mock('@/contexts/SeatingPlanContext', () => ({
 }));
 // The duties are stored per class; here in a map that each test starts empty.
 const dutyMemory = vi.hoisted(() => new Map<string, unknown>());
+// Reads that fail before the next one succeeds, as storage does now and then.
+const dutyReadFailures = vi.hoisted(() => ({ left: 0 }));
 vi.mock('@/repositories/dutyStore', () => ({
   emptyClassDuties: () => ({ duties: [], current: null, rounds: [] }),
-  loadClassDuties: async (classId: string) =>
-    dutyMemory.get(classId) ?? { duties: [], current: null, rounds: [] },
+  loadClassDuties: async (classId: string) => {
+    if (dutyReadFailures.left > 0) {
+      dutyReadFailures.left -= 1;
+      return null;
+    }
+    return dutyMemory.get(classId) ?? { duties: [], current: null, rounds: [] };
+  },
   saveClassDuties: async (classId: string, duties: unknown) => {
     dutyMemory.set(classId, duties);
     return true;
@@ -110,6 +117,7 @@ const renderPage = (page: React.ReactNode) =>
 beforeEach(() => {
   setupLocalStorageMock();
   dutyMemory.clear();
+  dutyReadFailures.left = 0;
   seatingState.current = {
     currentSeating: [],
     classroomScene: { tables: [], totalStudents: 0, features: [] },
@@ -349,6 +357,40 @@ describe('Dienste verteilen', () => {
         current: { assignments: expect.any(Object) },
       }),
     );
+  });
+
+  it('offers no change while the duties cannot be read, and reads them again', async () => {
+    seatingState.current = { ...seatingState.current, students: [ada, ben] };
+    const stored = {
+      duties: [{ id: 'board', name: 'Tafeldienst', count: 1 }],
+      current: null,
+      rounds: [],
+    };
+    dutyMemory.set('class-1', stored);
+    dutyReadFailures.left = 1;
+
+    renderPage(<Duties />);
+
+    expect(
+      await screen.findByText(/Dienste nicht geladen|Duties not loaded/),
+    ).toBeInTheDocument();
+    // No suggestion to add, nothing to hand out: a change on an empty list
+    // would replace the stored duties.
+    expect(
+      screen.queryByRole('button', { name: /Tafeldienst|Board duty/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: /^(Dienste verteilen|Hand out duties)$/,
+      }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Erneut versuchen|Try again/ }),
+    );
+
+    expect(await screen.findByDisplayValue('Tafeldienst')).toBeInTheDocument();
+    expect(dutyMemory.get('class-1')).toBe(stored);
   });
 
   it('keeps the other suggestions on offer once one is added', async () => {
