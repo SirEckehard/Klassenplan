@@ -116,6 +116,12 @@ type TableProps = {
    */
   photoDisplayMode?: PhotoDisplayMode;
   /**
+   * Leaves the chair dot of an empty seat out: on a printed sheet with photos
+   * it stood between the faces like a speck of ink (review of 2026-12-11,
+   * I23). Where every seat has its dot — the room, the stage — it is the chair.
+   */
+  hideEmptyChairs?: boolean;
+  /**
    * The students missing today (decision 0045): their photo turns grey and
    * pale, as the projection veils their seat.
    */
@@ -162,6 +168,7 @@ function SceneTable({
   seatHighlights = null,
   seatMarkerMode = 'full',
   photoDisplayMode = 'off',
+  hideEmptyChairs = false,
   absentIds,
 }: TableProps) {
   const tableRef = useRef<SVGGElement>(null);
@@ -467,6 +474,7 @@ function SceneTable({
             (photoDisplayMode === 'hover' && hoveredSeatIndex === dot.key));
 
         if (!showPhoto || !photoUrl) {
+          if (hideEmptyChairs && !seatStudent) return null;
           // Dock the dot tangentially against the table border: fully outside,
           // inner edge kissing the border's outer edge.
           return (

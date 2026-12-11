@@ -278,8 +278,9 @@ afterwards.
   outline; framed, the wall elements keep
   their gap from the photos too wherever that leaves the plan as large
   (`featuresForTableFrame`'s `clearance`), and the frame never reaches past the
-  whole room's, so a room furnished to its walls is not drawn smaller — and the
-  circle fitted to the area with places as large as their spacing allows
+  whole room's, so a room furnished to its walls is not drawn smaller; with
+  photos an empty seat draws no chair dot between them (`hideEmptyChairs`) —
+  and the circle fitted to the area with places as large as their spacing allows
   (`utils/ui/circlePrintLayout`). The note list ("Liste", `NoteListSheet`,
   `utils/ui/noteList`) is the class with room to write beside every name — ruled
   lines or a grid of empty columns — by table as in the plan (rows away from the

@@ -381,6 +381,7 @@ export default function SceneSvg({
             nameLabels={nameLabels}
             nameFontSize={nameFontSize}
             photoDisplayMode={photoDisplayMode}
+            hideEmptyChairs={photoDisplayMode === 'all'}
             showGenderColors={showGenderColors}
           />
         ))}

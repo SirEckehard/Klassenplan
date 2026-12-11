@@ -904,3 +904,43 @@ describe('SceneTable photos of the students missing today', () => {
     expect(container.querySelector('feColorMatrix')).toBeNull();
   });
 });
+
+describe('SceneTable chairs on a sheet with photos', () => {
+  const withPhoto: Student = { ...student, hasPhoto: true };
+  const photoUrls = new Map([['s1', 'data:image/png;base64,AA==']]);
+  const pair: ClassroomTable = { ...baseTable, seatCount: 2 };
+
+  const renderPair = (hideEmptyChairs: boolean) =>
+    render(
+      <svg>
+        <TableIcon
+          table={pair}
+          index={0}
+          students={[withPhoto, null]}
+          photoUrls={photoUrls}
+          photoDisplayMode="all"
+          hideEmptyChairs={hideEmptyChairs}
+          selected={false}
+          editable={false}
+        />
+      </svg>,
+    );
+
+  // A chair dot is a circle with no clip of its own: the photo's frame is
+  // drawn apart from it.
+  const chairDots = (container: HTMLElement) =>
+    [...container.querySelectorAll('circle')].filter(
+      (circle) => circle.getAttribute('pointer-events') === 'none',
+    );
+
+  it('draws no chair beside the photos where the seat is empty', () => {
+    const { container } = renderPair(true);
+    expect(container.querySelector('image')).not.toBeNull();
+    expect(chairDots(container)).toHaveLength(0);
+  });
+
+  it('keeps the chair where the room asks for it', () => {
+    const { container } = renderPair(false);
+    expect(chairDots(container)).toHaveLength(1);
+  });
+});
