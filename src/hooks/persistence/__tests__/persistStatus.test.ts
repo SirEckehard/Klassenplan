@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   isPersistPending,
   isPersistPendingFor,
+  notePersistOutcome,
   PLAN_PERSIST_KEYS,
   setPersistPending,
   whenStored,
@@ -48,6 +49,18 @@ describe('pending fields', () => {
     setPersistPending([]);
     await wait;
     expect(stored).toBe(true);
+  });
+
+  it('resolves false when a field was let go unwritten', async () => {
+    const wait = whenStored(PLAN_PERSIST_KEYS);
+
+    setPersistPending(['seatingHistory', 'students']);
+    // Another field written says nothing; the plan refused does.
+    notePersistOutcome(['students'], true);
+    notePersistOutcome(['seatingHistory'], false);
+    setPersistPending([]);
+
+    await expect(wait).resolves.toBe(false);
   });
 
   it('resolves after its grace when nothing was queued', async () => {

@@ -73,26 +73,51 @@ export function setPersistPending(keys: Iterable<string>): void {
   notify();
 }
 
+/** Told, for fields that stopped pending, whether they reached storage. */
+type OutcomeListener = (keys: readonly string[], stored: boolean) => void;
+const outcomeListeners = new Set<OutcomeListener>();
+
 /**
- * Resolves once a change of these fields is in storage: after they were
+ * Set by the persist queue for fields that stop pending without a retry:
+ * written (`stored`), or let go unwritten — refused because a newer version
+ * wrote what is stored, dropped because their class is no longer open, or
+ * cleared with the queue. Called before the fields stop pending.
+ */
+export function notePersistOutcome(
+  keys: readonly string[],
+  stored: boolean,
+): void {
+  if (keys.length === 0) return;
+  for (const listener of [...outcomeListeners]) listener(keys, stored);
+}
+
+/**
+ * Resolves once a change of these fields has left the queue: after they were
  * pending and are no more. A change that is queued only by the effects after
  * the call counts too; when none arrives within `graceMs`, there was nothing
  * to wait for. While writes fail it waits — the status bar says so instead.
  *
  * @param keys The fields a change touched
  * @param graceMs How long a change may take to be queued
+ * @returns Whether what is stored is what the change made: `false` when the
+ *   queue let one of the fields go unwritten (`notePersistOutcome`)
  */
 export function whenStored(
   keys: readonly string[],
   graceMs = 1000,
-): Promise<void> {
+): Promise<boolean> {
   return new Promise((resolve) => {
     let seen = isPersistPendingFor(keys);
+    let lost = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const onOutcome: OutcomeListener = (written, stored) => {
+      if (!stored && written.some((key) => keys.includes(key))) lost = true;
+    };
     const done = () => {
       if (timer !== null) clearTimeout(timer);
       listeners.delete(check);
-      resolve();
+      outcomeListeners.delete(onOutcome);
+      resolve(!lost);
     };
     function check() {
       if (isPersistPendingFor(keys)) {
@@ -102,6 +127,7 @@ export function whenStored(
       if (seen) done();
     }
     listeners.add(check);
+    outcomeListeners.add(onOutcome);
     timer = setTimeout(() => {
       timer = null;
       if (!seen) done();

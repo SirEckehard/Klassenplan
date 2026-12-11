@@ -29,7 +29,11 @@ import {
   isNewerDataPersistError,
   type PersistErrorHandlingReturn,
 } from './usePersistErrorHandling';
-import { registerPersistRetry, setPersistPending } from './persistStatus';
+import {
+  notePersistOutcome,
+  registerPersistRetry,
+  setPersistPending,
+} from './persistStatus';
 
 /** The first attempt after a failed write waits this long… */
 const PERSIST_RETRY_BASE_MS = 1000;
@@ -130,6 +134,8 @@ export function usePersistQueue(
   }, []);
 
   const clearQueue = useCallback(() => {
+    // What is cleared is never written: nothing may call it saved.
+    notePersistOutcome(Object.keys(persistQueueRef.current), false);
     persistQueueRef.current = {};
     lastPersistedSnapshotRef.current = {};
     if (flushScheduledRef.current) {
@@ -242,6 +248,7 @@ export function usePersistQueue(
         // A job of a class that is no longer open is dropped: a class switch
         // writes what is queued before it opens the next class.
         if (job.classId !== currentClassId && job.classId !== '') {
+          notePersistOutcome([key], false);
           return;
         }
 
@@ -319,6 +326,7 @@ export function usePersistQueue(
           }
 
           if (result.success) {
+            notePersistOutcome(changedKeys, true);
             if (isActiveClass) {
               failureCountRef.current = 0;
               cancelRetry();
@@ -331,6 +339,10 @@ export function usePersistQueue(
             failed = true;
             requeue(classJobs, changedKeys);
             scheduleRetry();
+          } else {
+            // Refused for good — a newer version wrote what is stored, the
+            // class is gone — or the class a switch left: not tried again.
+            notePersistOutcome(changedKeys, false);
           }
         }
       }

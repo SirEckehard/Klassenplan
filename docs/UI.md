@@ -487,7 +487,8 @@ afterwards.
   "Geändert, nicht gespeichert", a ring with "Noch nicht gespeichert", and a
   muted dot with "Wird gespeichert …" for the moment from a save until the
   plan is in storage (`usePersistPendingFor(PLAN_PERSIST_KEYS)`), whose line in
-  the status bar waits as long (`announcePlanStored`); never "Nicht
+  the status bar waits as long (`announcePlanStored`) and gives up when the
+  queue lets the plan go unwritten (`notePersistOutcome`); never "Nicht
   gespeichert" alone, the status bar's word for a failed write
   (`PlanInspectorHeader`, `usePlanSaveState`), the name renamed there as every
   inspector's is, and giving it — Enter, the tick, leaving the field — saves the

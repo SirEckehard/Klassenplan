@@ -12,7 +12,11 @@ import { useRef } from 'react';
 import type { MutableRefObject } from 'react';
 import { usePersistQueue } from '../usePersistQueue';
 import type { PersistErrorHandlingReturn } from '../usePersistErrorHandling';
-import { isPersistPending, retryPersistNow } from '../persistStatus';
+import {
+  isPersistPending,
+  retryPersistNow,
+  whenStored,
+} from '../persistStatus';
 import type { ISeatingPlanRepository } from '@/repositories';
 import { createMockStudent } from '@/__tests__/utils';
 
@@ -633,5 +637,68 @@ describe('clearQueue', () => {
     });
 
     expect(harness.repository.saveClassSnapshot).toHaveBeenCalledTimes(2);
+  });
+});
+
+/**
+ * What a save may call stored (N51 of the review of 2026-12-11): a field the
+ * queue lets go unwritten resolves `whenStored` with false, so the status bar
+ * confirms no plan that a reload would not bring back.
+ */
+describe('what a save may call stored', () => {
+  it('calls a written plan stored', async () => {
+    const { result } = renderQueue();
+    const stored = whenStored(['seatingHistory']);
+
+    await act(async () => {
+      result.current.queuePersist('seatingHistory', []);
+    });
+
+    await expect(stored).resolves.toBe(true);
+  });
+
+  it('calls a plan refused for newer data not stored', async () => {
+    const { result, harness } = renderQueue();
+    harness.repository.saveClassSnapshot.mockResolvedValueOnce({
+      success: false,
+      error: { type: 'NEWER_DATA', message: 'written by a newer version' },
+    });
+    const stored = whenStored(['seatingHistory']);
+
+    await act(async () => {
+      result.current.queuePersist('seatingHistory', []);
+    });
+
+    await expect(stored).resolves.toBe(false);
+  });
+
+  it('calls a plan dropped with its class not stored', async () => {
+    idleTasks.immediate = false;
+    const { result, harness } = renderQueue();
+    const stored = whenStored(['seatingHistory']);
+
+    act(() => {
+      result.current.queuePersist('seatingHistory', []);
+      harness.activeClassIdRef.current = 'class-2';
+    });
+    await act(async () => {
+      await result.current.flushPersistQueue();
+    });
+
+    expect(harness.repository.saveClassSnapshot).not.toHaveBeenCalled();
+    await expect(stored).resolves.toBe(false);
+  });
+
+  it('calls a plan cleared with the queue not stored', async () => {
+    idleTasks.immediate = false;
+    const { result } = renderQueue();
+    const stored = whenStored(['seatingHistory']);
+
+    act(() => {
+      result.current.queuePersist('seatingHistory', []);
+      result.current.clearQueue();
+    });
+
+    await expect(stored).resolves.toBe(false);
   });
 });
