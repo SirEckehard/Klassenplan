@@ -38,6 +38,10 @@ import {
   readRoutes,
 } from './utils/seoRoutes.mjs';
 
+// The preview servers' first choice. Taken — a second build at the same time
+// on a host whose builds share its network, as Coolify's do — the next free
+// port serves: the origin is read back from the server and stripped from the
+// captured pages, so nothing depends on the number.
 const PREVIEW_PORT = 4173;
 const READY_TIMEOUT_MS = 15_000;
 const SOURCE = 'prerender';
@@ -132,7 +136,7 @@ async function capture(browser, baseUrl, siteUrl, entry, shellPreloads) {
 
     // Vite's dynamic-import preload helper and addPrefetchHint() both emit
     // absolute hrefs, so the captured DOM carries the preview origin. Left in
-    // place they would ship as http://localhost:4173/... links in production:
+    // place they would ship as http://localhost:<port>/... links in production:
     // failed requests and CSP violations on every page. Root-relative paths
     // resolve correctly on any host.
     const html = await page.content();
@@ -202,7 +206,7 @@ async function captureForwardingPages(browser, siteUrl, entries, preloads) {
     }
 
     const server = await preview({
-      preview: { port: FORWARD_PREVIEW_PORT, strictPort: true },
+      preview: { port: FORWARD_PREVIEW_PORT, strictPort: false },
       build: { outDir: copy },
     });
     const baseUrl = server.resolvedUrls.local[0].replace(/\/$/, '');
@@ -264,7 +268,7 @@ async function run() {
   const entries = expandRoutes(await readRoutes());
 
   const server = await preview({
-    preview: { port: PREVIEW_PORT, strictPort: true },
+    preview: { port: PREVIEW_PORT, strictPort: false },
   });
   const baseUrl = server.resolvedUrls.local[0].replace(/\/$/, '');
   const browser = await chromium.launch();
