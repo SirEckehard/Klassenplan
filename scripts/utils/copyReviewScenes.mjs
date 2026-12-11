@@ -120,25 +120,25 @@ export const SCENES = [
     firstVisit: true,
     async run(s) {
       await s.goto('/generator', { wait: 1500 });
-      await s.shot('erster-besuch', 'Erster Besuch der Arbeitsfläche');
+      await s.shot('erster-besuch', 'Die App beim ersten Besuch');
       await s.click('generator:cookieConsent.accept', { wait: 800 });
-      await tourSteps(s, 'tour-willkommen', 'Tour beim ersten Besuch');
-      await s.shot('keine-klasse', 'Arbeitsfläche ohne Klasse');
+      await tourSteps(s, 'tour-willkommen', 'Einführung: Willkommen');
+      await s.shot('keine-klasse', 'Noch keine Klasse');
       await s.click('generator:demoClass.button', { wait: 3000 });
       await s.step('tour-klasse', () =>
-        tourSteps(s, 'tour-klasse', 'Tour durch die Klasse'),
+        tourSteps(s, 'tour-klasse', 'Einführung in die Klasse'),
       );
       await s.step('tour-raum', async () => {
         await layer(s, 'room');
-        await tourSteps(s, 'tour-raum', 'Tour durch den Raum');
+        await tourSteps(s, 'tour-raum', 'Einführung in den Raum');
       });
       await s.step('tour-plan', async () => {
         await layer(s, 'plan', 5000);
-        await tourSteps(s, 'tour-plan', 'Tour durch den Sitzplan');
+        await tourSteps(s, 'tour-plan', 'Einführung in den Sitzplan');
       });
       await s.step('tour-bibliothek', async () => {
         await s.goto('/bibliothek', { wait: 1500 });
-        await tourSteps(s, 'tour-bibliothek', 'Tour durch die Bibliothek');
+        await tourSteps(s, 'tour-bibliothek', 'Einführung in die Bibliothek');
       });
     },
   },
@@ -150,7 +150,7 @@ export const SCENES = [
     async run(s) {
       await s.goto('/generator', { wait: 1200 });
       await layer(s, 'class');
-      await s.shot('klasse', 'Klasse: Klassenliste, die Klasse im Inspektor');
+      await s.shot('klasse', 'Klassenliste');
       await s.step('schueler', async () => {
         await s.page
           .locator('[data-tour="student-row"]')
@@ -159,7 +159,7 @@ export const SCENES = [
           .first()
           .click();
         await s.settle(600);
-        await s.shot('klasse-schueler', 'Klasse: ein Schüler im Inspektor', {
+        await s.shot('klasse-schueler', 'Ein Schüler ausgewählt', {
           scroll: '[data-shell-inspector]',
         });
         await s.close();
@@ -171,7 +171,7 @@ export const SCENES = [
         await boxes.nth(0).check();
         await boxes.nth(2).check();
         await s.settle(600);
-        await s.shot('klasse-mehrere', 'Klasse: mehrere Schüler im Inspektor', {
+        await s.shot('klasse-mehrere', 'Mehrere Schüler ausgewählt', {
           scroll: '[data-shell-inspector]',
         });
         await boxes.nth(0).uncheck();
@@ -179,45 +179,45 @@ export const SCENES = [
       });
       await s.step('markieren', async () => {
         await s.click('students:brush.start', { wait: 600 });
-        await s.shot('klasse-markieren', 'Klasse: Markieren');
+        await s.shot('klasse-markieren', 'Markieren');
         await s.click('students:brush.done');
       });
       await popup(
         s,
         'klasse-filter',
-        'Klasse: Anzeigen und sortieren',
+        'Anzeigen und sortieren',
         'students:listToolbar.filters.all',
       );
       await s.step('beziehungen', async () => {
         await toolbar(s, 'students:relations.title', 1200);
-        await s.shot('klasse-beziehungen', 'Klasse: Beziehungen');
+        await s.shot('klasse-beziehungen', 'Beziehungen');
         await toolbar(s, 'students:views.list', 800);
       });
       await popup(
         s,
         'klasse-hinzufuegen',
-        'Klasse: Schüler hinzufügen',
+        'Schüler hinzufügen',
         'students:studentList.addStudent',
         { within: '[data-shell-toolbar]' },
       );
       await popup(
         s,
         'klasse-platzhalter',
-        'Klasse: Platzhalter erstellen',
+        'Platzhalter erstellen',
         'students:studentList.createPlaceholders',
         { within: '[data-shell-toolbar]' },
       );
       await popup(
         s,
         'klasse-merkmale-ansicht',
-        'Klasse: Ansichtseinstellung Merkmale',
+        'Merkmale ein- und ausblenden',
         'generator:editor.badges.title',
         { within: '[data-shell-toolbar]' },
       );
       await popup(
         s,
         'klasse-import',
-        'Klasse: Klassenliste importieren',
+        'Klassenliste importieren',
         'students:csv.import',
         { within: '[data-shell-toolbar]', scroll: '[role=dialog]' },
       );
@@ -233,7 +233,7 @@ export const SCENES = [
           ),
         });
         await s.settle(1200);
-        await s.shot('klasse-csv', 'Klasse: Spalten einer CSV-Datei wählen', {
+        await s.shot('klasse-csv', 'Spalten einer CSV-Datei wählen', {
           scroll: '[role=dialog]',
         });
         await s.close();
@@ -241,13 +241,19 @@ export const SCENES = [
       await popup(
         s,
         'klasse-werkzeuge',
-        'Klassenwerkzeuge',
+        'Menü „Klassenwerkzeuge“',
         'generator:toolRail.classTools',
         { within: '[data-shell-toolbar]' },
       );
-      await popup(s, 'klasse-backup', 'Backup', 'generator:storage.backup', {
-        within: '[data-shell-toolbar]',
-      });
+      await popup(
+        s,
+        'klasse-backup',
+        'Menü „Backup“',
+        'generator:storage.backup',
+        {
+          within: '[data-shell-toolbar]',
+        },
+      );
       await s.step('backup-export', async () => {
         await toolbar(s, 'generator:storage.backup');
         await s.click('generator:storage.exportBackup', { wait: 800 });
@@ -257,7 +263,7 @@ export const SCENES = [
       await popup(
         s,
         'klasse-klassenmenue',
-        'Kopfleiste: Klasse wechseln',
+        'Klasse wechseln',
         'students:classManagement.switchClass',
         { within: 'header' },
       );
@@ -276,13 +282,13 @@ export const SCENES = [
           within: '[data-shell-inspector]',
           wait: 600,
         });
-        await s.shot('klasse-loeschen', 'Rückfrage: Klasse löschen');
+        await s.shot('klasse-loeschen', 'Klasse löschen (Rückfrage)');
         await s.close();
       });
       await popup(
         s,
         'einstellungen',
-        'Kopfleiste: Einstellungen',
+        'Einstellungen',
         'common:footer.settings',
         { within: 'header' },
       );
@@ -295,7 +301,7 @@ export const SCENES = [
       await s.step('alle-daten-loeschen', async () => {
         await s.click('common:footer.settings', { within: 'header' });
         await s.click('common:footer.clearAllData', { wait: 800 });
-        await s.shot('alle-daten-loeschen', 'Rückfrage: Alle Daten löschen');
+        await s.shot('alle-daten-loeschen', 'Alle Daten löschen (Rückfrage)');
         await s.close();
       });
     },
@@ -307,21 +313,18 @@ export const SCENES = [
     async run(s) {
       await s.goto('/generator', { wait: 1200 });
       await layer(s, 'room');
-      await s.shot(
-        'raum',
-        'Raum: Tische und Raumelemente, der Raum im Inspektor',
-      );
+      await s.shot('raum', 'Raum einrichten');
       await popup(
         s,
         'raum-einrichten',
-        'Raum: Neu einrichten',
+        'Sitzordnung wählen',
         'generator:sceneInspector.setupChoose',
         { scroll: '[role=dialog]' },
       );
       await s.step('tisch', async () => {
         await s.page.locator('g[data-table-index="0"]').first().click();
         await s.settle(600);
-        await s.shot('raum-tisch', 'Raum: ein Tisch im Inspektor', {
+        await s.shot('raum-tisch', 'Ein Tisch ausgewählt', {
           scroll: '[data-shell-inspector]',
         });
         await s.page
@@ -329,7 +332,7 @@ export const SCENES = [
           .first()
           .click({ modifiers: ['Shift'] });
         await s.settle(600);
-        await s.shot('raum-tische', 'Raum: mehrere Tische im Inspektor', {
+        await s.shot('raum-tische', 'Mehrere Tische ausgewählt', {
           scroll: '[data-shell-inspector]',
         });
         await s.close();
@@ -340,7 +343,7 @@ export const SCENES = [
           .first()
           .click({ button: 'right' });
         await s.settle(600);
-        await s.shot('raum-kontextmenue', 'Raum: Kontextmenü eines Tischs', {
+        await s.shot('raum-kontextmenue', 'Rechtsklick auf einen Tisch', {
           keepPointer: true,
         });
         await s.close();
@@ -352,7 +355,7 @@ export const SCENES = [
           wait: 0,
         });
         await s.settle(600);
-        await s.shot('raum-element', 'Raum: ein Fenster im Inspektor', {
+        await s.shot('raum-element', 'Ein Fenster ausgewählt', {
           scroll: '[data-shell-inspector]',
         });
         await s.close();
@@ -360,14 +363,14 @@ export const SCENES = [
       await popup(
         s,
         'raum-arbeitsflaeche',
-        'Raum: Ansichtseinstellung Arbeitsfläche',
+        'Arbeitsfläche ein- und ausblenden',
         'generator:editor.workspace',
         { within: '[data-shell-toolbar]' },
       );
       await popup(
         s,
         'raum-raumelemente',
-        'Raum: Ansichtseinstellung Raumelemente',
+        'Raumelemente ein- und ausblenden',
         'generator:layout.roomElements',
         { within: '[data-shell-toolbar]' },
       );
@@ -381,7 +384,7 @@ export const SCENES = [
         await s.page.mouse.click(canvas.x + 12, canvas.y + 12);
         await s.settle(500);
         await s.click('generator:sceneInspector.newRoom', { wait: 600 });
-        await s.shot('raum-neuer-raum', 'Raum: neuer Raum');
+        await s.shot('raum-neuer-raum', 'Neuer Raum');
         await s.close();
       });
     },
@@ -393,20 +396,20 @@ export const SCENES = [
     async run(s) {
       await s.goto('/generator', { wait: 1200 });
       await layer(s, 'plan', 5000);
-      await s.shot('plan', 'Sitzplan: der Plan und seine Kriterien', {
+      await s.shot('plan', 'Sitzplan und Kriterien', {
         scroll: '[data-shell-inspector]',
       });
       await popup(
         s,
         'plan-voreinstellungen',
-        'Sitzplan: Voreinstellungen',
+        'Voreinstellungen',
         'generator:mix.recipes.title',
         { within: '[data-shell-inspector]', scroll: '[role=dialog]' },
       );
       await s.step('erfuellung', async () => {
         await s.page.locator('[data-tour="plan-fulfillment"]').first().click();
         await s.settle(700);
-        await s.shot('plan-erfuellung', 'Sitzplan: Erfüllung der Kriterien', {
+        await s.shot('plan-erfuellung', 'Erfüllung der Kriterien', {
           scroll: '[data-shell-inspector]',
         });
         await s.page.locator('[data-tour="plan-fulfillment"]').first().click();
@@ -419,7 +422,7 @@ export const SCENES = [
         const box = await seat.boundingBox();
         await s.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await s.settle(700);
-        await s.shot('plan-sitz', 'Sitzplan: Fahren über einen Sitz', {
+        await s.shot('plan-sitz', 'Maus über einem Sitz', {
           keepPointer: true,
         });
         await s.page.mouse.click(
@@ -428,13 +431,9 @@ export const SCENES = [
           { button: 'right' },
         );
         await s.settle(600);
-        await s.shot(
-          'plan-kontextmenue',
-          'Sitzplan: Kontextmenü eines Sitzes',
-          {
-            keepPointer: true,
-          },
-        );
+        await s.shot('plan-kontextmenue', 'Rechtsklick auf einen Sitz', {
+          keepPointer: true,
+        });
         await s.close();
       });
       await s.step('speichern', async () => {
@@ -442,19 +441,15 @@ export const SCENES = [
           within: '[data-shell-inspector]',
           wait: 1000,
         });
-        await s.shot('plan-gespeichert', 'Sitzplan: gespeichert');
+        await s.shot('plan-gespeichert', 'Plan gespeichert');
+      });
+      await popup(s, 'plan-oeffnen', 'Plan öffnen', 'generator:planSave.open', {
+        within: '[data-shell-inspector]',
       });
       await popup(
         s,
-        'plan-oeffnen',
-        'Sitzplan: Plan öffnen',
-        'generator:planSave.open',
-        { within: '[data-shell-inspector]' },
-      );
-      await popup(
-        s,
         'plan-merkmale-ansicht',
-        'Sitzplan: Ansichtseinstellung Merkmale',
+        'Merkmale im Plan ein- und ausblenden',
         'generator:editor.badges.title',
         { within: '[data-shell-toolbar]' },
       );
@@ -473,25 +468,25 @@ export const SCENES = [
     context: CLASS,
     async run(s) {
       await s.goto('/export', { wait: 3000 });
-      await s.shot('export-sitzplan', 'Export: Sitzplan', {
+      await s.shot('export-sitzplan', 'Sitzplan drucken', {
         scroll: '[data-shell-inspector]',
       });
       const views = [
         [
           'generator:shell.layers.circle',
           'export-sitzkreis',
-          'Export: Sitzkreis',
+          'Sitzkreis drucken',
         ],
-        ['generator:export.noteList.view', 'export-liste', 'Export: Liste'],
+        ['generator:export.noteList.view', 'export-liste', 'Liste drucken'],
         [
           'generator:export.substitute.view',
           'export-vertretung',
-          'Export: Vertretungsblatt',
+          'Vertretungsblatt drucken',
         ],
         [
           'generator:export.cards.view',
           'export-namensschilder',
-          'Export: Namensschilder',
+          'Namensschilder drucken',
         ],
       ];
       for (const [key, id, title] of views) {
@@ -509,7 +504,7 @@ export const SCENES = [
     async run(s) {
       // "Bibliothek" opens on the plan the plan layer saved.
       await s.goto('/bibliothek', { wait: 1500 });
-      await s.shot('bibliothek-plan', 'Bibliothek: ein Plan im Inspektor', {
+      await s.shot('bibliothek-plan', 'Ein Plan ausgewählt', {
         scroll: '[data-shell-inspector]',
       });
       await s.step('raum', async () => {
@@ -517,7 +512,7 @@ export const SCENES = [
           within: 'main',
           wait: 700,
         });
-        await s.shot('bibliothek-raum', 'Bibliothek: ein Raum im Inspektor', {
+        await s.shot('bibliothek-raum', 'Ein Raum ausgewählt', {
           scroll: '[data-shell-inspector]',
         });
       });
@@ -525,22 +520,18 @@ export const SCENES = [
         [
           'generator:storage.mixHistory',
           'bibliothek-mischungen',
-          'Bibliothek: letzte Mischungen',
+          'Letzte Mischungen',
         ],
         [
           'generator:storage.neighbors.tab',
           'bibliothek-nachbarschaften',
-          'Bibliothek: Nachbarschaften',
+          'Nachbarschaften',
         ],
-        [
-          'generator:library.templates',
-          'bibliothek-vorlagen',
-          'Bibliothek: Raumvorlagen',
-        ],
+        ['generator:library.templates', 'bibliothek-vorlagen', 'Raumvorlagen'],
         [
           'generator:library.presets',
           'bibliothek-voreinstellungen',
-          'Bibliothek: Voreinstellungen',
+          'Voreinstellungen',
         ],
       ];
       for (const [key, id, title] of columns) {
@@ -553,50 +544,32 @@ export const SCENES = [
       await s.step('mischung', async () => {
         await s.click('generator:storage.mixHistory', { within: 'main' });
         await firstEntry(s);
-        await s.shot(
-          'bibliothek-mischung',
-          'Bibliothek: eine Mischung im Inspektor',
-          {
-            scroll: '[data-shell-inspector]',
-          },
-        );
+        await s.shot('bibliothek-mischung', 'Eine Mischung ausgewählt', {
+          scroll: '[data-shell-inspector]',
+        });
       });
       await s.step('nachbarn', async () => {
         await s.click('generator:storage.neighbors.tab', { within: 'main' });
         await firstEntry(s);
-        await s.shot(
-          'bibliothek-nachbarn',
-          'Bibliothek: neben wem ein Schüler saß',
-          {
-            scroll: '[data-shell-inspector]',
-          },
-        );
+        await s.shot('bibliothek-nachbarn', 'Neben wem ein Schüler saß', {
+          scroll: '[data-shell-inspector]',
+        });
         await firstEntry(s);
-        await s.shot(
-          'bibliothek-paar',
-          'Bibliothek: eine Nachbarschaft im Inspektor',
-          {
-            scroll: '[data-shell-inspector]',
-          },
-        );
+        await s.shot('bibliothek-paar', 'Eine Nachbarschaft ausgewählt', {
+          scroll: '[data-shell-inspector]',
+        });
       });
       await s.step('neue-vorlage', async () => {
         await toolbar(s, 'generator:library.template.newName', 1000);
-        await s.shot(
-          'bibliothek-neue-vorlage',
-          'Bibliothek: eine neue Raumvorlage',
-          {
-            scroll: '[data-shell-inspector]',
-          },
-        );
+        await s.shot('bibliothek-neue-vorlage', 'Neue Raumvorlage', {
+          scroll: '[data-shell-inspector]',
+        });
       });
       await s.step('neue-voreinstellung', async () => {
         await toolbar(s, 'generator:library.preset.newName', 1000);
-        await s.shot(
-          'bibliothek-neue-voreinstellung',
-          'Bibliothek: eine neue Voreinstellung',
-          { scroll: '[data-shell-inspector]' },
-        );
+        await s.shot('bibliothek-neue-voreinstellung', 'Neue Voreinstellung', {
+          scroll: '[data-shell-inspector]',
+        });
       });
       await s.step('voreinstellung', async () => {
         await s.page
@@ -607,7 +580,7 @@ export const SCENES = [
         await s.settle(700);
         await s.shot(
           'bibliothek-voreinstellung',
-          'Bibliothek: eine Voreinstellung im Inspektor',
+          'Eine Voreinstellung ausgewählt',
           { scroll: '[data-shell-inspector]' },
         );
       });
@@ -616,13 +589,9 @@ export const SCENES = [
           within: 'main',
           wait: 700,
         });
-        await s.shot(
-          'bibliothek-klasse',
-          'Bibliothek: die Klasse im Inspektor',
-          {
-            scroll: '[data-shell-inspector]',
-          },
-        );
+        await s.shot('bibliothek-klasse', 'Die Klasse ausgewählt', {
+          scroll: '[data-shell-inspector]',
+        });
       });
     },
   },
@@ -648,7 +617,7 @@ export const SCENES = [
         await s.step(id, async () => {
           await s.goto('/generator', { wait: 1000 });
           await open();
-          await helpPanel(s, `hilfe-${id}`, `Hilfe: ${title}`);
+          await helpPanel(s, `hilfe-${id}`, `Hilfe zu: ${title}`);
         });
       }
       await s.step('kreis-zurueck', () =>
@@ -660,7 +629,7 @@ export const SCENES = [
       ]) {
         await s.step(id, async () => {
           await s.goto(route, { wait: 2000 });
-          await helpPanel(s, `hilfe-${id}`, `Hilfe: ${title}`);
+          await helpPanel(s, `hilfe-${id}`, `Hilfe zu: ${title}`);
         });
       }
     },
@@ -671,22 +640,22 @@ export const SCENES = [
     context: CLASS,
     async run(s) {
       await s.goto('/present', { wait: 1500 });
-      await s.shot('praesentation', 'Präsentation: Schüleransicht');
+      await s.shot('praesentation', 'Schüleransicht');
       const states = [
         [
           'generator:present.teacherView',
           'praesentation-lehrkraft',
-          'Präsentation: Lehreransicht',
+          'Lehreransicht',
         ],
         [
           'generator:present.circleShort',
           'praesentation-kreis',
-          'Präsentation: Sitzkreis',
+          'Sitzkreis an der Tafel',
         ],
         [
           'generator:present.pick',
           'praesentation-aufrufen',
-          'Präsentation: Wer kommt dran?',
+          'Wer kommt dran? an der Tafel',
         ],
         [
           'generator:present.groups',
@@ -712,7 +681,7 @@ export const SCENES = [
       await s.step('kuerzel', async () => {
         await s.goto('/present', { wait: 1200 });
         await s.press('?', 700);
-        await s.shot('praesentation-hilfe', 'Präsentation: Tastenkürzel');
+        await s.shot('praesentation-hilfe', 'Tastenkürzel');
         await s.close();
       });
     },
@@ -723,7 +692,7 @@ export const SCENES = [
     context: CLASS,
     async run(s) {
       await s.goto('/namensspiel', { wait: 1200 });
-      await s.shot('namensspiel', 'Namensspiel: Auswahl');
+      await s.shot('namensspiel', 'Namensspiel');
       await s.step('quiz', async () => {
         await s.click('pages:nameGame.menu.quizTitle', { wait: 1200 });
         await s.shot('namensspiel-quiz', 'Namensspiel: Foto-Quiz');
@@ -739,7 +708,7 @@ export const SCENES = [
         await s.click('generator:tools.whoIsNext.start', { wait: 1000 });
         await s.shot(
           'wer-kommt-dran-aufgerufen',
-          'Wer kommt dran?: aufgerufen',
+          'Wer kommt dran? – aufgerufen',
         );
       });
       await s.goto('/wo-sitzt-wer', { wait: 1000 });
@@ -747,13 +716,13 @@ export const SCENES = [
       await s.step('suchen', async () => {
         await s.page.getByRole('searchbox').first().fill('Em');
         await s.settle(800);
-        await s.shot('wo-sitzt-wer-treffer', 'Wo sitzt wer?: Treffer');
+        await s.shot('wo-sitzt-wer-treffer', 'Wo sitzt wer? – Treffer');
       });
       await s.goto('/gruppen', { wait: 1000 });
       await s.shot('gruppen', 'Gruppen bilden');
       await s.step('gruppen', async () => {
         await s.click('generator:tools.groups.draw', { wait: 1000 });
-        await s.shot('gruppen-gebildet', 'Gruppen bilden: gebildet', {
+        await s.shot('gruppen-gebildet', 'Gruppen gebildet', {
           scroll: 'page',
         });
       });
@@ -762,7 +731,7 @@ export const SCENES = [
       await s.step('dienste', async () => {
         await s.click('generator:tools.duties.suggestion.board', { wait: 500 });
         await s.click('generator:tools.duties.draw', { wait: 1000 });
-        await s.shot('dienste-verteilt', 'Dienste verteilen: verteilt', {
+        await s.shot('dienste-verteilt', 'Dienste verteilt', {
           scroll: 'page',
         });
       });
@@ -781,7 +750,7 @@ export const SCENES = [
           details.open = true;
         }
       });
-      await s.shot('faq', 'FAQ', { scroll: 'page', maxParts: 40 });
+      await s.shot('faq', 'Häufige Fragen', { scroll: 'page', maxParts: 40 });
       const pages = [
         ['/feedback', 'feedback', 'Feedback', 3],
         ['/support', 'unterstuetzen', 'Unterstützen', 4],
@@ -847,10 +816,7 @@ export const SCENES = [
           within: '[data-shell-inspector]',
           wait: 900,
         });
-        await s.shot(
-          'rueckgaengig',
-          'Meldung mit „Rückgängig“ nach dem Löschen',
-        );
+        await s.shot('rueckgaengig', 'Meldung nach dem Löschen');
         await s.click('common:buttons.undo', { wait: 600 });
       });
     },
@@ -863,11 +829,39 @@ export const SCENES = [
     touch: true,
     async run(s) {
       await loadSampleClass(s);
-      await s.shot('handy-klasse', 'Handy: Klasse');
+      await s.shot('handy-klasse', 'Klasse auf dem Handy');
       await layer(s, 'room');
-      await s.shot('handy-raum', 'Handy: Raum');
+      await s.shot('handy-raum', 'Raum auf dem Handy');
       await layer(s, 'plan', 5000);
-      await s.shot('handy-plan', 'Handy: Sitzplan');
+      await s.shot('handy-plan', 'Sitzplan auf dem Handy');
     },
   },
+];
+
+/**
+ * The chapters the review is read in. A screen belongs to the first chapter
+ * whose `screens` starts its id or whose `scenes` names its scene. A text
+ * no screen shows joins the chapter that shows most of its section, or the
+ * last one.
+ */
+export const CHAPTERS = [
+  { id: 'startseite', title: 'Startseite', screens: ['startseite'] },
+  {
+    id: 'einstieg',
+    title: 'Erster Besuch und Einführung',
+    scenes: ['erster-besuch'],
+  },
+  { id: 'klasse', title: 'Klasse', scenes: ['klasse'] },
+  { id: 'raum', title: 'Raum', scenes: ['raum'] },
+  { id: 'sitzplan', title: 'Sitzplan', scenes: ['plan'] },
+  { id: 'drucken', title: 'Drucken', scenes: ['export'] },
+  { id: 'bibliothek', title: 'Bibliothek', scenes: ['bibliothek'] },
+  { id: 'praesentation', title: 'Präsentation', scenes: ['praesentation'] },
+  { id: 'werkzeuge', title: 'Klassenwerkzeuge', scenes: ['werkzeuge'] },
+  { id: 'hilfe', title: 'Hilfe', scenes: ['hilfe'] },
+  { id: 'hinweise', title: 'Hinweise', scenes: ['hinweise'] },
+  { id: 'handy', title: 'Auf dem Handy', scenes: ['handy'] },
+  { id: 'faq', title: 'Häufige Fragen', screens: ['faq'] },
+  { id: 'seiten', title: 'Weitere Seiten', scenes: ['seiten'] },
+  { id: 'sonstiges', title: 'Meldungen und Sonstiges' },
 ];

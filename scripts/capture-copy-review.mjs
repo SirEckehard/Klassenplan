@@ -15,7 +15,9 @@
 //            WebP and the position of each text on it.
 //   build    joins the texts (scripts/utils/copyReviewTexts.mjs) with what the
 //            capture found and writes the page: index.html, texts.json and
-//            screens.json beside the pictures.
+//            pages.json beside the pictures — a book of chapters
+//            (CHAPTERS in the scenes) of pages, one per screen, every text
+//            on the one page that shows it best.
 //
 // The result lies in copy-review/ (git-ignored) and is published as an
 // artifact; its database keeps the editor's suggestions, keyed by the text's
@@ -38,7 +40,7 @@ import {
   copyReviewProbe,
   copyReviewSelectorEngine,
 } from './utils/copyReviewProbe.mjs';
-import { SCENES } from './utils/copyReviewScenes.mjs';
+import { CHAPTERS, SCENES } from './utils/copyReviewScenes.mjs';
 import { readCopyReviewTexts } from './utils/copyReviewTexts.mjs';
 import { logError, logInfo, logWarn } from './utils/logger.mjs';
 
@@ -516,115 +518,218 @@ async function capture({ only, debug }) {
 }
 
 /**
- * The page's data. texts.json: one record per text, one per line. screens.json:
- * per screen its picture and the texts on it as rows of
- * [text index, kind, role, region, x, y, w, h, flags], in CSS pixels of the
- * window the picture shows.
+ * What a reader of the review needs to know about a text she cannot read on
+ * the picture; `true` lists it under "not visible" at the end of its page.
+ */
+const KIND_LABELS = {
+  title: ['Tooltip', true],
+  'aria-label': ['Wird vorgelesen', true],
+  'aria-description': ['Wird vorgelesen', true],
+  'aria-roledescription': ['Wird vorgelesen', true],
+  'aria-valuetext': ['Wird vorgelesen', true],
+  alt: ['Bildbeschreibung, wird vorgelesen', true],
+  placeholder: ['Grau im leeren Eingabefeld', false],
+};
+const SCREEN_READER_ONLY = ['Wird vorgelesen', true];
+/** Texts a page without a picture lists, at most. */
+const TEXTS_PER_PAGE = 30;
+
+/** The chapter a screen belongs to: the first that names it. */
+function chapterOf(screen) {
+  const index = CHAPTERS.findIndex(
+    (chapter) =>
+      chapter.screens?.some((prefix) => screen.id.startsWith(prefix)) ||
+      chapter.scenes?.includes(screen.scene),
+  );
+  return index === -1 ? CHAPTERS.length - 1 : index;
+}
+
+/**
+ * The review as a book: chapters of pages, one per screen in the order of
+ * CHAPTERS, then pages of the texts no screen shows. Every text is listed on
+ * one page alone — the first where it can be seen well: uncovered, readable
+ * rather than read out or a tooltip, not behind a tour's dimming or on the
+ * phone. A screen lists the other texts it shows as already seen.
+ *
+ * texts.json: one record per text, one per line. pages.json: one record per
+ * page, one per line, its rows [text index, x, y, w, h, kind, hidden] in CSS
+ * pixels of the window its picture shows: kind empty for a text one can read
+ * there, hidden 1 for one that is read out or shows on pointing.
  */
 async function build() {
   const { texts, sections } = await readCopyReviewTexts(projectRoot);
   const captured = JSON.parse(await fs.readFile(captureFile, 'utf-8'));
   const indexById = new Map(texts.map((text, index) => [text.id, index]));
-  const kinds = [];
-  const roles = [];
-  const regions = [];
-  const code = (list, value) => {
-    if (value === null || value === undefined) return -1;
-    let index = list.indexOf(value);
-    if (index === -1) index = list.push(value) - 1;
-    return index;
-  };
+  const sectionById = new Map(sections.map((section) => [section.id, section]));
 
-  const screens = [];
-  const seenOn = new Map();
-  for (const screen of captured) {
-    const rows = [];
-    const regionLabels = {};
-    // Texts behind a dialog or a tour mark count only where nothing else on
-    // the screen shows them uncovered.
-    const uncovered = new Set(
-      screen.occurrences
-        .filter((o) => o.visible && !o.covered)
-        .map((o) => `${o.key}|${o.kind}`),
-    );
+  const screens = captured
+    .map((screen, order) => ({ ...screen, order, chapter: chapterOf(screen) }))
+    .sort((a, b) => a.chapter - b.chapter || a.order - b.order);
+
+  // Every occurrence that can be framed, with how well it shows its text.
+  const candidates = new Map();
+  const rowsOf = new Map();
+  screens.forEach((screen, position) => {
+    const rows = new Map();
     for (const occurrence of screen.occurrences) {
       const index = indexById.get(occurrence.key);
-      if (index === undefined) continue;
-      if (occurrence.kind === 'documentTitle') {
-        rows.push([index, code(kinds, 'documentTitle'), -1, -1, 0, 0, 0, 0, 0]);
-        continue;
-      }
-      if (!occurrence.visible) continue;
-      if (
-        occurrence.covered &&
-        uncovered.has(`${occurrence.key}|${occurrence.kind}`)
-      ) {
-        continue;
-      }
-      let [x, y, w, h] = occurrence.visible;
-      // A screen-reader text is framed by the element it hides in; where that
-      // is most of the screen, the frame says nothing and the text is listed
-      // without one.
+      if (index === undefined || !occurrence.visible) continue;
+      const [x, y, w, h] = occurrence.visible;
       if (occurrence.srOnly && w * h > 0.3 * screen.width * screen.height) {
-        [x, y, w, h] = [0, 0, 0, 0];
+        continue;
       }
-      const flags = (occurrence.covered ? 1 : 0) | (occurrence.srOnly ? 2 : 0);
-      const region = code(regions, occurrence.region);
-      if (region >= 0 && occurrence.regionLabel) {
-        regionLabels[region] = occurrence.regionLabel;
+      const [label, hidden] = occurrence.srOnly
+        ? SCREEN_READER_ONLY
+        : (KIND_LABELS[occurrence.kind] ?? ['', false]);
+      const isTourText = /:(tour|help)\./.test(occurrence.key);
+      const score =
+        screen.chapter * 10000 +
+        position +
+        (occurrence.covered ? 1e6 : 0) +
+        (hidden ? 3e5 : 0) +
+        (screen.id.startsWith('tour-') && !isTourText ? 2e5 : 0) +
+        (screen.scene === 'handy' ? 1e5 : 0);
+      const row = [index, x, y, w, h, label, hidden ? 1 : 0];
+      const known = rows.get(index);
+      if (!known || score < known.score) rows.set(index, { row, score });
+      const best = candidates.get(index);
+      if (!best || score < best.score) {
+        candidates.set(index, { screen: screen.id, score });
       }
-      rows.push([
-        index,
-        code(kinds, occurrence.kind),
-        code(
-          roles,
-          occurrence.inside
-            ? `${occurrence.role}<${occurrence.inside}`
-            : occurrence.role,
-        ),
-        region,
-        x,
-        y,
-        w,
-        h,
-        flags,
-      ]);
-      const list = seenOn.get(index) ?? new Set();
-      list.add(screen.id);
-      seenOn.set(index, list);
     }
-    // Several identical rows — one text in a list repeated per item — stay one.
-    const unique = [
-      ...new Map(rows.map((row) => [row.join(','), row])).values(),
-    ];
-    screens.push({
+    rowsOf.set(screen.id, rows);
+  });
+
+  // What can be read on the picture first, then what is read out or shows
+  // on pointing; each as a screen is read — the bar at the top, the left
+  // column, the middle, the right column, the bar at the bottom — and top to
+  // bottom within each.
+  const bandOf = (row, screen) => {
+    const cx = (row[1] + row[3] / 2) / screen.w;
+    const cy = (row[2] + row[4] / 2) / screen.h;
+    if (cy < 0.075) return 0;
+    if (cy > 0.925) return 4;
+    if (cx < 0.21) return 1;
+    if (cx > 0.78) return 3;
+    return 2;
+  };
+  const readingOrder = (screen) => (a, b) =>
+    a[6] - b[6] ||
+    bandOf(a, screen) - bandOf(b, screen) ||
+    a[2] - b[2] ||
+    a[1] - b[1];
+  const pages = [];
+  const chapterVotes = new Map();
+  for (const screen of screens) {
+    const own = [];
+    const seen = [];
+    for (const [index, { row }] of rowsOf.get(screen.id)) {
+      if (candidates.get(index)?.screen === screen.id) {
+        own.push(row);
+        const votes = chapterVotes.get(texts[index].section) ?? new Map();
+        votes.set(screen.chapter, (votes.get(screen.chapter) ?? 0) + 1);
+        chapterVotes.set(texts[index].section, votes);
+      } else {
+        seen.push(row);
+      }
+    }
+    if (!own.length) continue;
+    pages.push({
       id: screen.id,
+      chapter: CHAPTERS[screen.chapter].id,
+      chapterIndex: screen.chapter,
       title: screen.title,
-      scene: screen.scene,
-      file: `screens/${screen.id}.webp`,
-      width: screen.width,
-      height: screen.height,
-      regionLabels,
-      rows: unique,
+      img: `screens/${screen.id}.webp`,
+      w: screen.width,
+      h: screen.height,
+      own: own.sort(readingOrder({ w: screen.width, h: screen.height })),
+      seen: seen.sort(readingOrder({ w: screen.width, h: screen.height })),
     });
   }
 
-  // Pictures of screens no scene captures any more do not go out with the page.
-  const kept = new Set(screens.map((screen) => `${screen.id}.webp`));
-  for (const file of await fs.readdir(screensDir)) {
-    if (!kept.has(file)) await fs.rm(path.join(screensDir, file));
+  // The texts no screen shows go to the chapter that shows most of their
+  // section, a page of at most TEXTS_PER_PAGE, sections kept together.
+  const lastChapter = CHAPTERS.length - 1;
+  const unseen = new Map();
+  texts.forEach((text, index) => {
+    if (candidates.has(index)) return;
+    const votes = [...(chapterVotes.get(text.section) ?? new Map())];
+    votes.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    const chapter = votes[0]?.[0] ?? lastChapter;
+    unseen.set(chapter, [...(unseen.get(chapter) ?? []), index]);
+  });
+  for (const [chapter, indices] of unseen) {
+    const chunks = [];
+    let chunk = [];
+    let section = null;
+    for (const index of indices) {
+      const next = texts[index].section;
+      const sectionLeft = indices.filter(
+        (other) => texts[other].section === next,
+      ).length;
+      if (
+        chunk.length &&
+        (chunk.length >= TEXTS_PER_PAGE ||
+          (next !== section && chunk.length + sectionLeft > TEXTS_PER_PAGE))
+      ) {
+        chunks.push(chunk);
+        chunk = [];
+      }
+      chunk.push(index);
+      section = next;
+    }
+    if (chunk.length) chunks.push(chunk);
+    chunks.forEach((rows, part) => {
+      pages.push({
+        id: `weitere-${CHAPTERS[chapter].id}-${part + 1}`,
+        chapter: CHAPTERS[chapter].id,
+        chapterIndex: chapter,
+        title:
+          chunks.length > 1
+            ? `Weitere Texte ohne Bild (${part + 1} von ${chunks.length})`
+            : 'Weitere Texte ohne Bild',
+        own: rows.map((index) => [index, 0, 0, 0, 0, '', 0]),
+        seen: [],
+      });
+    });
   }
+  pages.sort((a, b) => a.chapterIndex - b.chapterIndex);
 
-  const sceneTitles = Object.fromEntries(
-    SCENES.map((scene) => [scene.id, scene.title]),
+  // Pictures of screens no page shows do not go out with it.
+  const kept = new Set(
+    pages.filter((page) => page.img).map((page) => page.img),
   );
+  for (const file of await fs.readdir(screensDir)) {
+    if (!kept.has(`screens/${file}`)) await fs.rm(path.join(screensDir, file));
+  }
+  await fs.rm(path.join(outDir, 'screens.json'), { force: true });
+
+  const records = texts.map((text) => ({
+    doc: text.doc,
+    id: text.id,
+    de: text.de,
+    tokens: text.tokens,
+    group: sectionById.get(text.section)?.title ?? '',
+    note: sectionById.get(text.section)?.note ?? '',
+    ...(text.plural ? { form: text.form, siblings: text.siblings } : {}),
+    ...(candidates.has(texts.indexOf(text))
+      ? {}
+      : { where: [text.hint, text.where].filter(Boolean).join(' · ') }),
+  }));
   await fs.writeFile(
     path.join(outDir, 'texts.json'),
-    `[\n${texts.map((text) => JSON.stringify(text)).join(',\n')}\n]\n`,
+    `[\n${records.map((record) => JSON.stringify(record)).join(',\n')}\n]\n`,
   );
   await fs.writeFile(
-    path.join(outDir, 'screens.json'),
-    JSON.stringify({ kinds, roles, regions, sceneTitles, sections, screens }),
+    path.join(outDir, 'pages.json'),
+    // The chapter's position only sorted the pages; the page names its id.
+    `[\n${pages
+      .map((page) =>
+        JSON.stringify(page, (key, value) =>
+          key === 'chapterIndex' ? undefined : value,
+        ),
+      )
+      .join(',\n')}\n]\n`,
   );
   const template = await fs.readFile(pageTemplate, 'utf-8');
   const stamp = new Date().toLocaleString('de-DE', {
@@ -632,33 +737,33 @@ async function build() {
     timeStyle: 'short',
     timeZone: 'Europe/Berlin',
   });
+  const chapters = JSON.stringify(
+    CHAPTERS.map(({ id, title }) => ({ id, title })),
+  ).replaceAll('<', '\\u003c');
   await fs.writeFile(
     path.join(outDir, 'index.html'),
-    template.replace('{{BUILT_AT}}', stamp),
+    template
+      .replace('{{BUILT_AT}}', stamp)
+      .replace(/\/\*CHAPTERS\*\/\s*\[\]/, chapters),
   );
 
-  // How much of each section a screen shows: what to capture next.
-  const report = sections
+  const pictured = candidates.size;
+  const coverage = sections
     .map((section) => {
-      const ids = texts
+      const own = texts
         .map((text, index) => [text, index])
         .filter(([text]) => text.section === section.id);
-      const shown = ids.filter(([, index]) => seenOn.has(index)).length;
-      return { section: section.id, shown, total: ids.length };
+      const shown = own.filter(([, index]) => candidates.has(index)).length;
+      return `${section.id}\t${shown}/${own.length}`;
     })
-    .filter((row) => row.total > 0);
-  const shown = report.reduce((sum, row) => sum + row.shown, 0);
-  const total = report.reduce((sum, row) => sum + row.total, 0);
-  await fs.writeFile(
-    path.join(outDir, 'coverage.txt'),
-    report.map((row) => `${row.section}\t${row.shown}/${row.total}`).join('\n'),
-  );
+    .join('\n');
+  await fs.writeFile(path.join(outDir, 'coverage.txt'), coverage);
   logInfo(
     'Copy review built',
     {
-      texts: total,
-      onScreen: shown,
-      screens: screens.length,
+      texts: texts.length,
+      onScreen: pictured,
+      pages: pages.length,
       out: path.relative(projectRoot, outDir),
     },
     SOURCE,
