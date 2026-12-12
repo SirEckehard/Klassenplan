@@ -111,34 +111,6 @@ export interface ISeatingPlanRepository {
     edit: ClassEdit,
   ): Promise<Result<ClassEditOutcome>>;
 
-  // Student operations
-  loadStudents(): Promise<Result<Student[]>>;
-  saveStudents(students: Student[]): Promise<Result<void>>;
-
-  // Seating history operations
-  loadSeatingHistory(): Promise<Result<SavedPlan[]>>;
-  saveSeatingHistory(history: SavedPlan[]): Promise<Result<void>>;
-
-  // Mix history operations
-  loadMixHistory(): Promise<Result<MixResult[]>>;
-  saveMixHistory(history: MixResult[]): Promise<Result<void>>;
-
-  // Current seating operations
-  loadCurrentSeating(): Promise<Result<SeatingArrangement>>;
-  saveCurrentSeating(seating: SeatingArrangement): Promise<Result<void>>;
-
-  // Classroom scene operations
-  loadClassroomScene(): Promise<Result<ClassroomScene | null>>;
-  saveClassroomScene(scene: ClassroomScene): Promise<Result<void>>;
-
-  // Locked positions operations
-  loadLockedPositions(): Promise<Result<LockedPositions>>;
-  saveLockedPositions(positions: LockedPositions): Promise<Result<void>>;
-
-  // Mix settings operations
-  loadMixSettings(): Promise<Result<MixSettings | null>>;
-  saveMixSettings(settings: MixSettings): Promise<Result<void>>;
-
   // Circle layout operations
   loadCurrentCircleLayout(): Promise<Result<CircleLayout | null>>;
   saveCurrentCircleLayout(layout: CircleLayout | null): Promise<Result<void>>;

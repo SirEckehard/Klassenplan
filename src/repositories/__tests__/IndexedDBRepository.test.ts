@@ -202,8 +202,12 @@ describe('active class snapshot', () => {
     const students = [createMockStudent({ name: 'Ada' })];
     const scene = createMockClassroomScene(2);
 
-    expectData(await repository.saveStudents(students));
-    expectData(await repository.saveClassroomScene(scene));
+    expectData(
+      await repository.saveActiveClassSnapshot({
+        students,
+        classroomScene: scene,
+      }),
+    );
 
     const snapshot = expectData(await repository.loadActiveClassSnapshot());
     expect(snapshot.students?.map((s) => s.name)).toEqual(['Ada']);
@@ -212,15 +216,17 @@ describe('active class snapshot', () => {
 
   it('hands out no wish for a student who left the class', async () => {
     expectData(
-      await repository.saveStudents([
-        createMockStudent({
-          id: 'ada',
-          name: 'Ada',
-          wishPartnerIds: ['gone', 'ben'],
-          wishPartnerId: 'gone',
-        }),
-        createMockStudent({ id: 'ben', name: 'Ben' }),
-      ]),
+      await repository.saveActiveClassSnapshot({
+        students: [
+          createMockStudent({
+            id: 'ada',
+            name: 'Ada',
+            wishPartnerIds: ['gone', 'ben'],
+            wishPartnerId: 'gone',
+          }),
+          createMockStudent({ id: 'ben', name: 'Ben' }),
+        ],
+      }),
     );
 
     const snapshot = expectData(await repository.loadActiveClassSnapshot());
@@ -233,20 +239,20 @@ describe('active class snapshot', () => {
 
   it('stores a copy, so a later mutation by the caller cannot leak in', async () => {
     const students = [createMockStudent({ name: 'Ada' })];
-    expectData(await repository.saveStudents(students));
+    expectData(await repository.saveActiveClassSnapshot({ students }));
 
     students[0]!.name = 'Mutated after saving';
 
-    const stored = expectData(await repository.loadStudents());
-    expect(stored[0]?.name).toBe('Ada');
+    const stored = expectData(await repository.loadActiveClassSnapshot());
+    expect(stored.students?.[0]?.name).toBe('Ada');
   });
 
   it('only overwrites the keys a partial snapshot contains', async () => {
     expectData(
-      await repository.saveStudents([createMockStudent({ name: 'Ada' })]),
-    );
-    expectData(
-      await repository.saveLockedPositions({ s1: { table: 0, seat: 1 } }),
+      await repository.saveActiveClassSnapshot({
+        students: [createMockStudent({ name: 'Ada' })],
+        lockedPositions: { s1: { table: 0, seat: 1 } },
+      }),
     );
 
     expectData(
@@ -567,10 +573,12 @@ describe('class isolation', () => {
       }),
     );
 
-    expect(expectData(await repository.loadStudents())[0]?.name).toBe('From A');
+    const studentsOfOpenClass = async () =>
+      expectData(await repository.loadActiveClassSnapshot()).students;
+    expect((await studentsOfOpenClass())?.[0]?.name).toBe('From A');
 
     expectData(await repository.setActiveClass(b.id));
-    expect(expectData(await repository.loadStudents())[0]?.name).toBe('From B');
+    expect((await studentsOfOpenClass())?.[0]?.name).toBe('From B');
   });
 
   it('refuses to read a snapshot when no class exists at all', async () => {

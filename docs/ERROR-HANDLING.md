@@ -1,6 +1,6 @@
 # Error Handling – Philosophy and Conventions
 
-> **Status:** current · **Last reviewed:** 2026-11-06
+> **Status:** current · **Last reviewed:** 2026-12-12
 
 This document describes how Klassenplan detects errors, propagates them, and communicates them to the teacher. It is aimed at developers writing new repositories, services, or hooks, or modifying existing paths. The goal is consistent behavior across layers – not the individual elegance of any one `try/catch` block.
 
@@ -39,15 +39,17 @@ import { ResultHelpers, RepositoryErrorType } from '@/repositories/types';
 import { readValue } from '@/repositories/idbClient';
 import { DB_KEYS } from '@/utils/data';
 
-async function loadStudents(): Promise<Result<Student[]>> {
+async function loadTemplates(): Promise<Result<ClassroomTemplate[]>> {
   try {
     // `idbClient` is the only module that may import `idb-keyval`.
-    const students = await readValue<Student[]>(DB_KEYS.students);
-    return ResultHelpers.success(students ?? []);
+    const templates = await readValue<ClassroomTemplate[]>(
+      DB_KEYS.classroomTemplates,
+    );
+    return ResultHelpers.success(templates ?? []);
   } catch (error) {
     return ResultHelpers.failure({
       type: RepositoryErrorType.STORAGE_ERROR,
-      message: 'Student list could not be loaded.',
+      message: 'Room templates could not be loaded.',
       originalError: error,
     });
   }
@@ -61,12 +63,12 @@ async function loadStudents(): Promise<Result<Student[]>> {
 Consumers use the discriminated union directly – no `try/catch`:
 
 ```ts
-const result = await repository.loadStudents();
+const result = await repository.loadTemplates();
 if (!result.success) {
   errorHandlers.storageError(result.error.message);
   return;
 }
-setStudents(result.data);
+setTemplates(result.data);
 ```
 
 ### When to use `Result` – and when not

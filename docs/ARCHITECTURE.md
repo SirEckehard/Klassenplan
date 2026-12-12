@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** current · **Last reviewed:** 2026-11-25 · **Maintainer:** Eike
+> **Status:** current · **Last reviewed:** 2026-12-12 · **Maintainer:** Eike
 > Schäfer · **Describes:** Klassenplan 3.1.2
 
 This is the entry point for anyone who wants to understand _why_ Klassenplan is
@@ -349,17 +349,17 @@ logic moves out once it can be tested on its own; React state and wiring stay
 where they are, because splitting a hook with shared refs and closures changes
 behaviour more easily than it looks.
 
-| File (lines on 2026-11-14)                                         | Owns                                                                                                       | Moved out                                                                                         | Candidates, not done                                                                                                                        |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/Export.tsx` (1,591)                                     | Export page: settings seeded from the editor, the preview document, print, PDF, PNG and SVG                | Toolbar, sheet inspector and status bar → `src/components/SeatingPlanGenerator/Export*.tsx`       | The four output handlers into one hook; they share preview state, so it needs tests first                                                   |
-| `src/hooks/canvas/useFeaturePaletteDrag.ts` (1,354)                | Room elements on the canvas: palette drag and drop, dragging, rotating, group drag with tables, long press | Placement math → `src/utils/canvas/featurePlacement.ts`                                           | Splitting the interaction paths needs the shared drag model missing from [canvas-interactions.md](canvas-interactions.md#known-pain-points) |
-| `src/hooks/useSeatingPersistence.ts` (1,225)                       | Loading and applying a class, saved plans, backups, "delete all data", room templates                      | CSV export → `src/utils/csv/csvExport.ts`                                                         | Backup and template operations as hooks of their own                                                                                        |
-| `src/components/SeatingPlanGenerator/LayoutEditorView.tsx` (1,126) | Room layer: state and wiring of canvas, palette, context menus, shortcuts and room setup                   | Canvas column rendering → `src/components/SeatingPlanGenerator/views/LayoutEditorMainSection.tsx` | —                                                                                                                                           |
+| File (lines on 2026-12-12)                                         | Owns                                                                                                                                                          | Moved out                                                                                         | Candidates, not done                                                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/Export.tsx` (1,591)                                     | Export page: settings seeded from the editor, the preview document, print, PDF, PNG and SVG                                                                   | Toolbar, sheet inspector and status bar → `src/components/SeatingPlanGenerator/Export*.tsx`       | The four output handlers into one hook; they share preview state, so it needs tests first                                                   |
+| `src/hooks/canvas/useFeaturePaletteDrag.ts` (1,354)                | Room elements on the canvas: palette drag and drop, dragging, rotating, group drag with tables, long press                                                    | Placement math → `src/utils/canvas/featurePlacement.ts`                                           | Splitting the interaction paths needs the shared drag model missing from [canvas-interactions.md](canvas-interactions.md#known-pain-points) |
+| `src/repositories/IndexedDBRepository.ts` (1,297)                  | The stored classes: each tab's lock and state, the move to version 4, creating, opening and deleting classes, every change in one transaction, room templates | The load and save methods per field went: nothing but their own tests called them                 | The snapshot of a class and the keys from before classes as modules of their own; the template bodies in a store                            |
+| `src/hooks/useSeatingPersistence.ts` (1,256)                       | Loading and applying a class, saved plans, backups, "delete all data", room templates                                                                         | CSV export → `src/utils/csv/csvExport.ts`                                                         | Backup and template operations as hooks of their own                                                                                        |
+| `src/components/SeatingPlanGenerator/LayoutEditorView.tsx` (1,131) | Room layer: state and wiring of canvas, palette, context menus, shortcuts and room setup                                                                      | Canvas column rendering → `src/components/SeatingPlanGenerator/views/LayoutEditorMainSection.tsx` | —                                                                                                                                           |
 
-`src/pages/PlanLibrary.tsx` (1,494), `src/utils/validation/backupValidation.ts`
-(1,430), `src/components/circle/SimpleCircleView.tsx` (1,278),
-`src/utils/data/csvUtils.ts` (1,238), `src/repositories/IndexedDBRepository.ts`
-(1,207), `SeatingPlanEditorView.tsx` (1,085) and
+`src/pages/PlanLibrary.tsx` (1,500), `src/utils/validation/backupValidation.ts`
+(1,460), `src/components/circle/SimpleCircleView.tsx` (1,278),
+`src/utils/data/csvUtils.ts` (1,238), `SeatingPlanEditorView.tsx` (1,192) and
 `src/components/scene/TableSeat.tsx` (1,006) are of similar size and not
 described yet. `src/utils/algorithm/seatingStatistics.ts` left the list: the
 criterion model took its counting (decision 0031), 234 lines remain.
