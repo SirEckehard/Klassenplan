@@ -4,7 +4,13 @@ import React, { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CircleLayout } from '@/types/Circle';
 import type { PhotoDisplayMode, Student } from '@/types';
-import { angleToPosition, CLASSROOM_BOUNDS } from '@/utils/math/circleGeometry';
+import {
+  boxAroundSlots,
+  circleArcPath,
+  circleSlots,
+  CLASSROOM_BOUNDS,
+  ringRadiusClearOfPhotos,
+} from '@/utils/math/circleGeometry';
 import { turnPoint, type PlanTurn } from '@/utils/canvas/turn';
 import { summarizeCircle } from '@/utils/algorithm/circleSummary';
 import {
@@ -267,34 +273,14 @@ function SimpleCircleView({
   }, [layout.students]);
 
   // When any student has a photo, shrink the ring so the avatars docked just
-  // outside each token still fit inside the 900×600 viewBox (otherwise the
-  // top/bottom photos get clipped by the canvas edge). The clearance equals the
-  // photo's outer reach from the token centre (seatRadius + 2×photoRadius) plus
-  // a small padding. With no photos the layout is left untouched.
+  // outside each token still fit inside the room (`ringRadiusClearOfPhotos`).
+  // With no photos the layout is left untouched.
   const renderRadius = React.useMemo(() => {
     const anyPhoto = allStudents.some((s) => s.hasPhoto);
     // A framed circle takes its box from the ring, photos included, so the
     // ring keeps its size.
     if (!anyPhoto || fit) return layout.radius;
-    const VIEWBOX_WIDTH = 900;
-    const VIEWBOX_HEIGHT = 600;
-    const photoReach = seatRadius + 2 * 18 + 6; // max circle avatar r = 18
-    const maxH =
-      Math.min(layout.center.x, VIEWBOX_WIDTH - layout.center.x) - photoReach;
-    const maxV =
-      Math.min(layout.center.y, VIEWBOX_HEIGHT - layout.center.y) - photoReach;
-    const scale = Math.min(
-      layout.radius.horizontal > 0
-        ? Math.min(1, maxH / layout.radius.horizontal)
-        : 1,
-      layout.radius.vertical > 0
-        ? Math.min(1, maxV / layout.radius.vertical)
-        : 1,
-    );
-    return {
-      horizontal: layout.radius.horizontal * scale,
-      vertical: layout.radius.vertical * scale,
-    };
+    return ringRadiusClearOfPhotos(layout.radius, layout.center, seatRadius);
   }, [allStudents, fit, layout.radius, layout.center]);
 
   // The room the ring is drawn in: the stored 900×600, or standing on its
@@ -320,20 +306,7 @@ function SimpleCircleView({
   // agrees with the drawing — also when photos make the circle smaller.
   const studentSlots = React.useMemo(
     () =>
-      Array.from({ length: layout.students.length }, (_, index) => {
-        const angle = (360 / layout.students.length) * index;
-        const stored = angleToPosition(angle, layout.center, renderRadius);
-        const position =
-          turn === null
-            ? stored
-            : turnPoint(
-                turn,
-                stored,
-                CLASSROOM_BOUNDS.width,
-                CLASSROOM_BOUNDS.height,
-              );
-        return { position: index, angle, x: position.x, y: position.y };
-      }),
+      circleSlots(layout.students.length, layout.center, renderRadius, turn),
     [layout.students.length, layout.center, renderRadius, turn],
   );
 
@@ -348,16 +321,7 @@ function SimpleCircleView({
       photoMode !== 'off' && allStudents.some((student) => student.hasPhoto);
     const reach =
       (showsPhotos ? seatRadius + 2 * 18 + 6 : seatRadius) + FIT_MARGIN;
-    const xs = studentSlots.map((slot) => slot.x);
-    const ys = studentSlots.map((slot) => slot.y);
-    const minX = Math.min(...xs) - reach;
-    const minY = Math.min(...ys) - reach;
-    return {
-      x: minX,
-      y: minY,
-      width: Math.max(...xs) + reach - minX,
-      height: Math.max(...ys) + reach - minY,
-    };
+    return boxAroundSlots(studentSlots, reach);
   }, [allStudents, fit, photoMode, roomHeight, roomWidth, studentSlots]);
   const spotlightSlot =
     spotlightStudentId === null
@@ -521,47 +485,6 @@ function SimpleCircleView({
     [allStudents, badgeFocus],
   );
 
-  // Function to create arc path for connections
-  const createArcPath = useCallback(
-    (
-      x1: number,
-      y1: number,
-      x2: number,
-      y2: number,
-      centerX: number,
-      centerY: number,
-    ) => {
-      // Calculate the midpoint
-      const midX = (x1 + x2) / 2;
-      const midY = (y1 + y2) / 2;
-
-      // Calculate direction from center to midpoint (for outward arc)
-      const directionX = midX - centerX;
-      const directionY = midY - centerY;
-      const directionLength = Math.sqrt(
-        directionX * directionX + directionY * directionY,
-      );
-
-      // Guard against division by zero (when midpoint equals center)
-      if (directionLength === 0) {
-        // Fallback to straight line if we can't determine arc direction
-        return `M ${x1} ${y1} L ${x2} ${y2}`;
-      }
-
-      // Normalize and extend outward
-      const normalizedX = directionX / directionLength;
-      const normalizedY = directionY / directionLength;
-
-      // Arc control point (extend outward by 40 pixels)
-      const arcDistance = 40;
-      const controlX = midX + normalizedX * arcDistance;
-      const controlY = midY + normalizedY * arcDistance;
-
-      return `M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`;
-    },
-    [],
-  );
-
   // Handle drag start
   // Keyboard navigation for connection toggle
   React.useEffect(() => {
@@ -719,7 +642,7 @@ function SimpleCircleView({
             const secondSlot = studentSlots[slotIndexById.get(secondId) ?? -1];
             if (!firstSlot || !secondSlot) return null;
 
-            const pathData = createArcPath(
+            const pathData = circleArcPath(
               firstSlot.x,
               firstSlot.y,
               secondSlot.x,

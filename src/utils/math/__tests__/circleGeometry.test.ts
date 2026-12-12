@@ -10,6 +10,10 @@ import {
   getAngleBetweenPoints,
   calculateDynamicSpacing,
   CLASSROOM_BOUNDS,
+  boxAroundSlots,
+  circleArcPath,
+  circleSlots,
+  ringRadiusClearOfPhotos,
 } from '../circleGeometry';
 import { createMockStudent } from '../../../__tests__/utils/testHelpers';
 
@@ -276,5 +280,62 @@ describe('Circle Geometry Calculations', () => {
         (CLASSROOM_BOUNDS.height - 2 * CLASSROOM_BOUNDS.padding) / 2,
       );
     });
+  });
+});
+
+describe('drawing the ring', () => {
+  const center = { x: 450, y: 300 };
+
+  it('bows the arc between two places outwards, and draws it straight through the centre', () => {
+    // Two places above the centre: the arc's control point lies further up.
+    expect(circleArcPath(400, 100, 500, 100, 450, 300)).toBe(
+      'M 400 100 Q 450 60 500 100',
+    );
+    expect(circleArcPath(350, 300, 550, 300, 450, 300)).toBe(
+      'M 350 300 L 550 300',
+    );
+  });
+
+  it('shrinks the ring only as far as the photos outside it need', () => {
+    const roomy = { horizontal: 200, vertical: 100 };
+    expect(ringRadiusClearOfPhotos(roomy, center, 30)).toEqual(roomy);
+
+    // 300 above and below the centre, less the photos' reach of 72.
+    const tall = ringRadiusClearOfPhotos(
+      { horizontal: 400, vertical: 280 },
+      center,
+      30,
+    );
+    expect(tall.vertical).toBeCloseTo(228);
+    expect(tall.horizontal / tall.vertical).toBeCloseTo(400 / 280);
+  });
+
+  it('lays the places round the ring in order, and turns them with the room', () => {
+    const radius = { horizontal: 200, vertical: 100 };
+    const slots = circleSlots(4, center, radius, null);
+
+    expect(slots.map((slot) => slot.angle)).toEqual([0, 90, 180, 270]);
+    expect(slots.map((slot) => slot.position)).toEqual([0, 1, 2, 3]);
+    expect(slots[0]).toMatchObject(angleToPosition(0, center, radius));
+
+    const turned = circleSlots(4, center, radius, 90);
+    expect(turned).toHaveLength(4);
+    // Turned a quarter, the room stands on its short side.
+    for (const slot of turned) {
+      expect(slot.x).toBeLessThanOrEqual(CLASSROOM_BOUNDS.height);
+      expect(slot.y).toBeLessThanOrEqual(CLASSROOM_BOUNDS.width);
+    }
+  });
+
+  it('frames the places with room to spare on every side', () => {
+    expect(
+      boxAroundSlots(
+        [
+          { x: 100, y: 50 },
+          { x: 300, y: 250 },
+        ],
+        10,
+      ),
+    ).toEqual({ x: 90, y: 40, width: 220, height: 220 });
   });
 });

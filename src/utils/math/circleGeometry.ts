@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Eike Schäfer
 import type { CircleStudentPosition, CircleLayout } from '@/types/Circle';
 import type { Student } from '@/types';
+import { turnPoint, type PlanTurn } from '@/utils/canvas/turn';
 import { calculateSeatPosition } from '@/utils/math/positionCalculations';
 
 /**
@@ -245,4 +246,114 @@ export function calculateDynamicSpacing(
   }
 
   return adjustedPositions;
+}
+
+/**
+ * The ring shrunk so the photos docked just outside each token still fit
+ * inside the 900×600 room (otherwise the top and bottom photos are clipped by
+ * its edge). The clearance is a photo's outer reach from its token's centre —
+ * the token's radius and two photo radii — plus a small padding.
+ */
+export function ringRadiusClearOfPhotos(
+  radius: CircleLayout['radius'],
+  center: CircleLayout['center'],
+  seatRadius: number,
+): CircleLayout['radius'] {
+  const VIEWBOX_WIDTH = 900;
+  const VIEWBOX_HEIGHT = 600;
+  const photoReach = seatRadius + 2 * 18 + 6; // max circle avatar r = 18
+  const maxH = Math.min(center.x, VIEWBOX_WIDTH - center.x) - photoReach;
+  const maxV = Math.min(center.y, VIEWBOX_HEIGHT - center.y) - photoReach;
+  const scale = Math.min(
+    radius.horizontal > 0 ? Math.min(1, maxH / radius.horizontal) : 1,
+    radius.vertical > 0 ? Math.min(1, maxV / radius.vertical) : 1,
+  );
+  return {
+    horizontal: radius.horizontal * scale,
+    vertical: radius.vertical * scale,
+  };
+}
+
+/**
+ * Where every place of a ring of `count` is drawn, in order round it from
+ * the right, and turned with the room for a screen held upright.
+ */
+export function circleSlots(
+  count: number,
+  center: CircleLayout['center'],
+  radius: CircleLayout['radius'],
+  turn: PlanTurn | null,
+): { position: number; angle: number; x: number; y: number }[] {
+  return Array.from({ length: count }, (_, index) => {
+    const angle = (360 / count) * index;
+    const stored = angleToPosition(angle, center, radius);
+    const position =
+      turn === null
+        ? stored
+        : turnPoint(
+            turn,
+            stored,
+            CLASSROOM_BOUNDS.width,
+            CLASSROOM_BOUNDS.height,
+          );
+    return { position: index, angle, x: position.x, y: position.y };
+  });
+}
+
+/** The box round the places, `reach` beyond each one's centre. */
+export function boxAroundSlots(
+  slots: readonly { x: number; y: number }[],
+  reach: number,
+): { x: number; y: number; width: number; height: number } {
+  const xs = slots.map((slot) => slot.x);
+  const ys = slots.map((slot) => slot.y);
+  const minX = Math.min(...xs) - reach;
+  const minY = Math.min(...ys) - reach;
+  return {
+    x: minX,
+    y: minY,
+    width: Math.max(...xs) + reach - minX,
+    height: Math.max(...ys) + reach - minY,
+  };
+}
+
+/**
+ * The arc that joins two places, bowed outwards from the ring's centre; a
+ * straight line where their midpoint is the centre itself.
+ */
+export function circleArcPath(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  centerX: number,
+  centerY: number,
+): string {
+  // Calculate the midpoint
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+
+  // Calculate direction from center to midpoint (for outward arc)
+  const directionX = midX - centerX;
+  const directionY = midY - centerY;
+  const directionLength = Math.sqrt(
+    directionX * directionX + directionY * directionY,
+  );
+
+  // Guard against division by zero (when midpoint equals center)
+  if (directionLength === 0) {
+    // Fallback to straight line if we can't determine arc direction
+    return `M ${x1} ${y1} L ${x2} ${y2}`;
+  }
+
+  // Normalize and extend outward
+  const normalizedX = directionX / directionLength;
+  const normalizedY = directionY / directionLength;
+
+  // Arc control point (extend outward by 40 pixels)
+  const arcDistance = 40;
+  const controlX = midX + normalizedX * arcDistance;
+  const controlY = midY + normalizedY * arcDistance;
+
+  return `M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`;
 }
