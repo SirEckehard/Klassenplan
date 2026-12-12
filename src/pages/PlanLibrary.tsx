@@ -3,14 +3,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowCounterClockwiseIcon,
-  ArrowSquareOutIcon,
   ClockCounterClockwiseIcon,
-  CopySimpleIcon,
-  FloppyDiskIcon,
   FolderOpenIcon,
-  PencilSimpleIcon,
-  TrashIcon,
   UserIcon,
 } from '@phosphor-icons/react';
 import AppShell, { ShellProviders } from '@/components/shell/AppShell';
@@ -32,6 +26,7 @@ import ContextMenu, {
 import LibraryPathHead from '@/components/library/LibraryPathHead';
 import LibraryStatusBar from '@/components/library/LibraryStatusBar';
 import LibraryToolPanel from '@/components/library/LibraryToolPanel';
+import { libraryMenuItems } from '@/components/library/libraryMenuItems';
 import { TOUR_ANCHORS } from '@/components/onboarding/tours';
 import {
   buildLibraryColumns,
@@ -760,103 +755,21 @@ function PlanLibraryPage() {
   const contextMenuRowRef = React.useRef<HTMLElement | null>(null);
   const closeContextMenu = () => setContextMenu(null);
 
-  const menuItemsFor = (node: LibraryNode | undefined): ContextMenuItem[] => {
-    if (!node) return [];
-    const open = (label = t('library.open'), hint?: string) => ({
-      label,
-      icon: ArrowSquareOutIcon,
-      shortcut: t('contextMenu.keys.open'),
-      disabled: hint !== undefined,
-      hint,
-      onSelect: () => void openNode(node),
+  const menuItemsFor = (node: LibraryNode | undefined): ContextMenuItem[] =>
+    libraryMenuItems(node, {
+      t,
+      hasOpenClass: Boolean(state.activeClass.id),
+      openNode,
+      requestRename,
+      requestRemoval,
+      showInspector,
+      requestPanelPart,
+      edit,
+      mixFits,
+      roomRemovalHint,
+      presetOf,
+      restorePreset,
     });
-    const rename = {
-      label: t('contextMenu.rename'),
-      icon: PencilSimpleIcon,
-      shortcut: t('contextMenu.keys.rename'),
-      onSelect: () => requestRename(node),
-    };
-    const remove = (hint?: string | null) => ({
-      label: t('common.delete'),
-      icon: TrashIcon,
-      shortcut: t('contextMenu.keys.delete'),
-      danger: true,
-      disabled: !!hint,
-      hint: hint ?? undefined,
-      onSelect: () => void requestRemoval(node),
-    });
-    switch (node.kind) {
-      case 'class':
-        return [open(), rename, remove()];
-      case 'room':
-        return [
-          open(),
-          rename,
-          {
-            label: t('contextMenu.saveAsTemplate'),
-            icon: FloppyDiskIcon,
-            onSelect: () => {
-              showInspector(libraryKey(node));
-              requestPanelPart(libraryKey(node), 'template');
-            },
-          },
-          remove(roomRemovalHint(node)),
-        ];
-      case 'plan':
-        return [
-          open(),
-          rename,
-          {
-            label: t('sceneInspector.duplicate'),
-            icon: CopySimpleIcon,
-            onSelect: () =>
-              void edit(node.classId, {
-                kind: 'duplicatePlan',
-                planId: node.planId,
-              }),
-          },
-          remove(),
-        ];
-      case 'mix':
-        return [
-          open(
-            undefined,
-            mixFits(node) ? undefined : t('toast:mix.doesNotFit'),
-          ),
-          remove(),
-        ];
-      case 'template':
-        return [
-          open(
-            t('library.openAsRoom'),
-            state.activeClass.id ? undefined : t('library.openHintNoClass'),
-          ),
-          rename,
-          remove(),
-        ];
-      case 'preset': {
-        const preset = presetOf(node.presetId);
-        if (!preset) return [];
-        const apply = open(
-          t('library.applyPreset'),
-          state.activeClass.id ? undefined : t('library.openHintNoClass'),
-        );
-        if (!preset.builtin) return [apply, rename, remove()];
-        return preset.changed
-          ? [
-              apply,
-              {
-                label: t('mix.recipes.restore'),
-                icon: ArrowCounterClockwiseIcon,
-                onSelect: () => void restorePreset(preset),
-              },
-            ]
-          : [apply];
-      }
-      default:
-        return [];
-    }
-  };
 
   // As a room is added: under a free name, without opening it, chosen in
   // the columns with its name ready to be typed over.
