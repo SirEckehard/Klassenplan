@@ -15,7 +15,6 @@ import { ArrowLeftIcon } from '@phosphor-icons/react';
 import {
   canvasFrameClass,
   canvasStageClass,
-  errorHandlers,
   formatLongDate,
   hasPlanForScene,
   logError,
@@ -43,12 +42,12 @@ import {
   useSheetPreview,
   type SheetContent,
 } from '@/hooks/export/useSheetPreview';
+import { useSheetOutputs } from '@/hooks/export/useSheetOutputs';
 import TableCardsInspector from '@/components/SeatingPlanGenerator/TableCardsInspector';
 import type { CircleLayout, SeatingMode } from '@/types/Circle';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { isAnyDialogOpen } from '@/hooks/ui/useDialogLayer';
 import { useFirstVisit } from '@/hooks/ui/useFirstVisit';
-import { usePlanUsagePrompt } from '@/hooks/plan/usePlanUsagePrompt';
 import Seo from '@/components/Seo';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { usePageSeo } from '@/hooks/usePageSeo';
@@ -137,7 +136,6 @@ export default function Export() {
   const planMeta = usePlanStateMeta();
   const { generateCircleSeating, cancelCircleGeneration } =
     useSeatingPlanActions();
-  const { exportError } = errorHandlers;
   const seating = currentSeating;
   // A plan made for other tables — the room set up anew under it — is no
   // plan for this room: its seats would land beside the tables on the sheet.
@@ -493,8 +491,6 @@ export default function Export() {
       extraFontCss: previewMode === 'cards' ? cardSheet.previewFontCss : '',
     },
   });
-  // The sheet's first page, which the images and a one-page PDF take.
-  const previewSvg = previewPages[0] ?? '';
 
   const ensureCircleLayout = useCallback(async () => {
     if (circleLayout) {
@@ -582,291 +578,29 @@ export default function Export() {
     [ensureCircleLayout],
   );
 
-  const recordUsage = usePlanUsagePrompt(activeClass.id);
-
-  // A plan that gets printed or exported leaves the app for real classroom use,
-  // which is the strongest signal that it is not just another experiment.
-  const recordTablePlanExport = useCallback(() => {
-    recordUsage(seating, classroomScene, 'exported');
-  }, [recordUsage, seating, classroomScene]);
-
-  // Circle exports are deliberately not recorded: the usage record tracks who
-  // sat next to whom at the tables, which a circle says nothing about. Nor is
-  // the note list: it is a list of names, not the plan. The substitute's
-  // sheet of the table plan is the plan in use.
-  const recordPreviewExport = useCallback(() => {
-    if (sheetArrangement !== 'table') return;
-    recordTablePlanExport();
-  }, [sheetArrangement, recordTablePlanExport]);
-
-  // "Notizliste_7b": the list's file names the class, whatever its title.
-  const noteListFilename = [t('export.noteList.defaultTitle'), className]
-    .filter(Boolean)
-    .join('_');
-
-  // "Tischkarten_7b", as the list's.
-  const cardsFilename = [t('export.cards.view'), className]
-    .filter(Boolean)
-    .join('_');
-
-  const printFilename =
-    previewMode === 'list'
-      ? noteListFilename
-      : previewMode === 'cards'
-        ? cardsFilename
-        : sheetTitle ||
-          (sheetArrangement === 'circle'
-            ? t('export.circleDefaultFilename')
-            : t('export.tableDefaultFilename'));
-
-  const embedCardFont = cardSheet.embeddedFontCss;
-
-  // Printing opens the browser's dialog on the preview's own sheets, one per
-  // page. Where a browser cannot print from a frame (iOS) the PDF opens in a
-  // tab of its own, and where that tab is blocked it is downloaded.
-  const handlePrint = useCallback(async () => {
-    if (!previewSvg) {
-      exportError(
-        new Error('print-preview-unavailable'),
-        t('export.errors.printPreviewUnavailable'),
-      );
-      return;
-    }
-
-    try {
-      const { printSheets, isAppleMobile } =
-        await import('@/services/export/printSheets');
-      // The cards' font, its files inlined, once for every page.
-      const extraFontCss =
-        previewMode === 'cards' ? await embedCardFont() : undefined;
-      const printed = await printSheets(previewPages, activeOrientation, {
-        lang: metadata.lang,
-        title: printFilename,
-        extraFontCss,
-      });
-      if (printed) {
-        recordPreviewExport();
-        return;
-      }
-
-      const { generatePdfBlob, openPdfForPrinting, downloadPdfBlob } =
-        await import('@/services/export/pdfExportFunctions');
-
-      const pdfBlob = await generatePdfBlob(
-        previewPages.length > 1 ? previewPages : previewSvg,
-        activeOrientation,
-        extraFontCss,
-      );
-
-      // iOS opens the download in its viewer, which prints; a tab would be
-      // blocked this long after the tap, and the message said so needlessly.
-      if (isAppleMobile()) {
-        downloadPdfBlob(pdfBlob, printFilename);
-        recordPreviewExport();
-        return;
-      }
-
-      // Try to open in new tab - if blocked, download as fallback
-      const opened = openPdfForPrinting(pdfBlob);
-      recordPreviewExport();
-      if (!opened) {
-        downloadPdfBlob(pdfBlob, printFilename);
-        showToast('info', t('export.printDownloadedInfo'));
-      }
-    } catch (error) {
-      exportError(
-        error instanceof Error ? error : new Error('print-pdf-failed'),
-        t('export.errors.printPreparationFailed'),
-      );
-    }
-  }, [
-    recordPreviewExport,
-    previewSvg,
-    previewPages,
-    previewMode,
-    embedCardFont,
-    activeOrientation,
-    metadata.lang,
-    printFilename,
-    exportError,
-    t,
-  ]);
-
-  // New PDF export handlers using the specialized functions
-  const handleTablePdf = useCallback(async () => {
-    try {
-      const { exportTableLayoutToPdf } =
-        await import('@/services/export/pdfExportFunctions');
-      await exportTableLayoutToPdf(classroomScene, seating, sheetTitle, {
-        ...sheetContent,
-        allStudents: students,
-        featureVisibility: effectiveVisibility,
-        orientation: tableOrientation,
-        flipped: flipView,
-        frameOnTables,
-      });
-      recordTablePlanExport();
-    } catch (error) {
-      exportError(error as Error, t('export.errors.tablePdfFailed'));
-    }
-  }, [
-    classroomScene,
-    seating,
-    sheetTitle,
-    sheetContent,
-    students,
-    effectiveVisibility,
-    tableOrientation,
-    flipView,
-    frameOnTables,
-    recordTablePlanExport,
-    exportError,
-    t,
-  ]);
-
-  const handleCirclePdf = useCallback(async () => {
-    const layout = await ensureCircleLayout();
-    if (!layout) return;
-    try {
-      const { exportCircleLayoutToPdf } =
-        await import('@/services/export/pdfExportFunctions');
-      await exportCircleLayoutToPdf(layout, sheetTitle, {
-        ...sheetContent,
-        orientation: circleOrientation,
-      });
-    } catch (error) {
-      exportError(error as Error, t('export.errors.circlePdfFailed'));
-    }
-  }, [
-    ensureCircleLayout,
-    sheetTitle,
-    sheetContent,
-    circleOrientation,
-    exportError,
-    t,
-  ]);
-
-  const handleNoteListPdf = useCallback(async () => {
-    try {
-      const { exportNoteListToPdf } =
-        await import('@/services/export/pdfExportFunctions');
-      await exportNoteListToPdf(noteListInput, noteListFilename);
-    } catch (error) {
-      exportError(error as Error, t('export.noteList.errors.pdfFailed'));
-    }
-  }, [noteListInput, noteListFilename, exportError, t]);
-
-  // The cards as the preview drew them, page for page.
-  const handleCardsPdf = useCallback(async () => {
-    if (previewPages.length === 0) {
-      exportError(
-        new Error('cards-preview-unavailable'),
-        t('export.errors.printPreviewUnavailable'),
-      );
-      return;
-    }
-    try {
-      const { exportTableCardsToPdf } =
-        await import('@/services/export/pdfExportFunctions');
-      await exportTableCardsToPdf(
-        previewPages,
-        cardsFilename,
-        cardSheet.orientation,
-        await embedCardFont(),
-      );
-    } catch (error) {
-      exportError(error as Error, t('export.cards.errors.pdfFailed'));
-    }
-  }, [
-    previewPages,
-    cardsFilename,
-    cardSheet.orientation,
-    embedCardFont,
-    exportError,
-    t,
-  ]);
-
-  // Image exports reuse the rendered preview markup (WYSIWYG) instead of
-  // re-rendering, so they always match what the user is looking at.
-  const imageExportBaseName =
-    sheetTitle.trim() ||
-    (sheetArrangement === 'circle' ? t('mode.circle') : t('mode.table'));
-  const imageOrientation =
-    sheetArrangement === 'circle' ? circleOrientation : tableOrientation;
-
-  const requirePreviewSvg = useCallback((): string | null => {
-    if (previewSvg) {
-      return previewSvg;
-    }
-    exportError(
-      new Error('image-preview-unavailable'),
-      t('export.errors.imagePreviewUnavailable'),
-    );
-    return null;
-  }, [previewSvg, exportError, t]);
-
-  const handlePngExport = useCallback(async () => {
-    const svg = requirePreviewSvg();
-    if (!svg) return;
-    try {
-      const { exportSvgAsPng } =
-        await import('@/utils/export/imageExportFunctions');
-      await exportSvgAsPng(svg, imageExportBaseName, imageOrientation);
-      recordPreviewExport();
-    } catch (error) {
-      exportError(error as Error, t('export.errors.pngFailed'));
-    }
-  }, [
-    requirePreviewSvg,
-    imageExportBaseName,
-    imageOrientation,
-    recordPreviewExport,
-    exportError,
-    t,
-  ]);
-
-  const handleSvgExport = useCallback(async () => {
-    const svg = requirePreviewSvg();
-    if (!svg) return;
-    try {
-      const { exportSvgAsFile } =
-        await import('@/utils/export/imageExportFunctions');
-      await exportSvgAsFile(svg, imageExportBaseName);
-      recordPreviewExport();
-    } catch (error) {
-      exportError(error as Error, t('export.errors.svgFailed'));
-    }
-  }, [
-    requirePreviewSvg,
-    imageExportBaseName,
-    recordPreviewExport,
-    exportError,
-    t,
-  ]);
-
-  // The toolbar has one PDF entry: the file of the arrangement on the sheet.
-  const handlePdf = useCallback(() => {
-    if (previewMode === 'list') {
-      void handleNoteListPdf();
-      return;
-    }
-    if (previewMode === 'cards') {
-      void handleCardsPdf();
-      return;
-    }
-    if (sheetArrangement === 'circle') {
-      void handleCirclePdf();
-      return;
-    }
-    void handleTablePdf();
-  }, [
-    previewMode,
-    sheetArrangement,
-    handleNoteListPdf,
-    handleCardsPdf,
-    handleCirclePdf,
-    handleTablePdf,
-  ]);
+  const { handlePrint, handlePdf, handlePngExport, handleSvgExport } =
+    useSheetOutputs({
+      activeClassId: activeClass.id,
+      seating,
+      classroomScene,
+      students,
+      previewMode,
+      sheetArrangement,
+      className,
+      sheetTitle,
+      sheetContent,
+      previewPages,
+      activeOrientation,
+      lang: metadata.lang,
+      cardSheet,
+      noteListInput,
+      effectiveVisibility,
+      tableOrientation,
+      circleOrientation,
+      flipView,
+      frameOnTables,
+      ensureCircleLayout,
+    });
 
   const backToPlan = useBackToWorkspace(
     useCallback(
