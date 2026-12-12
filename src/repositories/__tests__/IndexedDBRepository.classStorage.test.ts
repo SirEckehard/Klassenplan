@@ -4,7 +4,8 @@
  * The switch to a key per class (decision 0049) around its edges: the copy
  * of the classes from before, kept 30 days and safe from a window still on
  * 3.4.1, and what a window on 3.4.0 writes into it; two tabs switching at
- * once; keys the index no longer names; and "Alle Daten löschen".
+ * once; keys the index no longer names; "Alle Daten löschen"; and the keys
+ * from before there were classes.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,6 +22,7 @@ import { classRecordKey } from '../classStorage';
 import type { Result } from '../types';
 import type { ClassCollectionState } from '@/types';
 import { createMockStudent } from '@/__tests__/utils';
+import i18n from '@/i18n';
 import {
   CLASS_COLLECTION_VERSION,
   createClassRecord,
@@ -368,5 +370,53 @@ describe('"Alle Daten löschen"', () => {
     expect(
       [...memory.keys()].filter((key) => key.startsWith('default::spg.class')),
     ).toEqual([]);
+  });
+});
+
+describe('the keys from before there were classes', () => {
+  const legacyKey = (key: string) => `default::${key}`;
+
+  beforeEach(() => {
+    memory.clear();
+    vi.stubGlobal('indexedDB', {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('become one class under the default name', async () => {
+    const ada = createMockStudent({ id: 'ada', name: 'Ada' });
+    const ben = createMockStudent({ id: 'ben', name: 'Ben' });
+    memory.set(legacyKey(DB_KEYS.students), [ada, ben]);
+    memory.set(legacyKey(DB_KEYS.currentSeating), [[ada, ben]]);
+    memory.set(legacyKey(DB_KEYS.lockedPositions), {
+      ada: { table: 0, seat: 0 },
+    });
+
+    const repository = new IndexedDBRepository();
+    const collection = expectData(await repository.loadClassCollection());
+    const snapshot = expectData(await repository.loadActiveClassSnapshot());
+
+    expect(collection.classes.map((entry) => entry.name)).toEqual([
+      i18n.t('generator:common.defaultClassName'),
+    ]);
+    expect(snapshot.students?.map((student) => student.name)).toEqual([
+      'Ada',
+      'Ben',
+    ]);
+    expect(snapshot.currentSeating?.[0]?.map((seat) => seat?.name)).toEqual([
+      'Ada',
+      'Ben',
+    ]);
+    expect(snapshot.lockedPositions).toEqual({ ada: { table: 0, seat: 0 } });
+  });
+
+  it('leave a device without them with no class', async () => {
+    const collection = expectData(
+      await new IndexedDBRepository().loadClassCollection(),
+    );
+
+    expect(collection.classes).toEqual([]);
   });
 });

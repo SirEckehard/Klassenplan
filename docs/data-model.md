@@ -43,9 +43,10 @@ The keys `spg.students`, `spg.seatingHistory`, `spg.mixHistory`,
 `spg.currentSeating`, `spg.lockedPositions`, `spg.classroomScene`,
 `spg.mixSettings` and `spg.currentCircleLayout` hold the single-class storage
 from before the class collection existed. When neither `spg.classIndex` nor
-`spg.classCollection` is found, `IndexedDBRepository.collectionFromLegacyKeys`
-reads them into a first class (named by `generator:common.defaultClassName`),
-or creates an empty collection when they are empty too.
+`spg.classCollection` is found, `readLegacyKeysCollection`
+(`src/repositories/classStorage.ts`) reads them into a first class (named by
+`generator:common.defaultClassName`), or creates an empty collection when they
+are empty too.
 
 ### Class collection
 

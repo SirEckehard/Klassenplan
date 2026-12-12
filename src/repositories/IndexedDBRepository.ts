@@ -9,13 +9,7 @@ import {
   UNCHANGED,
 } from './idbClient';
 import type {
-  Student,
-  SavedPlan,
   ClassroomScene,
-  LockedPositions,
-  MixSettings,
-  MixResult,
-  SeatingArrangement,
   ClassroomTemplate,
   ClassCollectionState,
   ClassRecord,
@@ -44,7 +38,6 @@ import {
 } from '@/utils/data/storedSeating';
 import {
   CLASS_COLLECTION_VERSION,
-  createClassCollection,
   createClassRecord,
   ensureActiveClass,
   summarizeClass,
@@ -65,6 +58,7 @@ import {
   isNewerStorage,
   listClassRecordKeys,
   readClassIndex,
+  readLegacyKeysCollection,
   readRetiredCollection,
   readStoredClass,
   removeClassesNotIn,
@@ -284,7 +278,9 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
     }
     const collection = isCollection
       ? repairCollection(stored)
-      : await this.collectionFromLegacyKeys();
+      : await readLegacyKeysCollection(
+          i18n.t('generator:common.defaultClassName'),
+        );
     const written = await writeStoredCollection(
       dehydrateCollection(collection),
       { keepExisting: true },
@@ -292,56 +288,6 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
     if (isNewerStorage(written)) this.noteNewer();
     if (isCollection) await retireCollection();
     this.storageReady = true;
-  }
-
-  /** The class of the keys from before there was a class collection. */
-  private async collectionFromLegacyKeys(): Promise<ClassCollectionState> {
-    const [
-      students,
-      seatingHistory,
-      mixHistory,
-      currentSeating,
-      lockedPositions,
-      mixSettings,
-      classroomScene,
-      circleLayout,
-    ] = await Promise.all([
-      idbGet<Student[]>(DB_KEYS.students),
-      idbGet<SavedPlan[]>(DB_KEYS.seatingHistory),
-      idbGet<MixResult[]>(DB_KEYS.mixHistory),
-      idbGet<SeatingArrangement>(DB_KEYS.currentSeating),
-      idbGet<LockedPositions>(DB_KEYS.lockedPositions),
-      idbGet<MixSettings>(DB_KEYS.mixSettings),
-      idbGet<ClassroomScene>(DB_KEYS.classroomScene),
-      idbGet<CircleLayout | null>(DB_KEYS.currentCircleLayout),
-    ]);
-
-    const hasLegacyData =
-      (students && students.length > 0) ||
-      (seatingHistory && seatingHistory.length > 0) ||
-      (mixHistory && mixHistory.length > 0) ||
-      (currentSeating && currentSeating.length > 0) ||
-      (lockedPositions && Object.keys(lockedPositions).length > 0) ||
-      mixSettings ||
-      classroomScene ||
-      circleLayout;
-
-    if (!hasLegacyData) {
-      return createClassCollection();
-    }
-    return createClassCollection(
-      createClassRecord({
-        name: i18n.t('generator:common.defaultClassName'),
-        students: students ?? [],
-        seatingHistory: seatingHistory ?? [],
-        mixHistory: mixHistory ?? [],
-        currentSeating: currentSeating ?? [],
-        lockedPositions: lockedPositions ?? {},
-        mixSettings: mixSettings ?? null,
-        classroomScene: classroomScene ?? null,
-        circleLayout: circleLayout ?? null,
-      }),
-    );
   }
 
   /** The index, read anew. */

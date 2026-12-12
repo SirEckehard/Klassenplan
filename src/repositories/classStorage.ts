@@ -33,8 +33,23 @@ import {
   writeValue,
 } from './idbClient';
 import { isFromNewerVersion } from './newerStoredData';
-import type { ClassCollectionState, ClassRecord } from '@/types';
+import type {
+  ClassCollectionState,
+  ClassRecord,
+  ClassroomScene,
+  LockedPositions,
+  MixResult,
+  MixSettings,
+  SavedPlan,
+  SeatingArrangement,
+  Student,
+} from '@/types';
+import type { CircleLayout } from '@/types/Circle';
 import { logError } from '@/utils';
+import {
+  createClassCollection,
+  createClassRecord,
+} from '@/utils/data/classCollection';
 import { CLASS_RECORD_KEY_PREFIX, DB_KEYS } from '@/utils/data/storageKeys';
 
 /** 4: one key per class and an index (decision 0049). */
@@ -103,6 +118,63 @@ export const storedClassOf = (record: ClassRecord): StoredClass => ({
   version: CLASS_STORAGE_VERSION,
   record,
 });
+
+/**
+ * The class of the keys from before there was a class collection, named
+ * `className`, or an empty collection where none of them holds anything.
+ * Read once, when neither an index nor a collection is there: v1.5.0, the
+ * first public version, already read these keys as left over.
+ */
+export async function readLegacyKeysCollection(
+  className: string,
+): Promise<ClassCollectionState> {
+  const [
+    students,
+    seatingHistory,
+    mixHistory,
+    currentSeating,
+    lockedPositions,
+    mixSettings,
+    classroomScene,
+    circleLayout,
+  ] = await Promise.all([
+    readValue<Student[]>(DB_KEYS.students),
+    readValue<SavedPlan[]>(DB_KEYS.seatingHistory),
+    readValue<MixResult[]>(DB_KEYS.mixHistory),
+    readValue<SeatingArrangement>(DB_KEYS.currentSeating),
+    readValue<LockedPositions>(DB_KEYS.lockedPositions),
+    readValue<MixSettings>(DB_KEYS.mixSettings),
+    readValue<ClassroomScene>(DB_KEYS.classroomScene),
+    readValue<CircleLayout | null>(DB_KEYS.currentCircleLayout),
+  ]);
+
+  const hasLegacyData =
+    (students && students.length > 0) ||
+    (seatingHistory && seatingHistory.length > 0) ||
+    (mixHistory && mixHistory.length > 0) ||
+    (currentSeating && currentSeating.length > 0) ||
+    (lockedPositions && Object.keys(lockedPositions).length > 0) ||
+    mixSettings ||
+    classroomScene ||
+    circleLayout;
+
+  if (!hasLegacyData) {
+    return createClassCollection();
+  }
+  return createClassCollection(
+    createClassRecord({
+      name: className,
+      students: students ?? [],
+      seatingHistory: seatingHistory ?? [],
+      mixHistory: mixHistory ?? [],
+      currentSeating: currentSeating ?? [],
+      lockedPositions: lockedPositions ?? {},
+      mixSettings: mixSettings ?? null,
+      classroomScene: classroomScene ?? null,
+      circleLayout: circleLayout ?? null,
+    }),
+  );
+}
 
 /**
  * Writes a whole collection, already in its stored form: first every class,
