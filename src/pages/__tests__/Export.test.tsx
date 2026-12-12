@@ -25,6 +25,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import i18n from '@/i18n';
 import Export from '../Export';
 import {
+  exportCircleLayoutToPdf,
   exportNoteListToPdf,
   exportTableCardsToPdf,
   exportTableLayoutToPdf,
@@ -38,6 +39,10 @@ import {
   renderTableCardSvgPages,
 } from '@/services/export/sceneRenderer';
 import { isAppleMobile, printSheets } from '@/services/export/printSheets';
+import {
+  exportSvgAsFile,
+  exportSvgAsPng,
+} from '@/utils/export/imageExportFunctions';
 import { createMockClassroomScene, createMockStudent } from '@/__tests__/utils';
 import {
   LEGACY_EXPORT_KEYS,
@@ -47,14 +52,23 @@ import {
 const seatingState = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
 }));
+const { generateCircleSeating, recordUsage } = vi.hoisted(() => ({
+  generateCircleSeating: vi.fn(),
+  recordUsage: vi.fn(),
+}));
 
 vi.mock('@/contexts/SeatingPlanContext', () => ({
   useSeatingPlanState: () => seatingState.current,
   useSeatingPlanActions: () => ({
-    generateCircleSeating: vi.fn(),
+    generateCircleSeating,
     cancelCircleGeneration: vi.fn(),
     setCircleLayoutValue: vi.fn(),
   }),
+}));
+
+// What the page notes as a plan in use, on its way to the usage record.
+vi.mock('@/hooks/plan/usePlanUsagePrompt', () => ({
+  usePlanUsagePrompt: () => recordUsage,
 }));
 
 // The header is the workspace's and has its own tests; the class dialogs it
@@ -84,6 +98,11 @@ vi.mock('@/services/export/sceneRenderer', () => ({
 vi.mock('@/services/export/printSheets', () => ({
   printSheets: vi.fn(async () => true),
   isAppleMobile: vi.fn(() => false),
+}));
+
+vi.mock('@/utils/export/imageExportFunctions', () => ({
+  exportSvgAsPng: vi.fn(),
+  exportSvgAsFile: vi.fn(),
 }));
 
 vi.mock('@/services/export/pdfExportFunctions', () => ({
@@ -125,6 +144,16 @@ const withPlan = () => ({
   lockedPositions: {},
   seatingMode: 'table',
 });
+
+const circle = {
+  students: [
+    { student: students[0]!, angle: 0, x: 0, y: 0 },
+    { student: students[1]!, angle: 180, x: 0, y: 0 },
+  ],
+  neighborhoodPairs: [],
+  mode: 'preserve-neighbors',
+  timestamp: 1,
+};
 
 const withoutPlan = () => ({
   ...withPlan(),
@@ -481,6 +510,97 @@ describe('Export page', () => {
       );
 
       await waitFor(() => expect(exportTableLayoutToPdf).toHaveBeenCalled());
+    });
+
+    it('saves the sheet as PNG and SVG as the preview shows it, the plan noted as used', async () => {
+      renderExport();
+      await waitFor(
+        async () =>
+          expect(await previewSrcdoc()).toContain('data-testid="scene"'),
+        { timeout: 4000 },
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: 'PNG-Bild' }));
+      await waitFor(() =>
+        expect(exportSvgAsPng).toHaveBeenCalledWith(
+          '<svg data-testid="scene"></svg>',
+          'Plan A',
+          'portrait',
+        ),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'SVG-Grafik' }));
+      await waitFor(() =>
+        expect(exportSvgAsFile).toHaveBeenCalledWith(
+          '<svg data-testid="scene"></svg>',
+          'Plan A',
+        ),
+      );
+
+      expect(recordUsage).toHaveBeenCalledTimes(2);
+      expect(recordUsage).toHaveBeenCalledWith(
+        seatingState.current.currentSeating,
+        seatingState.current.classroomScene,
+        'exported',
+      );
+    });
+
+    // The usage record follows who sat beside whom at the tables, which a
+    // circle does not say.
+    it('saves the circle as an image and a PDF without noting a plan as used', async () => {
+      seatingState.current = { ...withPlan(), circleLayout: circle };
+      renderExport();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sitzkreis' }));
+      await waitFor(
+        async () =>
+          expect(await previewSrcdoc()).toContain('data-testid="circle"'),
+        { timeout: 4000 },
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'PNG-Bild' }));
+      await waitFor(() =>
+        expect(exportSvgAsPng).toHaveBeenCalledWith(
+          '<svg data-testid="circle"></svg>',
+          'Plan A',
+          'landscape',
+        ),
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: 'PDF-Dokument' }),
+      );
+      await waitFor(() =>
+        expect(exportCircleLayoutToPdf).toHaveBeenCalledWith(
+          circle,
+          'Plan A',
+          expect.objectContaining({ orientation: 'landscape' }),
+        ),
+      );
+
+      expect(recordUsage).not.toHaveBeenCalled();
+    });
+
+    it('makes the circle before its PDF where there is none yet', async () => {
+      generateCircleSeating.mockResolvedValue(circle);
+      try {
+        renderExport();
+
+        await userEvent.click(
+          screen.getByRole('button', { name: 'Sitzkreis' }),
+        );
+        await waitFor(() => expect(generateCircleSeating).toHaveBeenCalled());
+        await userEvent.click(
+          screen.getByRole('button', { name: 'PDF-Dokument' }),
+        );
+
+        await waitFor(() =>
+          expect(exportCircleLayoutToPdf).toHaveBeenCalledWith(
+            circle,
+            'Plan A',
+            expect.objectContaining({ orientation: 'landscape' }),
+          ),
+        );
+      } finally {
+        generateCircleSeating.mockReset();
+      }
     });
   });
 
