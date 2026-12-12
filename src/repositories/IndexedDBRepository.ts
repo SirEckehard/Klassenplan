@@ -72,6 +72,15 @@ import {
 } from './classStorage';
 import { noteDataChanged } from '@/utils/data/backupReminder';
 import { applySnapshot, snapshotOf } from './classSnapshot';
+import {
+  appendTemplate,
+  putTemplateBack,
+  readTemplates,
+  removeTemplate,
+  setTemplateName,
+  setTemplateScene,
+  writeTemplates,
+} from './templateStore';
 
 const REPOSITORY_LOG_SOURCE = 'IndexedDBRepository';
 
@@ -1017,47 +1026,27 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
 
   // ===== Template operations (global) =====
   async loadTemplates(): Promise<Result<ClassroomTemplate[]>> {
-    return this.withErrorHandling(
-      () => idbGet<ClassroomTemplate[]>(DB_KEYS.classroomTemplates),
-      {
-        logMessage: 'Failed to load classroom templates from IndexedDB',
-        errorMessage: 'Failed to load classroom templates',
-        fallback: [],
-      },
-    );
+    return this.withErrorHandling(() => readTemplates(), {
+      logMessage: 'Failed to load classroom templates from IndexedDB',
+      errorMessage: 'Failed to load classroom templates',
+      fallback: [],
+    });
   }
 
   async saveTemplate(
     template: ClassroomTemplate,
   ): Promise<Result<ClassroomTemplate>> {
-    return this.withErrorHandling(
-      async () => {
-        const existing =
-          (await idbGet<ClassroomTemplate[]>(DB_KEYS.classroomTemplates)) || [];
-        const updated = [...existing, template];
-        await idbSet(DB_KEYS.classroomTemplates, updated);
-        noteDataChanged();
-        return template;
-      },
-      {
-        logMessage: 'Failed to save classroom template to IndexedDB',
-        errorMessage: 'Failed to save classroom template',
-      },
-    );
+    return this.withErrorHandling(() => appendTemplate(template), {
+      logMessage: 'Failed to save classroom template to IndexedDB',
+      errorMessage: 'Failed to save classroom template',
+    });
   }
 
   async saveTemplates(templates: ClassroomTemplate[]): Promise<Result<void>> {
-    return this.withErrorHandling(
-      async () => {
-        await idbSet(DB_KEYS.classroomTemplates, templates);
-        noteDataChanged();
-        return undefined;
-      },
-      {
-        logMessage: 'Failed to save classroom templates to IndexedDB',
-        errorMessage: 'Failed to save classroom templates',
-      },
-    );
+    return this.withErrorHandling(() => writeTemplates(templates), {
+      logMessage: 'Failed to save classroom templates to IndexedDB',
+      errorMessage: 'Failed to save classroom templates',
+    });
   }
 
   async restoreTemplate(
@@ -1065,85 +1054,34 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
     template: ClassroomTemplate | null,
     index: number,
   ): Promise<Result<void>> {
-    return this.withErrorHandling(
-      async () => {
-        const templates =
-          (await idbGet<ClassroomTemplate[]>(DB_KEYS.classroomTemplates)) || [];
-        const standing = templates.findIndex((entry) => entry.id === id);
-        const others = templates.filter((entry) => entry.id !== id);
-        const at = standing === -1 ? index : standing;
-        await idbSet(
-          DB_KEYS.classroomTemplates,
-          template
-            ? [...others.slice(0, at), template, ...others.slice(at)]
-            : others,
-        );
-        noteDataChanged();
-        return undefined;
-      },
-      {
-        logMessage: 'Failed to restore classroom template in IndexedDB',
-        errorMessage: 'Failed to restore classroom template',
-      },
-    );
+    return this.withErrorHandling(() => putTemplateBack(id, template, index), {
+      logMessage: 'Failed to restore classroom template in IndexedDB',
+      errorMessage: 'Failed to restore classroom template',
+    });
   }
 
   async updateTemplate(
     id: number,
     scene: ClassroomScene,
   ): Promise<Result<void>> {
-    return this.withErrorHandling(
-      async () => {
-        const templates =
-          (await idbGet<ClassroomTemplate[]>(DB_KEYS.classroomTemplates)) || [];
-        const next = templates.map((entry) =>
-          entry.id === id ? { ...entry, scene } : entry,
-        );
-        await idbSet(DB_KEYS.classroomTemplates, next);
-        noteDataChanged();
-        return undefined;
-      },
-      {
-        logMessage: 'Failed to update classroom template in IndexedDB',
-        errorMessage: 'Failed to update classroom template',
-      },
-    );
+    return this.withErrorHandling(() => setTemplateScene(id, scene), {
+      logMessage: 'Failed to update classroom template in IndexedDB',
+      errorMessage: 'Failed to update classroom template',
+    });
   }
 
   async deleteTemplate(id: number): Promise<Result<void>> {
-    return this.withErrorHandling(
-      async () => {
-        const templates =
-          (await idbGet<ClassroomTemplate[]>(DB_KEYS.classroomTemplates)) || [];
-        const filtered = templates.filter((entry) => entry.id !== id);
-        await idbSet(DB_KEYS.classroomTemplates, filtered);
-        noteDataChanged();
-        return undefined;
-      },
-      {
-        logMessage: 'Failed to delete classroom template in IndexedDB',
-        errorMessage: 'Failed to delete classroom template',
-      },
-    );
+    return this.withErrorHandling(() => removeTemplate(id), {
+      logMessage: 'Failed to delete classroom template in IndexedDB',
+      errorMessage: 'Failed to delete classroom template',
+    });
   }
 
   async renameTemplate(id: number, newName: string): Promise<Result<void>> {
-    return this.withErrorHandling(
-      async () => {
-        const templates =
-          (await idbGet<ClassroomTemplate[]>(DB_KEYS.classroomTemplates)) || [];
-        const updated = templates.map((entry) =>
-          entry.id === id ? { ...entry, name: newName } : entry,
-        );
-        await idbSet(DB_KEYS.classroomTemplates, updated);
-        noteDataChanged();
-        return undefined;
-      },
-      {
-        logMessage: 'Failed to rename classroom template in IndexedDB',
-        errorMessage: 'Failed to rename classroom template',
-      },
-    );
+    return this.withErrorHandling(() => setTemplateName(id, newName), {
+      logMessage: 'Failed to rename classroom template in IndexedDB',
+      errorMessage: 'Failed to rename classroom template',
+    });
   }
 
   // ===== Bulk operations =====
