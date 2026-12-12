@@ -1,6 +1,6 @@
 # Backup import format
 
-> **Status:** current · **Last reviewed:** 2026-12-09
+> **Status:** current · **Last reviewed:** 2026-12-12
 
 This document describes the structure of JSON backups and the limits that apply
 when importing them into Klassenplan.
@@ -248,5 +248,5 @@ files open with the password alone, through the same import.
 ## Type definitions & validation
 
 - The full type definitions live in [`src/types/index.ts`](../src/types/index.ts) (`ExportBundleV1`, `Student`, `ClassroomScene`, …).
-- Runtime validation happens in [`src/utils/validation/backupValidation.ts`](../src/utils/validation/backupValidation.ts). The export `parseExportBundle(json: string)` checks size limits, structure, and field types and then returns an `ExportBundle`.
+- Runtime validation happens in [`src/utils/validation/backupValidation.ts`](../src/utils/validation/backupValidation.ts). The export `parseExportBundle(json: string)` checks size limits, structure, and field types and then returns an `ExportBundle`. The checks of each area — students, scene, classes, circle, mix settings, plan usage, class tools — live in [`src/utils/validation/backup/`](../src/utils/validation/backup/).
 - `src/services/backup/dataBackup.ts` uses the parser both for exports (writing) and for imports (reading and merging backups). Tests in `src/utils/__tests__/backupValidation.test.ts` cover all edge cases.

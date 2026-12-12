@@ -487,7 +487,9 @@ list is `PROJECT_LOCAL_STORAGE_KEYS` in `storageKeys.ts`. Groups:
    can be months later. A window still on the version before writes nothing
    over the new shape (`newerStoredData`, builds after 3.4.0), but shows it as
    it misreads it until the teacher reloads.
-2. Update `src/utils/validation/backupValidation.ts` and
+2. Update the backup's validator of that area in `src/utils/validation/backup/`
+   (students, scene, classes, circle, mix settings, plan usage, class tools;
+   `src/utils/validation/backupValidation.ts` puts them together) and
    [backup-format.md](backup-format.md): backups carry the same shapes and are
    imported years after they were written.
 3. Add a test that loads the old shape.
