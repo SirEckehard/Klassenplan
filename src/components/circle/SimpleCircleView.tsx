@@ -21,9 +21,7 @@ import {
   logDebug,
   type NameDisplayMode,
 } from '@/utils';
-import { LockIcon, LockOpenIcon } from '@phosphor-icons/react';
 import {
-  describeBadge,
   getStudentAppearance,
   type StudentBadge,
 } from '@/utils/ui/studentAppearance';
@@ -36,28 +34,14 @@ import {
   type BadgeFocus,
   type SeatBadgeView,
 } from '@/utils/ui/seatBadges';
-import SeatBadgePill from '@/components/scene/SeatBadgePill';
-import SeatNameText from '@/components/scene/SeatNameText';
 import {
   fitNameInCircle,
   planNameFontSize,
   tokenNameMaxFontSize,
 } from '@/utils/ui/seatLabelLayout';
 import BadgeTooltipLayer from '@/components/scene/BadgeTooltip';
-import { computeTokenPhotoLayout } from '@/utils/ui/studentTokenLayout';
-import {
-  SEAT_MARK_COLORS,
-  SEAT_MARK_WIDTH,
-  tokenMarkRadius,
-  type SeatMarkKind,
-} from '@/utils/ui/seatMark';
 import { useCircleDragDrop } from '@/hooks/circle/useCircleDragDrop';
-import {
-  SEAT_CENTRE_ATTR,
-  SEAT_FLIGHT_ATTR,
-  SEAT_STUDENT_ATTR,
-  useSeatFlight,
-} from '@/hooks/scene/useSeatFlight';
+import { useSeatFlight } from '@/hooks/scene/useSeatFlight';
 import { useCircleKeyboardMove } from '@/hooks/circle/useCircleKeyboardMove';
 import { useHasHoverPointer } from '@/hooks/ui/useHasHoverPointer';
 import { useTouchScrollLock } from '@/hooks/ui/useTouchScrollLock';
@@ -65,7 +49,10 @@ import { useTapGesture } from '@/hooks/ui/useDragGesture';
 import { useDwellKey } from '@/hooks/ui/useDragDropState';
 import DragGhost from '@/components/scene/DragGhost';
 import CircleSpotlight from '@/components/circle/CircleSpotlight';
-import { spotlightSeatFill } from '@/components/scene/PresentationSpotlight';
+import CircleToken, {
+  LOCK_CLEARANCE_Y,
+  type CircleTokenRing,
+} from '@/components/circle/CircleToken';
 import { useLayoutMode } from '@/hooks/ui/useLayoutMode';
 import { useIsCoarsePointer } from '@/hooks/ui/useCoarsePointer';
 import { useStudentPhotoUrls } from '@/hooks/student/useStudentPhoto';
@@ -126,24 +113,8 @@ type SimpleCircleViewProps = {
   contrast?: boolean;
 };
 
-/** A student's token on the ring. */
-const TOKEN_RADIUS = 30;
-
 /** Room around the framed ring, beyond the tokens and their photos. */
 const FIT_MARGIN = 12;
-
-/**
- * The lock in a token's upper left, as an offset from the token's centre: its
- * icon, drawn without a plate, stays inside a mark's ring.
- */
-const LOCK_OFFSET = { x: -13, y: -15 };
-/** The lock's icon. */
-const LOCK_ICON_SIZE = 9;
-/** The lock's keyboard focus ring, round its icon. */
-const LOCK_FOCUS_RADIUS = 6.5;
-
-/** Where a name may begin under the lock's icon, a unit clear of it. */
-const LOCK_CLEARANCE_Y = LOCK_OFFSET.y + LOCK_ICON_SIZE / 2 + 1;
 
 /**
  * Simplified circle view with real drag-and-drop like table seating
@@ -593,6 +564,54 @@ function SimpleCircleView({
     ),
   );
 
+  // What every place of the ring reads, handed to each `CircleToken`.
+  const tokenRing: CircleTokenRing = {
+    studentPositionMap,
+    originPosition,
+    targetPosition,
+    targetBlocked,
+    previewing,
+    shownStudentAt,
+    getCircleAppearance,
+    circleName,
+    fitTokenBadges,
+    nameBandFor,
+    computeBadgeOffset,
+    spotlightStudentId,
+    nameWeight,
+    tokenEdgeWidth,
+    lockedIds,
+    tokenNameMax,
+    circleNameFontSize,
+    nameDisplay,
+    seatRadius,
+    seatDiameter,
+    highlightedIds,
+    dropConfirm,
+    editable,
+    onToggleLock,
+    hasHoverPointer,
+    hoveredToken,
+    setHoveredToken,
+    focusedToken,
+    setFocusedToken,
+    focusedLock,
+    setFocusedLock,
+    visibleFocusLock,
+    setVisibleFocusLock,
+    hoveredPhotoPosition,
+    setHoveredPhotoPosition,
+    keyboard,
+    isCoarsePointer,
+    handlePointerDown,
+    photoMode,
+    isDark,
+    contrast,
+    photoUrls,
+    drawnCenter,
+    beginLockTap,
+  };
+
   return (
     <div className={`relative w-full ${fit ? 'h-full' : ''}`}>
       {/* CSS Animations */}
@@ -665,453 +684,9 @@ function SimpleCircleView({
           })}
 
         {/* Position slots */}
-        {studentSlots.map((slot) => {
-          const studentPosition = studentPositionMap.get(slot.position);
-          const student = studentPosition?.student ?? null;
-          const isOrigin = originPosition === slot.position;
-          const isTarget = targetPosition === slot.position;
-          // The drawing follows the previewed swap; the place's name for the
-          // screen reader, its lock and its flight stay its own student's.
-          const shownStudent = shownStudentAt(slot.position, student);
-          const appearance = getCircleAppearance(shownStudent);
-          const ariaFlags =
-            shownStudent === student
-              ? appearance.flags
-              : getCircleAppearance(student).flags;
-          const studentDisplayName = shownStudent
-            ? circleName(shownStudent)
-            : '';
-          const studentTooltip = shownStudent
-            ? getTooltipName(shownStudent.name)
-            : '';
-          // The place the student was lifted from fades until the drag rests.
-          const seatOpacity = isOrigin && !previewing ? 0.3 : 1;
-          // The drawn student's token lights up, as a lit seat of the plan.
-          const spotlit =
-            spotlightStudentId !== null && student?.id === spotlightStudentId;
-          const tokenNameWeight = spotlit ? 700 : nameWeight;
-          const locked = student ? lockedIds.has(student.id) : false;
-          const badgeFit = fitTokenBadges(appearance.flags);
-          const nameFit = fitNameInCircle(
-            studentDisplayName,
-            nameBandFor(badgeFit),
-            {
-              weight: tokenNameWeight,
-              maxFont: Math.min(tokenNameMax, circleNameFontSize ?? Infinity),
-              split: nameDisplay === 'full',
-            },
-          );
-          const badgeOffset =
-            badgeFit && badgeFit.layout.height > 0
-              ? computeBadgeOffset(seatRadius, badgeFit.layout.height)
-              : 0;
-          const isBadgeHighlighted = Boolean(
-            student && highlightedIds?.has(student.id),
-          );
-          const confirmed =
-            dropConfirm?.positions.includes(slot.position) ?? false;
-          const canToggleLock = editable && Boolean(onToggleLock) && student;
-          // The closed lock always shows; the open one on hover, on focus,
-          // and always where nothing can hover.
-          const lockVisible =
-            locked ||
-            !hasHoverPointer ||
-            hoveredToken === slot.position ||
-            focusedLock === slot.position;
-          const tokenLabel = student
-            ? [
-                t('circleView.keyboard.tokenLabel', {
-                  name: getTooltipName(student.name),
-                  position: slot.position + 1,
-                }),
-                locked ? t('seat.ariaLocked') : null,
-                ariaFlags.length > 0
-                  ? t('seat.ariaBadges', {
-                      list: ariaFlags
-                        .map((flag) => describeBadge(flag).heading)
-                        .join(', '),
-                    })
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(', ')
-            : '';
-
-          return (
-            <g
-              key={slot.position}
-              {...{
-                [SEAT_FLIGHT_ATTR]: String(slot.position),
-                [SEAT_STUDENT_ATTR]: student?.id,
-                [SEAT_CENTRE_ATTR]: `${slot.x} ${slot.y}`,
-              }}
-            >
-              {/* Student or empty slot */}
-              {student ? (
-                <g
-                  onPointerEnter={() => setHoveredToken(slot.position)}
-                  onPointerLeave={() =>
-                    setHoveredToken((current) =>
-                      current === slot.position ? null : current,
-                    )
-                  }
-                  style={{
-                    opacity: seatOpacity,
-                    transition: 'opacity 160ms ease',
-                  }}
-                >
-                  {/* Drag target: sized for the pointer, not the viewport —
-                      a tablet in landscape is 1180px wide, and every drag on
-                      it is a fingertip. In the editable circle it is also the
-                      keyboard's handle on the student. */}
-                  <circle
-                    ref={
-                      editable
-                        ? keyboard.registerToken(slot.position)
-                        : undefined
-                    }
-                    cx={slot.x}
-                    cy={slot.y}
-                    r={isCoarsePointer ? '48' : '35'}
-                    fill="transparent"
-                    tabIndex={editable ? 0 : undefined}
-                    role={editable ? 'button' : undefined}
-                    aria-label={editable ? tokenLabel : undefined}
-                    aria-pressed={editable ? isOrigin : undefined}
-                    onKeyDown={
-                      editable
-                        ? (event) =>
-                            keyboard.handleKeyDown(event, slot.position)
-                        : undefined
-                    }
-                    onFocus={
-                      editable
-                        ? (event) => {
-                            setFocusedToken(
-                              isFocusVisible(event.currentTarget)
-                                ? slot.position
-                                : null,
-                            );
-                            keyboard.handleFocus(slot.position);
-                          }
-                        : undefined
-                    }
-                    onBlur={
-                      editable
-                        ? () =>
-                            setFocusedToken((current) =>
-                              current === slot.position ? null : current,
-                            )
-                        : undefined
-                    }
-                    onPointerDown={(e) =>
-                      handlePointerDown(e, slot.position, student.id)
-                    }
-                    onPointerEnter={
-                      photoMode === 'hover'
-                        ? () => setHoveredPhotoPosition(slot.position)
-                        : undefined
-                    }
-                    onPointerLeave={
-                      photoMode === 'hover'
-                        ? () =>
-                            setHoveredPhotoPosition((current) =>
-                              current === slot.position ? null : current,
-                            )
-                        : undefined
-                    }
-                    style={{
-                      // The place a drag holds keeps the pointer captured,
-                      // so its cursor is the one shown across the circle.
-                      cursor:
-                        editable && isOrigin
-                          ? 'grabbing'
-                          : editable && !locked
-                            ? 'grab'
-                            : 'default',
-                      touchAction: 'none',
-                      outline: 'none',
-                    }}
-                  />
-
-                  {/* Student circle */}
-                  <circle
-                    cx={slot.x}
-                    cy={slot.y}
-                    r={TOKEN_RADIUS}
-                    fill={
-                      spotlit
-                        ? spotlightSeatFill(isDark && !contrast)
-                        : appearance.fill
-                    }
-                    stroke={appearance.stroke}
-                    strokeWidth={tokenEdgeWidth}
-                    pointerEvents="none"
-                    style={{
-                      transition: 'fill 0.2s ease, stroke 0.2s ease',
-                    }}
-                  />
-
-                  {/* Where the dragged student would land, and where one
-                      just did: a tint under the name and a ring inside the
-                      token, as on a seat of the table plan. */}
-                  {isTarget && (
-                    <TokenMark
-                      cx={slot.x}
-                      cy={slot.y}
-                      kind={targetBlocked ? 'blocked' : 'target'}
-                      edgeWidth={tokenEdgeWidth}
-                    />
-                  )}
-                  {/* A badge being pointed at marks this student: the same
-                      steady ring a seat of the table plan wears for it. */}
-                  {isBadgeHighlighted && !isTarget && (
-                    <TokenMark
-                      cx={slot.x}
-                      cy={slot.y}
-                      kind="focus"
-                      edgeWidth={tokenEdgeWidth}
-                    />
-                  )}
-                  {confirmed && !isTarget && (
-                    <TokenMark
-                      key={dropConfirm?.id}
-                      cx={slot.x}
-                      cy={slot.y}
-                      kind="confirm"
-                      edgeWidth={tokenEdgeWidth}
-                    />
-                  )}
-
-                  {/* Keyboard focus: a white halo and a blue ring round the
-                      token, visible on any tint. */}
-                  {focusedToken === slot.position && (
-                    <g pointerEvents="none">
-                      <circle
-                        cx={slot.x}
-                        cy={slot.y}
-                        r={33}
-                        fill="none"
-                        stroke="#ffffff"
-                        strokeWidth={4.5}
-                      />
-                      <circle
-                        cx={slot.x}
-                        cy={slot.y}
-                        r={33}
-                        fill="none"
-                        strokeWidth={2}
-                        style={{ stroke: 'var(--border-option-selected)' }}
-                      />
-                    </g>
-                  )}
-
-                  {/* Optional student photo: small circular avatar docked
-                      radially just outside the token, away from the circle
-                      centre, so it never overlaps the name. */}
-                  {(() => {
-                    const photoVisible =
-                      photoMode === 'all' ||
-                      (photoMode === 'hover' &&
-                        hoveredPhotoPosition === slot.position);
-                    if (!photoVisible) return null;
-                    const photoUrl = shownStudent?.hasPhoto
-                      ? photoUrls.get(shownStudent.id)
-                      : undefined;
-                    if (!photoUrl) return null;
-                    const { avatar } = computeTokenPhotoLayout({
-                      shape: 'circle',
-                      centerX: slot.x,
-                      centerY: slot.y,
-                      width: seatDiameter,
-                      height: seatDiameter,
-                      hasPhoto: true,
-                      nameFontSize: nameFit.fontSize,
-                      outward: {
-                        dirX: slot.x - drawnCenter.x,
-                        dirY: slot.y - drawnCenter.y,
-                        tokenRadius: seatRadius,
-                      },
-                    });
-                    if (!avatar) return null;
-                    const clipId = `circle-photo-${slot.position}`;
-                    return (
-                      <g pointerEvents="none">
-                        <defs>
-                          <clipPath id={clipId}>
-                            <circle
-                              cx={avatar.cx}
-                              cy={avatar.cy}
-                              r={avatar.r}
-                            />
-                          </clipPath>
-                        </defs>
-                        <image
-                          href={photoUrl}
-                          x={avatar.cx - avatar.r}
-                          y={avatar.cy - avatar.r}
-                          width={avatar.r * 2}
-                          height={avatar.r * 2}
-                          preserveAspectRatio="xMidYMid slice"
-                          clipPath={`url(#${clipId})`}
-                        />
-                        <circle
-                          cx={avatar.cx}
-                          cy={avatar.cy}
-                          r={avatar.r}
-                          fill="none"
-                          stroke={appearance.stroke}
-                          strokeWidth={1}
-                        />
-                      </g>
-                    );
-                  })()}
-
-                  {/* Student name with improved readability */}
-                  <SeatNameText
-                    x={slot.x}
-                    y={slot.y}
-                    fit={nameFit}
-                    title={studentTooltip}
-                    fontWeight={tokenNameWeight}
-                    fill={appearance.text}
-                    style={{ userSelect: 'none', pointerEvents: 'none' }}
-                  />
-
-                  {/* Special needs and partner indicators */}
-                  {badgeFit && (
-                    <g style={{ pointerEvents: 'none' }}>
-                      <SeatBadgePill
-                        fit={badgeFit}
-                        studentId={(shownStudent ?? student).id}
-                        isDark={isDark}
-                        x={slot.x - badgeFit.layout.width / 2}
-                        y={slot.y + badgeOffset}
-                      />
-                    </g>
-                  )}
-
-                  {/* The lock: inside the token's upper left, as on a seat
-                      of the table plan, clear of the name and the photo. */}
-                  {canToggleLock && (
-                    <g
-                      role="button"
-                      tabIndex={0}
-                      aria-label={
-                        locked ? t('seat.unlockSeat') : t('seat.lockSeat')
-                      }
-                      aria-pressed={locked}
-                      className="seat-lock"
-                      onFocus={(event) => {
-                        setFocusedLock(slot.position);
-                        setVisibleFocusLock(
-                          isFocusVisible(event.currentTarget)
-                            ? slot.position
-                            : null,
-                        );
-                      }}
-                      onBlur={() => {
-                        setFocusedLock((current) =>
-                          current === slot.position ? null : current,
-                        );
-                        setVisibleFocusLock((current) =>
-                          current === slot.position ? null : current,
-                        );
-                      }}
-                      onPointerDown={(event) => {
-                        event.stopPropagation();
-                        event.preventDefault();
-                        // The lock switches on a tap alone; a press that
-                        // travels picks the student up, as one beside the
-                        // lock does.
-                        beginLockTap(event, () => onToggleLock?.(student.id));
-                        handlePointerDown(event, slot.position, student.id);
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          event.stopPropagation();
-                          onToggleLock?.(student.id);
-                        }
-                      }}
-                      style={{
-                        cursor: 'pointer',
-                        opacity: lockVisible ? 1 : 0,
-                        pointerEvents: lockVisible ? 'auto' : 'none',
-                        // A finger's tap must not turn into a scroll that
-                        // cancels it
-                        touchAction: 'none',
-                        transition: 'opacity 150ms ease',
-                      }}
-                    >
-                      <title>
-                        {locked ? t('seat.unlockSeat') : t('seat.lockSeat')}
-                      </title>
-                      <circle
-                        cx={slot.x + LOCK_OFFSET.x}
-                        cy={slot.y + LOCK_OFFSET.y}
-                        r={12}
-                        fill="transparent"
-                      />
-                      {/* Keyboard focus: the two-tone ring a focused token
-                          wears, round the icon. */}
-                      {visibleFocusLock === slot.position && (
-                        <g pointerEvents="none">
-                          <circle
-                            cx={slot.x + LOCK_OFFSET.x}
-                            cy={slot.y + LOCK_OFFSET.y}
-                            r={LOCK_FOCUS_RADIUS}
-                            fill="none"
-                            stroke="#ffffff"
-                            strokeWidth={4.5}
-                          />
-                          <circle
-                            cx={slot.x + LOCK_OFFSET.x}
-                            cy={slot.y + LOCK_OFFSET.y}
-                            r={LOCK_FOCUS_RADIUS}
-                            fill="none"
-                            strokeWidth={2}
-                            style={{ stroke: 'var(--border-option-selected)' }}
-                          />
-                        </g>
-                      )}
-                      {/* The icon alone, in a held place's blue when closed
-                          (`.seat-lock` in index.css). */}
-                      <g
-                        transform={`translate(${slot.x + LOCK_OFFSET.x - LOCK_ICON_SIZE / 2} ${slot.y + LOCK_OFFSET.y - LOCK_ICON_SIZE / 2})`}
-                      >
-                        {locked ? (
-                          <LockIcon
-                            size={LOCK_ICON_SIZE}
-                            color="currentColor"
-                          />
-                        ) : (
-                          <LockOpenIcon
-                            size={LOCK_ICON_SIZE}
-                            color="currentColor"
-                          />
-                        )}
-                      </g>
-                    </g>
-                  )}
-                </g>
-              ) : (
-                /* Empty slot: the contour of an empty seat in the plan */
-                <g>
-                  <circle
-                    cx={slot.x}
-                    cy={slot.y}
-                    r="25"
-                    fill="none"
-                    stroke="var(--border-option-hover)"
-                    strokeWidth="2"
-                    strokeDasharray="3,3"
-                  />
-                </g>
-              )}
-            </g>
-          );
-        })}
+        {studentSlots.map((slot) => (
+          <CircleToken key={slot.position} slot={slot} ring={tokenRing} />
+        ))}
         {/* Students on their way to another place (`useSeatFlight`). */}
         <g ref={flightLayerRef} aria-hidden="true" pointerEvents="none" />
         {spotlightSlot && (
@@ -1151,51 +726,6 @@ function SimpleCircleView({
     </div>
   );
 }
-
-/**
- * Where a student would land, where one cannot, where one just did, and whom
- * a badge points at: the mark a seat of the table plan wears
- * (`utils/ui/seatMark`), a tint over the token and a ring inside its edge.
- */
-function TokenMark({
-  cx,
-  cy,
-  kind,
-  edgeWidth,
-}: {
-  cx: number;
-  cy: number;
-  kind: Extract<SeatMarkKind, 'target' | 'blocked' | 'focus' | 'confirm'>;
-  edgeWidth: number;
-}) {
-  const colors = SEAT_MARK_COLORS[kind];
-  return (
-    <g
-      data-token-ring={kind}
-      className={kind === 'confirm' ? 'seat-drop-confirm' : undefined}
-      pointerEvents="none"
-    >
-      <circle cx={cx} cy={cy} r={TOKEN_RADIUS} style={{ fill: colors.tint }} />
-      <circle
-        cx={cx}
-        cy={cy}
-        r={tokenMarkRadius(TOKEN_RADIUS, edgeWidth)}
-        fill="none"
-        strokeWidth={SEAT_MARK_WIDTH}
-        style={{ stroke: colors.ring }}
-      />
-    </g>
-  );
-}
-
-/** Keyboard focus only, like `:focus-visible`; true where that is unknown. */
-const isFocusVisible = (element: Element) => {
-  try {
-    return element.matches(':focus-visible');
-  } catch {
-    return true;
-  }
-};
 
 // Memoize for better performance with complex SVG rendering
 export default React.memo(SimpleCircleView);
