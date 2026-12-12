@@ -520,8 +520,9 @@ take their photo. Nothing expires by age.
 
 ### "Delete all data"
 
-The footer action (`useSeatingPersistence.clearAllData`) deletes every key of
-the key-value store listed in `DB_KEYS` through the repository, then calls the
+The footer action (`clearAllData` of `useAllDataActions`,
+`src/hooks/persistence/useAllDataActions.ts`) deletes every key of the
+key-value store listed in `DB_KEYS` through the repository, then calls the
 shared `clearAllData` helper in `src/services/backup/dataBackup.ts`. That helper wipes
 the photo database, the in-memory photo cache, pending photo deletions and every
 project localStorage key, and resets the application state. If the photos

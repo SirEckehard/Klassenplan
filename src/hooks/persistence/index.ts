@@ -7,6 +7,7 @@
  * - usePersistErrorHandling: Error handling and toast display
  * - usePersistQueue: Queue management with debouncing
  * - useClassDataPersistence: Auto-persist effects for class data
+ * - useAllDataActions: Backup export and import, "delete all data"
  */
 
 export * from './types';
@@ -15,6 +16,7 @@ export type { PersistErrorHandlingReturn } from './usePersistErrorHandling';
 export { usePersistQueue } from './usePersistQueue';
 export type { PersistQueueReturn } from './usePersistQueue';
 export { useClassDataPersistence } from './useClassDataPersistence';
+export { useAllDataActions } from './useAllDataActions';
 export type {
   ClassDataState,
   ClassDataPersistenceReturn,
