@@ -1,6 +1,6 @@
 # Data Model
 
-> **Status:** current · **Last reviewed:** 2026-11-28 · **Source of truth:**
+> **Status:** current · **Last reviewed:** 2026-12-12 · **Source of truth:**
 > `src/utils/data/storageKeys.ts`, `src/types/`, `src/repositories/`
 
 Everything Klassenplan stores lives in the teacher's browser. This document
@@ -214,8 +214,9 @@ until 2026-11-06 it started with the repetition and the gender mix alone.
   which is the only place allowed to know about the legacy fields. Removing a
   student takes them out of everyone's lists (`withoutPartners`); links left
   behind by a removal before that are dropped when the open class is read
-  (`dropMissingPartners` in `loadActiveClassSnapshot`), not written, and the
-  statistics count only the classmates still in the class.
+  (`dropMissingPartners` in `snapshotOf`, `src/repositories/classSnapshot.ts`),
+  not written, and the statistics count only the classmates still in the
+  class.
 - **Photos are not part of the record.** A student only carries `hasPhoto`.
 
 ### How changes reach storage

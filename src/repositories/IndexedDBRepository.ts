@@ -56,7 +56,6 @@ import {
   ensureCollectionRooms,
   type ClassEdit,
 } from '@/utils/data/classRooms';
-import { normalizeSeatingHistory } from '@/utils/data/planNormalization';
 import { noteNewerStoredData } from './newerStoredData';
 import {
   CLASS_STORAGE_VERSION,
@@ -77,16 +76,12 @@ import {
   type StoredClass,
   type StoredClassIndex,
 } from './classStorage';
-import { dropMissingPartners } from '@/utils/student/partnerUtils';
 import { noteDataChanged } from '@/utils/data/backupReminder';
+import { applySnapshot, snapshotOf } from './classSnapshot';
 
 const REPOSITORY_LOG_SOURCE = 'IndexedDBRepository';
 
 const hasOwn = Object.prototype.hasOwnProperty;
-
-function normalizeRepositorySeatingHistory(plans: SavedPlan[]): SavedPlan[] {
-  return normalizeSeatingHistory(plans, { logSource: REPOSITORY_LOG_SOURCE });
-}
 
 function isRepositoryResult<T>(value: unknown): value is Result<T> {
   if (!value || typeof value !== 'object') {
@@ -608,55 +603,6 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
     );
   }
 
-  /**
-   * Apply snapshot fields to a class record.
-   * Shared logic used by both saveActiveClassSnapshot and saveClassSnapshot.
-   */
-  private applySnapshotToRecord(
-    record: ClassRecord,
-    snapshot: ActiveClassSnapshot,
-  ): void {
-    if (hasOwn.call(snapshot, 'students')) {
-      record.students = cloneValue(snapshot.students ?? []);
-    }
-    if (hasOwn.call(snapshot, 'seatingHistory')) {
-      const normalizedHistory = normalizeRepositorySeatingHistory(
-        snapshot.seatingHistory ?? [],
-      );
-      record.seatingHistory = cloneValue(normalizedHistory);
-    }
-    if (hasOwn.call(snapshot, 'mixHistory')) {
-      record.mixHistory = cloneValue(snapshot.mixHistory ?? []);
-    }
-    if (hasOwn.call(snapshot, 'currentSeating')) {
-      record.currentSeating = cloneValue(snapshot.currentSeating ?? []);
-    }
-    if (hasOwn.call(snapshot, 'lockedPositions')) {
-      record.lockedPositions = cloneValue(snapshot.lockedPositions ?? {});
-    }
-    if (hasOwn.call(snapshot, 'mixSettings')) {
-      record.mixSettings = cloneValue(snapshot.mixSettings ?? null);
-    }
-    if (hasOwn.call(snapshot, 'classroomScene')) {
-      record.classroomScene = cloneValue(snapshot.classroomScene ?? null);
-    }
-    if (hasOwn.call(snapshot, 'circleLayout')) {
-      record.circleLayout = cloneValue(snapshot.circleLayout ?? null);
-    }
-    if (hasOwn.call(snapshot, 'activePlanId')) {
-      record.activePlanId = cloneValue(snapshot.activePlanId ?? null);
-    }
-    // Written as the live state has them, never repaired here: the live state
-    // is kept consistent by its own actions, and a repair on a partial write
-    // would work against it.
-    if (hasOwn.call(snapshot, 'rooms')) {
-      record.rooms = cloneValue(snapshot.rooms ?? []);
-    }
-    if (hasOwn.call(snapshot, 'activeRoomId')) {
-      record.activeRoomId = cloneValue(snapshot.activeRoomId ?? null);
-    }
-  }
-
   // ===== Class collection operations =====
   async loadClassCollection(): Promise<Result<ClassCollectionState>> {
     return this.withErrorHandling(
@@ -948,25 +894,7 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
         // What the tab shows from now on, and what another window's changes
         // are told from (`isOpenClassChangedElsewhere`).
         this.openClassStamp = stored.updatedAt;
-        // Repaired on the way out as well, not written: whatever the record
-        // holds, the live state starts consistent — links to students removed
-        // before removals took them along included.
-        const record = ensureClassRooms(stored);
-        return {
-          students: dropMissingPartners(record.students ?? []),
-          seatingHistory: normalizeRepositorySeatingHistory(
-            record.seatingHistory ?? [],
-          ),
-          mixHistory: record.mixHistory ?? [],
-          currentSeating: record.currentSeating ?? [],
-          lockedPositions: record.lockedPositions ?? {},
-          mixSettings: record.mixSettings ?? null,
-          classroomScene: record.classroomScene ?? null,
-          circleLayout: record.circleLayout ?? null,
-          activePlanId: record.activePlanId ?? null,
-          rooms: record.rooms ?? [],
-          activeRoomId: record.activeRoomId ?? null,
-        };
+        return snapshotOf(stored);
       },
       {
         logMessage: 'Failed to load active class snapshot from class storage',
@@ -1003,7 +931,7 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
   ): Promise<Result<void>> {
     return this.withActiveClassWrite(
       (record) => {
-        this.applySnapshotToRecord(record, snapshot);
+        applySnapshot(record, snapshot);
       },
       {
         logMessage: 'Failed to save active class snapshot in IndexedDB',
@@ -1019,7 +947,7 @@ export class IndexedDBRepository implements ISeatingPlanRepository {
     return this.withClassWrite(
       classId,
       (record) => {
-        this.applySnapshotToRecord(record, snapshot);
+        applySnapshot(record, snapshot);
       },
       {
         logMessage: `Failed to save snapshot for class ${classId} in IndexedDB`,
