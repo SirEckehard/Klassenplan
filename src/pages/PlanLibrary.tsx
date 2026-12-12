@@ -2,11 +2,6 @@
 // Copyright (C) 2026 Eike Schäfer
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ClockCounterClockwiseIcon,
-  FolderOpenIcon,
-  UserIcon,
-} from '@phosphor-icons/react';
 import AppShell, { ShellProviders } from '@/components/shell/AppShell';
 import InspectorPortal from '@/components/shell/InspectorPortal';
 import { ENTITY_ICONS } from '@/components/shell/entityIcons';
@@ -35,18 +30,8 @@ import {
   presetLabel,
   type LibraryNode,
 } from '@/components/library/libraryColumns';
-import ClassPanel from '@/components/library/inspectors/ClassPanel';
-import FolderPanel from '@/components/library/inspectors/FolderPanel';
-import MixPanel from '@/components/library/inspectors/MixPanel';
-import NeighbourPairPanel from '@/components/library/inspectors/NeighbourPairPanel';
-import NeighboursPanel from '@/components/library/inspectors/NeighboursPanel';
-import PlanPanel, {
-  type PlanMove,
-} from '@/components/library/inspectors/PlanPanel';
-import RoomPanel from '@/components/library/inspectors/RoomPanel';
-import PresetPanel from '@/components/library/inspectors/PresetPanel';
-import TemplatePanel from '@/components/library/inspectors/TemplatePanel';
-import StudentAvatar from '@/components/students/StudentAvatar';
+import LibraryInspector from '@/components/library/LibraryInspector';
+import type { PlanMove } from '@/components/library/inspectors/PlanPanel';
 import { useInspector } from '@/contexts/InspectorContext';
 import { useClassDialogs } from '@/contexts/ClassDialogsContext';
 import {
@@ -86,8 +71,10 @@ import { isAnyDialogOpen } from '@/hooks/ui/useDialogLayer';
 import { confirmDialog } from '@/services/ui/dialogs';
 import { roomFacts } from '@/components/ui/modals/confirmFacts';
 import type {
+  ClassroomScene,
   ClassroomTemplate,
   EditableMixRecipeId,
+  MixPresetWeights,
   UpdateClassMetadataPayload,
 } from '@/types';
 import {
@@ -884,394 +871,180 @@ function PlanLibraryPage() {
     requestRenameOf(key);
   };
 
-  const studentOf = (studentId: string) =>
-    classLibrary?.students.find((student) => student.id === studentId);
-  const studentName = (studentId: string) =>
-    studentOf(studentId)?.name || t('storage.neighbors.unknownStudent');
-  // Faces where the class has them; the icon tile otherwise.
-  const photoMedia = (studentIds: string[]) => {
-    const withPhoto = studentIds.flatMap((id) => {
-      const student = studentOf(id);
-      return student?.hasPhoto ? [student] : [];
-    });
-    if (withPhoto.length === 0) return undefined;
-    return (
-      <span className="flex shrink-0 -space-x-3">
-        {withPhoto.map((student) => (
-          <StudentAvatar key={student.id} student={student} size={40} />
-        ))}
-      </span>
+  // What the inspector's panels change, each a step of the undo.
+  const renameRoom = async (
+    node: Extract<LibraryNode, { kind: 'room' }>,
+    name: string,
+  ) =>
+    toProblem(
+      await edit(node.classId, {
+        kind: 'renameRoom',
+        roomId: node.roomId,
+        name,
+      }),
     );
+  const saveRoomAsTemplate = async (
+    scene: ClassroomScene,
+    name: string,
+    overwriteId?: number,
+  ) => {
+    try {
+      // A name a template carries is replaced only from the row's
+      // own step, as in the room's inspector.
+      const stood =
+        overwriteId !== undefined ? templateStep(overwriteId) : null;
+      const kept =
+        overwriteId !== undefined
+          ? await actions.updateTemplate(overwriteId, scene)
+          : (await actions.saveTemplate(name, scene)).success;
+      if (!kept) {
+        showToast('error', TOAST_MESSAGES.SAVE_TEMPLATE_ERROR);
+        return false;
+      }
+      if (stood) {
+        recordStep(stood);
+      } else {
+        // Template names are unique, and a save does not say the id.
+        const list = await actions.loadTemplate();
+        const madeId = list.find((entry) => entry.name === name.trim())?.id;
+        if (madeId !== undefined) {
+          recordStep({
+            kind: 'template',
+            templateId: madeId,
+            template: null,
+            index: list.length - 1,
+          });
+        }
+      }
+      // The template stands in its column.
+      announce(
+        overwriteId !== undefined
+          ? TOAST_MESSAGES.TEMPLATE_UPDATE_SUCCESS
+          : TOAST_MESSAGES.SAVE_TEMPLATE_SUCCESS,
+      );
+      setTemplatesRevision((count) => count + 1);
+      return true;
+    } catch (error: unknown) {
+      logError('Failed to keep a room as a template', { error }, 'PlanLibrary');
+      showToast('error', TOAST_MESSAGES.SAVE_TEMPLATE_ERROR);
+      return false;
+    }
+  };
+  const renamePlan = async (
+    node: Extract<LibraryNode, { kind: 'plan' }>,
+    name: string,
+  ) =>
+    toProblem(
+      await edit(node.classId, {
+        kind: 'renamePlan',
+        planId: node.planId,
+        name,
+      }),
+    );
+  const movePlan = async (
+    node: Extract<LibraryNode, { kind: 'plan' }>,
+    move: PlanMove,
+  ) => {
+    const outcome = await edit(
+      node.classId,
+      'roomId' in move
+        ? { kind: 'movePlan', planId: node.planId, roomId: move.roomId }
+        : {
+            kind: 'movePlanToNewRoom',
+            planId: node.planId,
+            name: move.newRoomName,
+          },
+    );
+    if (!outcome.ok) return toProblem(outcome);
+    // The plan is followed into its new room.
+    const latest = latestRef.current;
+    const roomId =
+      node.classId === latest.state.activeClass.id
+        ? latest.state.seatingHistory.find((entry) => entry.id === node.planId)
+            ?.roomId
+        : 'roomId' in move
+          ? move.roomId
+          : undefined;
+    if (roomId) {
+      setChosenPath([
+        path[0],
+        libraryKey({
+          kind: 'room',
+          classId: node.classId,
+          roomId,
+        }),
+        currentKey,
+      ]);
+    }
+    return null;
+  };
+  const renamePreset = async (preset: MixRecipe, next: string) => {
+    const step = ownPresetStep(preset.id);
+    if (await updateMixPreset(preset.id, { name: next })) {
+      recordStep(step);
+      return null;
+    }
+    showToast('error', 'toast:mixPresets.saveFailed');
+    return null;
+  };
+  const changePresetWeights = (
+    preset: MixRecipe,
+    weights: MixPresetWeights,
+  ) => {
+    const step = isEditableBuiltin(preset.builtin)
+      ? overrideStep(preset.builtin)
+      : ownPresetStep(preset.id);
+    const written = isEditableBuiltin(preset.builtin)
+      ? setMixPresetOverride(preset.builtin, weights)
+      : updateMixPreset(preset.id, { weights });
+    void written.then((ok) => {
+      if (ok) recordStep(step);
+      else showToast('error', 'toast:mixPresets.saveFailed');
+    });
+  };
+  const renameTemplate = async (template: ClassroomTemplate, name: string) => {
+    const step = templateStep(template.id);
+    const result = await actions.renameTemplate(template.id, name);
+    if (result.success) {
+      recordStep(step);
+      setTemplatesRevision((count) => count + 1);
+      return null;
+    }
+    return result.error === 'duplicate' ? 'taken' : null;
   };
 
-  const inspector = (() => {
-    if (!current) {
-      return (
-        <FolderPanel
-          icon={FolderOpenIcon}
-          title={t('storage.historyTitle')}
-          meta={[
-            {
-              icon: ENTITY_ICONS.class,
-              label: t('library.classesCount', {
-                count: library.classes.length,
-              }),
-            },
-          ]}
-          hint={t('library.nothingSelected')}
-        />
-      );
-    }
-    switch (current.kind) {
-      case 'class':
-        return classLibrary ? (
-          <ClassPanel
-            name={classLibrary.name}
-            label={classLibrary.label}
-            notes={classLibrary.notes}
-            studentCount={classLibrary.students.length}
-            roomCount={classLibrary.rooms.length}
-            planCount={classLibrary.plans.length}
-            lastUsedAt={classLibrary.lastUsedAt}
-            otherNames={library.classes
-              .filter((entry) => entry.id !== classLibrary.id)
-              .map((entry) => entry.name)}
-            onCommit={(patch) => commitClassMetadata(classLibrary.id, patch)}
-            onDelete={() => requestDelete(current.classId)}
-            renameRequest={renameRequestCount}
-          />
-        ) : null;
-      case 'room': {
-        const room = classLibrary?.rooms.find(
-          (entry) => entry.id === current.roomId,
-        );
-        if (!room || !classLibrary) return null;
-        return (
-          <RoomPanel
-            key={room.id}
-            room={room}
-            otherRoomNames={classLibrary.rooms
-              .filter((entry) => entry.id !== room.id)
-              .map((entry) => entry.name)}
-            planCount={
-              classLibrary.plans.filter((plan) => plan.roomId === room.id)
-                .length
-            }
-            onRename={async (name) =>
-              toProblem(
-                await edit(current.classId, {
-                  kind: 'renameRoom',
-                  roomId: room.id,
-                  name,
-                }),
-              )
-            }
-            templates={templates}
-            onSaveAsTemplate={async (name, overwriteId) => {
-              try {
-                // A name a template carries is replaced only from the row's
-                // own step, as in the room's inspector.
-                const stood =
-                  overwriteId !== undefined ? templateStep(overwriteId) : null;
-                const kept =
-                  overwriteId !== undefined
-                    ? await actions.updateTemplate(overwriteId, room.scene)
-                    : (await actions.saveTemplate(name, room.scene)).success;
-                if (!kept) {
-                  showToast('error', TOAST_MESSAGES.SAVE_TEMPLATE_ERROR);
-                  return false;
-                }
-                if (stood) {
-                  recordStep(stood);
-                } else {
-                  // Template names are unique, and a save does not say the id.
-                  const list = await actions.loadTemplate();
-                  const madeId = list.find(
-                    (entry) => entry.name === name.trim(),
-                  )?.id;
-                  if (madeId !== undefined) {
-                    recordStep({
-                      kind: 'template',
-                      templateId: madeId,
-                      template: null,
-                      index: list.length - 1,
-                    });
-                  }
-                }
-                // The template stands in its column.
-                announce(
-                  overwriteId !== undefined
-                    ? TOAST_MESSAGES.TEMPLATE_UPDATE_SUCCESS
-                    : TOAST_MESSAGES.SAVE_TEMPLATE_SUCCESS,
-                );
-                setTemplatesRevision((count) => count + 1);
-                return true;
-              } catch (error: unknown) {
-                logError(
-                  'Failed to keep a room as a template',
-                  { error },
-                  'PlanLibrary',
-                );
-                showToast('error', TOAST_MESSAGES.SAVE_TEMPLATE_ERROR);
-                return false;
-              }
-            }}
-            onDelete={() =>
-              void (classLibrary.plans.some((plan) => plan.roomId === room.id)
-                ? requestRemoval(current)
-                : removeEntry(current))
-            }
-            deleteBlockedHint={roomRemovalHint(current)}
-            renameRequest={renameRequestCount}
-            templateRequest={requestCountFor('template')}
-          />
-        );
-      }
-      case 'plan': {
-        const plan = classLibrary?.plans.find(
-          (entry) => entry.id === current.planId,
-        );
-        if (!plan || !classLibrary) return null;
-        return (
-          <PlanPanel
-            key={plan.id}
-            plan={plan}
-            records={usageRecords}
-            rooms={classLibrary.rooms}
-            plans={classLibrary.plans}
-            students={classLibrary.students}
-            experienceCounts={classLibrary.experienceCounts}
-            onRename={async (name) =>
-              toProblem(
-                await edit(current.classId, {
-                  kind: 'renamePlan',
-                  planId: plan.id,
-                  name,
-                }),
-              )
-            }
-            onMove={async (move: PlanMove) => {
-              const outcome = await edit(
-                current.classId,
-                'roomId' in move
-                  ? { kind: 'movePlan', planId: plan.id, roomId: move.roomId }
-                  : {
-                      kind: 'movePlanToNewRoom',
-                      planId: plan.id,
-                      name: move.newRoomName,
-                    },
-              );
-              if (!outcome.ok) return toProblem(outcome);
-              // The plan is followed into its new room.
-              const latest = latestRef.current;
-              const roomId =
-                current.classId === latest.state.activeClass.id
-                  ? latest.state.seatingHistory.find(
-                      (entry) => entry.id === plan.id,
-                    )?.roomId
-                  : 'roomId' in move
-                    ? move.roomId
-                    : undefined;
-              if (roomId) {
-                setChosenPath([
-                  path[0],
-                  libraryKey({
-                    kind: 'room',
-                    classId: current.classId,
-                    roomId,
-                  }),
-                  currentKey,
-                ]);
-              }
-              return null;
-            }}
-            onDuplicate={() => {
-              void edit(current.classId, {
-                kind: 'duplicatePlan',
-                planId: plan.id,
-              });
-            }}
-            onDelete={() => void removeEntry(current)}
-            renameRequest={renameRequestCount}
-          />
-        );
-      }
-      case 'mix': {
-        const mix = classLibrary?.mixes.find(
-          (entry) => entry.id === current.mixId,
-        );
-        if (!mix || !classLibrary) return null;
-        return (
-          <MixPanel
-            key={mix.id}
-            mix={mix}
-            roomName={
-              classLibrary.rooms.find((room) => room.id === mix.roomId)?.name
-            }
-            fits={mixFits(current)}
-            onDelete={() => void removeEntry(current)}
-          />
-        );
-      }
-      case 'mixes':
-        return (
-          <FolderPanel
-            icon={ClockCounterClockwiseIcon}
-            title={t('storage.mixHistory')}
-            meta={[
-              {
-                icon: ENTITY_ICONS.class,
-                label: classLibrary?.name,
-                srLabel: `${t('shell.layers.class')}:`,
-              },
-            ]}
-            hint={t('library.mixesHint')}
-          />
-        );
-      case 'neighbours':
-        return classLibrary ? (
-          <NeighboursPanel
-            className={classLibrary.name}
-            records={usageRecords}
-            origins={usageOrigins}
-          />
-        ) : null;
-      case 'neighbourStudent':
-        return (
-          <FolderPanel
-            icon={UserIcon}
-            title={studentName(current.studentId)}
-            meta={[
-              {
-                icon: ENTITY_ICONS.students,
-                label: t('storage.neighbors.tab'),
-              },
-            ]}
-            media={photoMedia([current.studentId])}
-            hint={t('library.neighbourStudentHint', {
-              name: studentName(current.studentId),
-            })}
-          />
-        );
-      case 'neighbourPair':
-        return (
-          <NeighbourPairPanel
-            studentId={current.studentId}
-            neighbourId={current.neighbourId}
-            studentName={studentName(current.studentId)}
-            neighbourName={studentName(current.neighbourId)}
-            planUsage={usageRecords.planUsage}
-            origins={usageOrigins}
-            onSetConfirmed={usageRecords.setUsageConfirmed}
-            media={photoMedia([current.studentId, current.neighbourId])}
-          />
-        );
-      case 'templates':
-        return (
-          <FolderPanel
-            icon={ENTITY_ICONS.template}
-            title={t('library.templates')}
-            meta={[
-              {
-                icon: ENTITY_ICONS.template,
-                label: t('library.templatesCount', {
-                  count: templates.length,
-                }),
-              },
-            ]}
-            hint={t('library.templatesHint')}
-          />
-        );
-      case 'presets':
-        return (
-          <FolderPanel
-            icon={ENTITY_ICONS.preset}
-            title={t('library.presets')}
-            meta={[
-              {
-                icon: ENTITY_ICONS.preset,
-                label: t('library.presetsCount', {
-                  count: presets.recipes.length,
-                }),
-              },
-            ]}
-            hint={t('library.presetsHint')}
-          />
-        );
-      case 'preset': {
-        const preset = presetOf(current.presetId);
-        if (!preset) return null;
-        const name = presetLabel(preset, t);
-        return (
-          <PresetPanel
-            key={preset.id}
-            preset={preset}
-            takenNames={presets.recipes
-              .map((recipe) => presetLabel(recipe, t))
-              .filter((other) => other !== name)}
-            onRename={async (next) => {
-              const step = ownPresetStep(preset.id);
-              if (await updateMixPreset(preset.id, { name: next })) {
-                recordStep(step);
-                return null;
-              }
-              showToast('error', 'toast:mixPresets.saveFailed');
-              return null;
-            }}
-            onSaveFile={() =>
-              void shareFiles.savePresetFile({
-                name,
-                weights: fullRecipeWeights(preset.weights),
-              })
-            }
-            onChangeWeights={(weights) => {
-              const step = isEditableBuiltin(preset.builtin)
-                ? overrideStep(preset.builtin)
-                : ownPresetStep(preset.id);
-              const written = isEditableBuiltin(preset.builtin)
-                ? setMixPresetOverride(preset.builtin, weights)
-                : updateMixPreset(preset.id, { weights });
-              void written.then((ok) => {
-                if (ok) recordStep(step);
-                else showToast('error', 'toast:mixPresets.saveFailed');
-              });
-            }}
-            onDelete={() => void removeEntry(current)}
-            onRestore={() => void restorePreset(preset)}
-            renameRequest={renameRequestCount}
-          />
-        );
-      }
-      case 'template': {
-        const template = templates.find(
-          (entry) => entry.id === current.templateId,
-        );
-        if (!template) return null;
-        return (
-          <TemplatePanel
-            key={template.id}
-            template={template}
-            templates={templates}
-            onRename={async (name) => {
-              const step = templateStep(template.id);
-              const result = await actions.renameTemplate(template.id, name);
-              if (result.success) {
-                recordStep(step);
-                setTemplatesRevision((count) => count + 1);
-                return null;
-              }
-              return result.error === 'duplicate' ? 'taken' : null;
-            }}
-            onSaveFile={() => void shareFiles.saveTemplateFile(template)}
-            onDelete={() => void removeEntry(current)}
-            renameRequest={renameRequestCount}
-          />
-        );
-      }
-      default:
-        return null;
-    }
-  })();
+  const inspector = (
+    <LibraryInspector
+      current={current}
+      classes={library.classes}
+      classLibrary={classLibrary}
+      templates={templates}
+      presets={presets.recipes}
+      usageRecords={usageRecords}
+      usageOrigins={usageOrigins}
+      renameRequest={renameRequestCount}
+      templateRequest={requestCountFor('template')}
+      actions={{
+        commitClassMetadata,
+        requestDelete,
+        renameRoom,
+        saveRoomAsTemplate,
+        requestRemoval,
+        removeEntry,
+        roomRemovalHint,
+        renamePlan,
+        movePlan,
+        edit,
+        mixFits,
+        renamePreset,
+        savePresetFile: shareFiles.savePresetFile,
+        changePresetWeights,
+        restorePreset,
+        renameTemplate,
+        saveTemplateFile: shareFiles.saveTemplateFile,
+      }}
+    />
+  );
 
   return (
     <AppShell
