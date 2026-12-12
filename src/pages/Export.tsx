@@ -22,39 +22,28 @@ import {
   primaryButtonClass,
   toIsoDate,
 } from '@/utils';
-import type { DataFamily, NameDisplayMode } from '@/utils';
 import { BADGE_FAMILY_ORDER, getClassBadges } from '@/utils/ui/seatBadges';
 import { showToast, TOAST_MESSAGES } from '@/utils/ui/toast';
-import {
-  isChunkLoadError,
-  reportChunkLoadFailure,
-} from '@/utils/performance/chunkLoad';
 import { FEATURE_TYPES, type FeatureVisibilityFlags } from '@/utils/ui';
 import {
   useSeatingPlanState,
   useSeatingPlanActions,
 } from '@/contexts/SeatingPlanContext';
-import {
-  renderCircleSvg,
-  renderNoteListSvgPages,
-  renderTableCardSvgPages,
-  renderSceneSvg,
-  preloadRenderer,
-} from '@/services/export/sceneRenderer';
+import { preloadRenderer } from '@/services/export/sceneRenderer';
 import { buildNoteListEntries, type NoteListOrder } from '@/utils/ui/noteList';
 import type { NoteListInput } from '@/components/scene/NoteListSheet';
 import {
   substituteHeaderLines,
   substituteRenderOptions,
-  type SheetNotes,
   type SubstituteArrangement,
 } from '@/utils/ui/substituteSheet';
-import type { ExportClassMetadata } from '@/services/export/sceneRenderer';
-import { buildPhotoDataUrlMap } from '@/services/export/pdfExportFunctions';
 import { useTableCardSheet } from '@/hooks/export/useTableCardSheet';
 import { useExportSheetSettings } from '@/hooks/export/useExportSheetSettings';
+import {
+  useSheetPreview,
+  type SheetContent,
+} from '@/hooks/export/useSheetPreview';
 import TableCardsInspector from '@/components/SeatingPlanGenerator/TableCardsInspector';
-import type { Student } from '@/types';
 import type { CircleLayout, SeatingMode } from '@/types/Circle';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { isAnyDialogOpen } from '@/hooks/ui/useDialogLayer';
@@ -64,7 +53,6 @@ import Seo from '@/components/Seo';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { useBackToWorkspace } from '@/hooks/useReturnToApp';
-import { buildPreviewDocument } from '@/services/export/previewDocument';
 import AppShell from '@/components/shell/AppShell';
 import InspectorPortal from '@/components/shell/InspectorPortal';
 import {
@@ -80,25 +68,6 @@ import ExportSheetInspector from '@/components/SeatingPlanGenerator/ExportSheetI
 import { usePlanStateMeta } from '@/components/SeatingPlanGenerator/views/PlanInspectorParts';
 import SmartSidebar from '@/components/ui/panels/SmartSidebar';
 import { useInspector } from '@/contexts/InspectorContext';
-
-/**
- * What the plan's or the circle's sheet carries besides the arrangement — the
- * ordinary sheet's switches, or the substitute's sheet's fixed set (decision
- * 0034). The preview, the PDF and the images read this one object.
- */
-type SheetContent = {
-  showSpecialNeeds: boolean;
-  showGenderColors: boolean;
-  showLegend: boolean;
-  showConnections: boolean;
-  nameDisplay: NameDisplayMode;
-  showPhotos: boolean;
-  classMetadata?: ExportClassMetadata;
-  hiddenBadgeFamilies?: readonly DataFamily[];
-  metadataLines?: readonly string[];
-  dateLabel?: string;
-  notes?: SheetNotes;
-};
 
 const PORTRAIT_PAGE_RATIO = 817 / 1148;
 const LANDSCAPE_PAGE_RATIO = 1148 / 817;
@@ -198,11 +167,6 @@ export default function Export() {
     lastPlanNameRef.current = planNameForTitle;
     setTitle((current) => (current === previous ? planNameForTitle : current));
   }, [planNameForTitle]);
-  // One SVG document per page: the plan and the circle are one page, the
-  // note list may run to several.
-  const [previewPages, setPreviewPages] = useState<string[]>([]);
-  const previewSvg = previewPages[0] ?? '';
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   // Opened from the circle, the sheet shows the circle — where there is one
   // to show; opened from the class layer, the note list. The toolbar
   // switches as before.
@@ -504,19 +468,33 @@ export default function Export() {
     };
   }, [activeOrientation]);
 
-  const cardPreviewFontCss =
-    previewMode === 'cards' ? cardSheet.previewFontCss : '';
-  const previewDocument = useMemo(
-    () =>
-      buildPreviewDocument({
-        orientation: activeOrientation,
-        pages: previewPages,
-        lang: metadata.lang,
-        title: t('export.printDocumentTitle'),
-        extraFontCss: cardPreviewFontCss,
-      }),
-    [activeOrientation, previewPages, metadata.lang, t, cardPreviewFontCss],
-  );
+  const { previewPages, isGenerating, iframeRef } = useSheetPreview({
+    previewMode,
+    sheetArrangement,
+    circleLayout,
+    seating,
+    classroomScene,
+    sheetTitle,
+    sheetContent,
+    students,
+    effectiveVisibility,
+    circleOrientation,
+    tableOrientation,
+    flipView,
+    frameOnTables,
+    noteListInput,
+    noteListSettings,
+    cardInput,
+    cardsShowPhoto,
+    document: {
+      orientation: activeOrientation,
+      lang: metadata.lang,
+      title: t('export.printDocumentTitle'),
+      extraFontCss: previewMode === 'cards' ? cardSheet.previewFontCss : '',
+    },
+  });
+  // The sheet's first page, which the images and a one-page PDF take.
+  const previewSvg = previewPages[0] ?? '';
 
   const ensureCircleLayout = useCallback(async () => {
     if (circleLayout) {
@@ -604,150 +582,6 @@ export default function Export() {
     [ensureCircleLayout],
   );
 
-  const [isGenerating, setIsGenerating] = useState(true);
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const updatePreview = async () => {
-      setIsGenerating(true);
-      // Yield to main thread to allow UI updates (loading state) to render
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      if (isCancelled) return;
-
-      try {
-        if (previewMode === 'cards') {
-          // Drawn once the font is measured; until then the sheet waits.
-          if (!cardInput) return;
-          const pages = await renderTableCardSvgPages({
-            ...cardInput,
-            photoDataUrls: cardsShowPhoto
-              ? await buildPhotoDataUrlMap(students)
-              : undefined,
-          });
-          if (!isCancelled) {
-            setPreviewPages(pages);
-            setIsGenerating(false);
-          }
-          return;
-        }
-
-        if (previewMode === 'list') {
-          const pages = await renderNoteListSvgPages({
-            ...noteListInput,
-            photoDataUrls: noteListSettings.showPhotos
-              ? await buildPhotoDataUrlMap(students)
-              : undefined,
-          });
-          if (!isCancelled) {
-            setPreviewPages(pages);
-            setIsGenerating(false);
-          }
-          return;
-        }
-
-        if (sheetArrangement === 'circle' && circleLayout) {
-          const circlePhotoUrls = await buildPhotoDataUrlMap(
-            circleLayout.students
-              .map((entry) => entry.student)
-              .filter((student): student is Student => Boolean(student)),
-          );
-          const svg = await renderCircleSvg(circleLayout, sheetTitle, {
-            showSpecialNeeds: sheetContent.showSpecialNeeds,
-            showConnections: sheetContent.showConnections,
-            orientation: circleOrientation,
-            nameDisplay: sheetContent.nameDisplay,
-            classMetadata: sheetContent.classMetadata,
-            photoDataUrls: circlePhotoUrls,
-            photoDisplayMode: sheetContent.showPhotos ? 'all' : 'off',
-            showLegend: sheetContent.showLegend,
-            showGenderColors: sheetContent.showGenderColors,
-            hiddenBadgeFamilies: sheetContent.hiddenBadgeFamilies,
-            metadataLines: sheetContent.metadataLines,
-            dateLabel: sheetContent.dateLabel,
-            notes: sheetContent.notes,
-          });
-          if (!isCancelled) {
-            setPreviewPages([svg]);
-            setIsGenerating(false);
-          }
-          return;
-        }
-
-        const photoDataUrls = await buildPhotoDataUrlMap(students);
-        const svg = await renderSceneSvg(classroomScene, seating, sheetTitle, {
-          allStudents: students,
-          photoDataUrls,
-          showSpecialNeeds: sheetContent.showSpecialNeeds,
-          featureVisibility: effectiveVisibility,
-          lockSeatLabelOrientation: true,
-          orientation: tableOrientation,
-          flipped: flipView,
-          frameOnTables,
-          nameDisplay: sheetContent.nameDisplay,
-          photoDisplayMode: sheetContent.showPhotos ? 'all' : 'off',
-          showLegend: sheetContent.showLegend,
-          showGenderColors: sheetContent.showGenderColors,
-          classMetadata: sheetContent.classMetadata,
-          hiddenBadgeFamilies: sheetContent.hiddenBadgeFamilies,
-          metadataLines: sheetContent.metadataLines,
-          dateLabel: sheetContent.dateLabel,
-          notes: sheetContent.notes,
-        });
-        if (!isCancelled) {
-          setPreviewPages([svg]);
-          setIsGenerating(false);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          logError(
-            'Export preview rendering failed',
-            { error, previewMode },
-            'ExportPage',
-          );
-          // The renderer is fetched on demand; offline, without a service
-          // worker, the sheet would stay blank without a word.
-          if (isChunkLoadError(error)) {
-            reportChunkLoadFailure(error, 'ExportPage');
-          }
-          setIsGenerating(false);
-        }
-      }
-    };
-
-    // Debounce the update to avoid blocking on rapid changes
-    const timeoutId = window.setTimeout(updatePreview, 100);
-
-    return () => {
-      isCancelled = true;
-      window.clearTimeout(timeoutId);
-    };
-  }, [
-    previewMode,
-    sheetArrangement,
-    circleLayout,
-    seating,
-    classroomScene,
-    sheetTitle,
-    sheetContent,
-    students,
-    effectiveVisibility,
-    circleOrientation,
-    tableOrientation,
-    flipView,
-    frameOnTables,
-    noteListInput,
-    noteListSettings.showPhotos,
-    cardInput,
-    cardsShowPhoto,
-  ]);
-
-  useEffect(() => {
-    if (iframeRef.current) {
-      iframeRef.current.srcdoc = previewDocument;
-    }
-  }, [previewDocument]);
   const recordUsage = usePlanUsagePrompt(activeClass.id);
 
   // A plan that gets printed or exported leaves the app for real classroom use,
