@@ -1,7 +1,7 @@
 # Worker Protocol
 
-> **Status:** current · **Last reviewed:** 2026-10-19 · **Source of truth:**
-> `src/workers/`, `src/utils/data/csvUtils.ts`
+> **Status:** current · **Last reviewed:** 2026-12-12 · **Source of truth:**
+> `src/workers/`, `src/utils/csv/csvRecords.ts`
 
 Klassenplan runs two kinds of web workers: a long-lived **algorithm worker**
 that answers many requests, and a short-lived **CSV worker** that parses one
@@ -83,7 +83,7 @@ never talks to the worker directly.
 
 ## CSV worker
 
-- **One worker per parse.** `parseWithWorker` in `csvUtils.ts` creates
+- **One worker per parse.** `parseWithWorker` in `csvRecords.ts` creates
   `csvParser.worker.ts` for files of 40 KB or more, when module workers are
   available (probed once; Chrome before version 125 is excluded).
 - **Messages.** Request `{ type: 'parse', payload: { file, previewRows?, encoding? } }`;

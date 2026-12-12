@@ -7,7 +7,7 @@ import { stripCsvPreamble } from '@/utils/csv/csvPreamble';
 /**
  * One worker instance handles exactly one parse and closes afterwards, so no
  * request ids are needed. Cancellation is done by terminating the worker from
- * the client — see `parseWithWorker` in `utils/data/csvUtils`.
+ * the client — see `parseWithWorker` in `utils/csv/csvRecords`.
  */
 type CsvWorkerRequest = {
   type: 'parse';
