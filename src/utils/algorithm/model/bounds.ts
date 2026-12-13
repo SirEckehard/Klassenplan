@@ -242,3 +242,138 @@ export function fewestPairsTogether(
   }
   return pairs;
 }
+
+/** The most seats of one unit `mostApartCredits` tries every choice of. */
+const LARGEST_SEARCHED_UNIT = 12;
+
+/**
+ * The best credits students who should sit apart from each other — the
+ * restless, those who lose concentration — can get at once, highest first:
+ * each one's credit is 1 less the weight of the closest relation to another
+ * of them. The seats fall into units, the seats bound by table relations — a
+ * table group with the desks pushed onto it in a row — and within a unit
+ * every choice of seats is tried, the best total for each number of students
+ * kept; then the students are spread over the units for the best total of
+ * all. Relations between units (beside, ahead, behind) are left out, so the
+ * credits may be higher than a room with no aisle allows — never lower than
+ * what a plan can reach. A unit too large to try every choice in counts its
+ * students as apart.
+ *
+ * @param units - Per unit the weights between its seats (symmetric, 0 for no relation)
+ * @param count - How many such students are seated
+ */
+export function mostApartCredits(
+  units: ReadonlyArray<ReadonlyArray<readonly number[]>>,
+  count: number,
+): number[] {
+  // One to a unit, each sits apart.
+  if (count <= units.length) return new Array<number>(count).fill(1);
+  // Per unit and number of students: the best total and its credits.
+  const options = units.map((weights) => {
+    const n = weights.length;
+    const most = Math.min(n, count);
+    const best: Array<{ total: number; credits: number[] }> = [
+      { total: 0, credits: [] },
+    ];
+    if (n > LARGEST_SEARCHED_UNIT) {
+      for (let k = 1; k <= most; k++) {
+        best.push({ total: k, credits: new Array<number>(k).fill(1) });
+      }
+      return best;
+    }
+    for (let mask = 1; mask < 1 << n; mask++) {
+      const members: number[] = [];
+      for (let seat = 0; seat < n; seat++) {
+        if (mask & (1 << seat)) members.push(seat);
+      }
+      if (members.length > most) continue;
+      const credits = members.map(
+        (seat) =>
+          1 -
+          Math.max(
+            0,
+            ...members.map((other) =>
+              other === seat ? 0 : weights[seat]![other]!,
+            ),
+          ),
+      );
+      const total = credits.reduce((sum, credit) => sum + credit, 0);
+      const known = best[members.length];
+      if (!known || known.total < total - 1e-12) {
+        best[members.length] = { total, credits };
+      }
+    }
+    return best;
+  });
+
+  // Spread the students over the units: the best total for every number
+  // placed so far, and per unit how many it took.
+  let totals = new Array<number>(count + 1).fill(-Infinity);
+  totals[0] = 0;
+  const took: Int32Array[] = [];
+  for (const option of options) {
+    const next = new Array<number>(count + 1).fill(-Infinity);
+    const choice = new Int32Array(count + 1).fill(-1);
+    for (let placed = 0; placed <= count; placed++) {
+      if (totals[placed] === -Infinity) continue;
+      option.forEach(({ total }, k) => {
+        const reach = placed + k;
+        if (reach > count) return;
+        if (totals[placed]! + total > next[reach]!) {
+          next[reach] = totals[placed]! + total;
+          choice[reach] = k;
+        }
+      });
+    }
+    took.push(choice);
+    totals = next;
+  }
+
+  let placed = count;
+  while (placed > 0 && totals[placed] === -Infinity) placed -= 1;
+  const credits: number[] = [];
+  for (let unit = options.length - 1; unit >= 0; unit--) {
+    const k = took[unit]![placed]!;
+    if (k <= 0) continue;
+    credits.push(...options[unit]![k]!.credits);
+    placed -= k;
+  }
+  return credits.sort((a, b) => b - a);
+}
+
+/**
+ * The best closeness `needing` students can have to the nearest of `helpers`
+ * students, highest first, `needing` entries: a helper reaches the seats
+ * close to its own, each by its relation's weight, and a student counts the
+ * closest helper alone. Each helper is given the seat that offers the most at
+ * every rank, and two helpers never share a student — so the bound is reached
+ * where helpers can sit apart on such seats, and never lower than what a plan
+ * can reach.
+ *
+ * @param offers - Per seat the weights of the close relations to the seats around it
+ * @param helpers - How many helpers are seated
+ * @param needing - How many students needing one are seated
+ */
+export function closestHelpCredits(
+  offers: ReadonlyArray<readonly number[]>,
+  helpers: number,
+  needing: number,
+): number[] {
+  const best: number[] = [];
+  for (const offer of offers) {
+    [...offer]
+      .sort((a, b) => b - a)
+      .forEach((weight, rank) => {
+        best[rank] = Math.max(best[rank] ?? 0, weight);
+      });
+  }
+  const credits: number[] = [];
+  for (const weight of best) {
+    for (let helper = 0; helper < helpers; helper++) {
+      if (credits.length === needing) break;
+      credits.push(weight);
+    }
+  }
+  while (credits.length < needing) credits.push(0);
+  return credits;
+}

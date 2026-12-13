@@ -29,7 +29,13 @@ import {
   GENDER_COUNT,
   type SeatPlace,
 } from './criteria';
-import { fewestPairsTogether, maxMatching, mostBalancedUnits } from './bounds';
+import {
+  closestHelpCredits,
+  fewestPairsTogether,
+  maxMatching,
+  mostApartCredits,
+  mostBalancedUnits,
+} from './bounds';
 import { frontRowsOf, toleratesRowBehind } from './frontPool';
 import {
   strongSpeakerCloseness,
@@ -109,6 +115,64 @@ const closestTo = (
     closest = Math.max(closest, relationWeight(relation.kind));
   }
   return closest;
+};
+
+/**
+ * Adds the cases of a criterion whose best credits the class and the room cap
+ * (`bounds`, highest first): the credits the plan reached, highest first, each
+ * against the bound at its rank. A rank the bound leaves at 0 is no case —
+ * nothing could meet it — and every seat keeps its own credit, `raw`, for the
+ * highlights.
+ */
+const addAgainstBounds = (
+  collector: CaseCollector,
+  reached: Array<[credit: number, raw: number, seat: number]>,
+  bounds: readonly number[],
+) => {
+  reached.sort((a, b) => b[0] - a[0]);
+  reached.forEach(([credit, raw, seat], rank) => {
+    const bound = bounds[rank] ?? 0;
+    if (bound > 1e-9) collector.add(credit / bound, []);
+    collector.mark(raw, [seat]);
+  });
+};
+
+/**
+ * The units of seats bound by table relations — a table group with the desks
+ * pushed onto it in a row — among the seats of tables in the mix, empty ones
+ * too, since a student may move there; each as the weights between its seats
+ * (`mostApartCredits`).
+ */
+const unitsInMix = (context: ModelContext): number[][][] => {
+  const { layout } = context;
+  const size = layout.size;
+  const unitOf = new Int32Array(size).fill(-1);
+  const units: number[][] = [];
+  for (let start = 0; start < size; start++) {
+    if (!isSeatInMix(context, start) || unitOf[start]! >= 0) continue;
+    const seats = [start];
+    unitOf[start] = units.length;
+    for (let head = 0; head < seats.length; head++) {
+      for (const relation of layout.relations[seats[head]!]!) {
+        const other = relation.seat;
+        if (!isTableKind(relation.kind) || !isSeatInMix(context, other)) {
+          continue;
+        }
+        if (unitOf[other]! >= 0) continue;
+        unitOf[other] = units.length;
+        seats.push(other);
+      }
+    }
+    units.push(seats);
+  }
+  return units.map((seats) =>
+    seats.map((a) =>
+      seats.map((b) => {
+        const kind = a === b ? -1 : layout.kindBetween[a * size + b]!;
+        return kind >= 0 ? relationWeight(kind) : 0;
+      }),
+    ),
+  );
 };
 
 /** Whether a seat belongs to a table in the mix. */
@@ -223,6 +287,13 @@ export function evaluateCriteria(
   const doorSeats = new CaseCollector(true);
   const language = new CaseCollector();
   const leftHanders = new CaseCollector();
+  // Credits counted against what the class and the room allow, after the
+  // walk: restless, concentration and language by rank (`addAgainstBounds`),
+  // body height by the seats at the front and at the back.
+  const restlessReached: Array<[number, number, number]> = [];
+  const concentrationReached: Array<[number, number, number]> = [];
+  const languageReached: Array<[number, number, number]> = [];
+  const heightReached = { small: 0, tall: 0, smallMet: 0, tallMet: 0 };
   // Students needing the seats beside them free, with whether they are.
   const freeNeighbours: Array<[seat: number, free: boolean]> = [];
 
@@ -264,16 +335,14 @@ export function evaluateCriteria(
       ]);
     }
     if (fact.restless) {
-      restless.add(
-        1 - closestTo(context, occupants, seat, (o) => facts[o]!.restless),
-        [seat],
-      );
+      const credit =
+        1 - closestTo(context, occupants, seat, (o) => facts[o]!.restless);
+      restlessReached.push([credit, credit, seat]);
     }
     if (fact.concentration) {
-      concentration.add(
-        1 - closestTo(context, occupants, seat, (o) => facts[o]!.concentration),
-        [seat],
-      );
+      const credit =
+        1 - closestTo(context, occupants, seat, (o) => facts[o]!.concentration);
+      concentrationReached.push([credit, credit, seat]);
       nearRestless.add(
         1 - closestTo(context, occupants, seat, (o) => facts[o]!.restless),
         [seat],
@@ -296,8 +365,13 @@ export function evaluateCriteria(
         seat,
       ]);
     }
-    if (fact.height === 'small') height.add(place.depth > 0.5 ? 1 : 0, [seat]);
-    if (fact.height === 'tall') height.add(place.depth < 0.5 ? 1 : 0, [seat]);
+    if (fact.height) {
+      const met =
+        fact.height === 'small' ? place.depth > 0.5 : place.depth < 0.5;
+      heightReached[fact.height] += 1;
+      if (met) heightReached[`${fact.height}Met`] += 1;
+      height.mark(met ? 1 : 0, [seat]);
+    }
     if (fact.prefersWindow && place.window !== null) {
       windowSeats.add(windowCredit(place.window), [seat]);
     }
@@ -305,11 +379,62 @@ export function evaluateCriteria(
       doorSeats.add(doorCredit(place.door), [seat]);
     }
     if (fact.languageNeedsSupport && languageReach > 0) {
-      language.add(
-        strongSpeakerCloseness(context, occupants, seat) / languageReach,
-        [seat],
+      const closeness = strongSpeakerCloseness(context, occupants, seat);
+      languageReached.push([closeness, closeness / languageReach, seat]);
+    }
+  }
+
+  // The restless and those who lose concentration, against the best spread
+  // over the tables: more of them than tables must share one.
+  if (restlessReached.length > 0 || concentrationReached.length > 0) {
+    const units = unitsInMix(context);
+    addAgainstBounds(
+      restless,
+      restlessReached,
+      mostApartCredits(units, restlessReached.length),
+    );
+    addAgainstBounds(
+      concentration,
+      concentrationReached,
+      mostApartCredits(units, concentrationReached.length),
+    );
+  }
+
+  // Language support, against how close the strong speakers can come to the
+  // students needing it: one strong speaker has only so many seats near.
+  if (languageReached.length > 0) {
+    const offers: number[][] = [];
+    for (let seat = 0; seat < size; seat++) {
+      if (!isSeatInMix(context, seat)) continue;
+      offers.push(
+        layout.relations[seat]!.filter(
+          (relation) =>
+            isCloseKind(relation.kind) && isSeatInMix(context, relation.seat),
+        ).map((relation) => relationWeight(relation.kind)),
       );
     }
+    const strong = countSeated((fact) => fact.languageStrong);
+    addAgainstBounds(
+      language,
+      languageReached,
+      closestHelpCredits(offers, strong, languageReached.length),
+    );
+  }
+
+  // Body height, against the seats the room has in front and at the back.
+  if (heightReached.small + heightReached.tall > 0) {
+    let front = 0;
+    let back = 0;
+    for (let seat = 0; seat < size; seat++) {
+      if (!isSeatInMix(context, seat)) continue;
+      const depth = context.places[seat]!.depth;
+      if (depth > 0.5) front += 1;
+      else if (depth < 0.5) back += 1;
+    }
+    const possible =
+      Math.min(heightReached.small, front) + Math.min(heightReached.tall, back);
+    const met = heightReached.smallMet + heightReached.tallMet;
+    for (let k = 0; k < possible; k++) height.add(k < met ? 1 : 0, []);
   }
 
   // Free seats beside, against what the room allows: a student is free at a
@@ -441,6 +566,12 @@ export function evaluateCriteria(
   // Who can sit as a pair: two students at one table group, or at a join.
   const pairs: Array<[number, number]> = [];
   const roles = new CaseCollector();
+  // Per role how many students have it and at how many tables it sits.
+  const roleStudents = new Map<string, number>();
+  const roleTables = new Map<string, number>();
+  const groupsInMix = layout.groups.filter((seats) =>
+    seats.some((seat) => isSeatInMix(context, seat)),
+  ).length;
 
   for (let group = 0; group < layout.groups.length; group++) {
     const seats = layout.groups[group]!.filter((seat) => occupants[seat]! >= 0);
@@ -474,9 +605,22 @@ export function evaluateCriteria(
         const role = facts[occupants[seat]!]!.role!;
         seen.set(role, (seen.get(role) ?? 0) + 1);
       }
+      for (const [role, count] of seen) {
+        roleStudents.set(role, (roleStudents.get(role) ?? 0) + count);
+        roleTables.set(role, (roleTables.get(role) ?? 0) + 1);
+      }
       const balanced = [...seen.values()].every((count) => count <= 1);
-      roles.add(balanced ? 1 : 0, roleSeats);
+      roles.mark(balanced ? 1 : 0, roleSeats);
     }
+  }
+  // Social roles, as the mixing weighs them: every further student of a role
+  // at a table costs alike, so a role spreads over as many tables as it can —
+  // one case per student up to the tables there are, met where the role sits
+  // at one more table. Students beyond the tables must share one.
+  for (const [role, students] of roleStudents) {
+    const possible = Math.min(students, groupsInMix);
+    const met = roleTables.get(role) ?? 0;
+    for (let k = 0; k < possible; k++) roles.add(k < met ? 1 : 0, []);
   }
   for (const [a, b] of layout.joins) {
     const i = occupants[a]!;

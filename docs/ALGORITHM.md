@@ -1,6 +1,6 @@
 # Algorithm Documentation
 
-> **Status:** current · **Last reviewed:** 2026-11-26
+> **Status:** current · **Last reviewed:** 2026-12-13
 
 This document describes the algorithms used in the Klassenplan seating generator.
 
@@ -261,6 +261,28 @@ plan the mixing could not improve on that criterion:
   students wanting a window, a seat as near as the third-nearest seat of the
   tables in the mix — or up to `ADJACENT_GAP` farther — is met, the farthest
   seat of the room not at all, and linear between.
+- Language support counts against how close the strong speakers can come:
+  one strong speaker at a double desk reaches one student needing support,
+  at a table of four the seats round it. The credits a plan reached, highest
+  first, are each read against the best the room and the strong speakers
+  allow at that rank (`closestHelpCredits`); strong speakers without such a
+  student beside them are no case.
+- Restless students and those who lose concentration count against the best
+  spread over the tables: with more of them than tables, some must share
+  one, and the best seats at it are full credit (`mostApartCredits`, every
+  choice of seats tried per table group). Beside, ahead and behind between
+  tables are left out of that bound, so in a room with no aisles a very
+  restless class can still read below 100 %.
+- Body height counts against the seats in the front half for small students
+  and in the back half for tall ones.
+- Social roles count as the mixing weighs them, where every further student
+  of a role at a table costs alike: a role is met at as many tables as it
+  could sit at — as many as it has students, at most the tables there are.
+  Four leaders at three desks read 100 % however the fourth is placed.
+- These bounds take every seat of the tables in the mix, empty ones too: a
+  small student can be moved to an empty seat at the front by hand. Where the
+  mixing leaves such a seat empty to spread the class evenly, its plan can
+  read a little below 100 %.
 - A wish the wished classmate answers with a distance wish is the distance
   wish's case while distance wishes count.
 - A plan is no repetition of itself: when it is the newest mix, that mix is no

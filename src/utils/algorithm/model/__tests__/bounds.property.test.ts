@@ -8,7 +8,13 @@
  */
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { fewestPairsTogether, maxMatching, mostBalancedUnits } from '../bounds';
+import {
+  closestHelpCredits,
+  fewestPairsTogether,
+  maxMatching,
+  mostApartCredits,
+  mostBalancedUnits,
+} from '../bounds';
 
 const RUNS = { numRuns: 200 };
 
@@ -148,5 +154,186 @@ describe('fewestPairsTogether', () => {
 
   it('leaves two pairs of a table of six spread over four tables', () => {
     expect(fewestPairsTogether(6, [6, 6, 6, 6])).toBe(2);
+  });
+});
+
+/** The relation weights a pair of seats can have, 0 for none. */
+const weightArb = fc.constantFrom(0, 0.3, 0.4, 0.5, 0.8, 1);
+
+/** Units of up to four seats, at most eight in all, with symmetric weights. */
+const apartUnitsArb = fc
+  .array(fc.integer({ min: 1, max: 4 }), { minLength: 1, maxLength: 3 })
+  .chain((sizes) =>
+    fc.tuple(
+      ...sizes.map((n) =>
+        fc
+          .array(weightArb, {
+            minLength: (n * (n - 1)) / 2,
+            maxLength: (n * (n - 1)) / 2,
+          })
+          .map((pairs) => {
+            const weights = Array.from({ length: n }, () =>
+              new Array<number>(n).fill(0),
+            );
+            let next = 0;
+            for (let a = 0; a < n; a++) {
+              for (let b = a + 1; b < n; b++) {
+                weights[a]![b] = weights[b]![a] = pairs[next++]!;
+              }
+            }
+            return weights;
+          }),
+      ),
+    ),
+  );
+
+/** The best total of `count` students apart, by trying every choice of seats. */
+const apartBySearch = (units: number[][][], count: number): number => {
+  const seats = units.flatMap((weights, unit) =>
+    weights.map((_, seat) => ({ unit, seat })),
+  );
+  let best = -Infinity;
+  for (let mask = 0; mask < 1 << seats.length; mask++) {
+    const chosen = seats.filter((_, index) => mask & (1 << index));
+    if (chosen.length !== count) continue;
+    const total = chosen.reduce(
+      (sum, a) =>
+        sum +
+        1 -
+        Math.max(
+          0,
+          ...chosen.map((b) =>
+            a === b || a.unit !== b.unit ? 0 : units[a.unit]![a.seat]![b.seat]!,
+          ),
+        ),
+      0,
+    );
+    best = Math.max(best, total);
+  }
+  return best;
+};
+
+describe('mostApartCredits', () => {
+  it('spreads the students as well as a search through every choice', () => {
+    fc.assert(
+      fc.property(
+        apartUnitsArb.chain((units) =>
+          fc.record({
+            units: fc.constant(units),
+            count: fc.integer({
+              min: 0,
+              max: units.reduce((sum, weights) => sum + weights.length, 0),
+            }),
+          }),
+        ),
+        ({ units, count }) => {
+          const credits = mostApartCredits(units, count);
+          expect(credits).toHaveLength(count);
+          const total = credits.reduce((sum, credit) => sum + credit, 0);
+          expect(total).toBeCloseTo(apartBySearch(units, count), 9);
+        },
+      ),
+      RUNS,
+    );
+  });
+
+  it('pairs a third student at two tables of two', () => {
+    const desk = [
+      [0, 1],
+      [1, 0],
+    ];
+    expect(mostApartCredits([desk, desk], 3)).toEqual([1, 0, 0]);
+  });
+});
+
+/**
+ * Every seating of helpers and students needing one on a small room's seats,
+ * each giving the closeness of every student to the nearest helper, highest
+ * first.
+ */
+const helpBySearch = (
+  weights: number[][],
+  helpers: number,
+  needing: number,
+): number[][] => {
+  const n = weights.length;
+  const results: number[][] = [];
+  const place = (seat: number, roles: number[], h: number, w: number) => {
+    if (h === helpers && w === needing) {
+      results.push(
+        roles
+          .flatMap((role, at) =>
+            role === 2
+              ? [
+                  Math.max(
+                    0,
+                    ...roles.map((other, by) =>
+                      other === 1 ? weights[at]![by]! : 0,
+                    ),
+                  ),
+                ]
+              : [],
+          )
+          .sort((a, b) => b - a),
+      );
+      return;
+    }
+    if (seat === n) return;
+    place(seat + 1, [...roles, 0], h, w);
+    if (h < helpers) place(seat + 1, [...roles, 1], h + 1, w);
+    if (w < needing) place(seat + 1, [...roles, 2], h, w + 1);
+  };
+  place(0, [], 0, 0);
+  return results;
+};
+
+describe('closestHelpCredits', () => {
+  it('never falls below what any seating reaches, rank by rank', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 2, max: 6 }).chain((n) =>
+          fc.record({
+            weights: fc
+              .array(weightArb, {
+                minLength: (n * (n - 1)) / 2,
+                maxLength: (n * (n - 1)) / 2,
+              })
+              .map((pairs) => {
+                const weights = Array.from({ length: n }, () =>
+                  new Array<number>(n).fill(0),
+                );
+                let next = 0;
+                for (let a = 0; a < n; a++) {
+                  for (let b = a + 1; b < n; b++) {
+                    weights[a]![b] = weights[b]![a] = pairs[next++]!;
+                  }
+                }
+                return weights;
+              }),
+            helpers: fc.integer({ min: 0, max: 2 }),
+            needing: fc.integer({ min: 1, max: 3 }),
+          }),
+        ),
+        ({ weights, helpers, needing }) => {
+          fc.pre(helpers + needing <= weights.length);
+          const offers = weights.map((row, seat) =>
+            row.filter((weight, other) => other !== seat && weight > 0),
+          );
+          const bounds = closestHelpCredits(offers, helpers, needing);
+          expect(bounds).toHaveLength(needing);
+          for (const reached of helpBySearch(weights, helpers, needing)) {
+            reached.forEach((credit, rank) => {
+              expect(credit).toBeLessThanOrEqual(bounds[rank]! + 1e-12);
+            });
+          }
+        },
+      ),
+      RUNS,
+    );
+  });
+
+  it('gives one strong speaker at a double desk one partner to reach', () => {
+    const desk = [[1], [1]];
+    expect(closestHelpCredits([...desk, ...desk], 1, 3)).toEqual([1, 0, 0]);
   });
 });

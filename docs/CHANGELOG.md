@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Improved
+
+- "Language support", "Restlessness", "Distractibility", "Height" and "Social roles" read 100 % once a plan is as good as the class allows
+
 ## [3.5.1] - 2026-12-11
 
 ### Improved

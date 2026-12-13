@@ -706,10 +706,14 @@ describe('seatingStatistics', () => {
   });
 
   describe('tables pushed together', () => {
-    /** A desk and a desk turned against its side: one group of four. */
+    /**
+     * A desk and a desk turned against its side: one group of four, and a
+     * desk apart, so two students could sit apart.
+     */
     const L_ISLAND = room([
       table(300, 100),
       { ...table(392.5, 62.5), rotation: 90 },
+      table(300, 400),
     ]);
     const DESKS_APART = room([table(300, 100), table(300, 400)]);
     const leader = (id: string) => student(id, { socialRole: 'leader' });
@@ -718,10 +722,7 @@ describe('seatingStatistics', () => {
       const settings = { distributeSocialRoles: 5 };
       const together = fulfilment(
         L_ISLAND,
-        [
-          [leader('a'), student('x')],
-          [leader('b'), student('y')],
-        ],
+        [[leader('a'), student('x')], [leader('b'), student('y')], []],
         settings,
       ).percentage('distributeSocialRoles');
       const apart = fulfilment(
@@ -733,7 +734,8 @@ describe('seatingStatistics', () => {
         settings,
       ).percentage('distributeSocialRoles');
 
-      expect(together).toBe(0);
+      // Two leaders and two tables, but the role sits at one of them.
+      expect(together).toBe(50);
       expect(apart).toBe(100);
     });
 
@@ -743,6 +745,7 @@ describe('seatingStatistics', () => {
         [
           [student('a', { restless: true }), null],
           [null, student('b', { restless: true })],
+          [],
         ],
         { avoidRestlessTogether: 5 },
       );
@@ -787,6 +790,111 @@ describe('seatingStatistics', () => {
         settings,
       ).percentage('preferWindowSeats');
       expect(farthest).toBe(0);
+    });
+  });
+
+  describe('what the class allows', () => {
+    const daz = (id: string) => student(id, { languageSkill: 'daz' });
+    const native = (id: string) => student(id, { languageSkill: 'native' });
+    const restless = (id: string) => student(id, { restless: true });
+    const small = (id: string) => student(id, { height: 'small' });
+    const leader = (id: string) => student(id, { socialRole: 'leader' });
+
+    it('leaves strong speakers without a student needing support out', () => {
+      const { percentage } = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [daz('d'), native('n1')],
+          [native('n2'), student('x')],
+          [native('n3'), student('y')],
+        ],
+        { preferLanguageMixing: 4 },
+      );
+      expect(percentage('preferLanguageMixing')).toBe(100);
+    });
+
+    it('counts language support against the seats one strong speaker reaches', () => {
+      const settings = { preferLanguageMixing: 4 };
+      const best = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [daz('d1'), native('n')],
+          [daz('d2'), student('x')],
+          [daz('d3'), student('y')],
+        ],
+        settings,
+      ).percentage('preferLanguageMixing');
+      const apart = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [native('n'), student('x')],
+          [daz('d1'), student('y')],
+          [daz('d2'), daz('d3')],
+        ],
+        settings,
+      ).percentage('preferLanguageMixing');
+      expect(best).toBe(100);
+      expect(apart).toBe(0);
+    });
+
+    it('counts restless students against the best spread over the desks', () => {
+      const settings = { avoidRestlessTogether: 5 };
+      const spread = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [restless('r1'), restless('r2')],
+          [restless('r3'), student('x')],
+          [restless('r4'), student('y')],
+        ],
+        settings,
+      ).percentage('avoidRestlessTogether');
+      const paired = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [restless('r1'), restless('r2')],
+          [restless('r3'), restless('r4')],
+          [student('x'), student('y')],
+        ],
+        settings,
+      ).percentage('avoidRestlessTogether');
+      expect(spread).toBe(100);
+      expect(paired).toBe(0);
+    });
+
+    it('counts small students against the seats at the front', () => {
+      const { percentage } = fulfilment(
+        DESK_BEHIND_DESK,
+        [
+          [small('s1'), small('s2')],
+          [small('s3'), student('x')],
+        ],
+        { preferFrontForSmallerStudents: 5 },
+      );
+      expect(percentage('preferFrontForSmallerStudents')).toBe(100);
+    });
+
+    it('counts a role against the tables there are, not its clusters', () => {
+      const settings = { distributeSocialRoles: 5 };
+      const spread = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [leader('l1'), leader('l2')],
+          [leader('l3'), student('x')],
+          [leader('l4'), student('y')],
+        ],
+        settings,
+      ).percentage('distributeSocialRoles');
+      const twoTables = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [leader('l1'), leader('l2')],
+          [leader('l3'), leader('l4')],
+          [student('x'), student('y')],
+        ],
+        settings,
+      ).percentage('distributeSocialRoles');
+      expect(spread).toBe(100);
+      expect(twoTables).toBeCloseTo(66.67, 1);
     });
   });
 

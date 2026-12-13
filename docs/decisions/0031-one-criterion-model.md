@@ -461,3 +461,55 @@ repetition either; the pairs of single desks are now parted, and read, as
 the double desks in their place are. Rooms without a join — the double desks above,
 all rooms of mixQuality — give the same plans for every seed, so the
 figures in [PERFORMANCE.md](../PERFORMANCE.md) stand.
+
+## Addendum of 2026-12-13: what the class allows for four more criteria
+
+The maintainer asked whether three strong speakers beside one student
+needing support pull "Sprachförderung" down. They do not — the strong
+speakers are no case — but the reverse did: one strong speaker and six
+students needing support read 17 % at double desks however the plan was
+mixed. A search with one criterion at "Sehr wichtig" over 26 students found
+four more criteria the class's make-up held below 100 %, while gender,
+tutoring, front seats, window and door already counted against what is
+possible.
+
+- **Language support** counts against how close the strong speakers can come
+  (`closestHelpCredits` in `model/bounds.ts`): each gets the seat that offers
+  the most at every rank, two never share a student. The credits a plan
+  reached, highest first, are each read against the bound at their rank; a
+  rank the bound leaves at 0 is no case.
+- **Restless students and those who lose concentration** count the same way
+  against the best spread over the units of seats bound by table relations
+  (`mostApartCredits`): within a unit every choice of seats is tried, then the
+  students are spread over the units. Beside, ahead and behind between units
+  are left out, so the bound is never below what a plan reaches, but a room
+  with no aisles and more restless students than tables can still read below
+  100 %.
+- **Body height** counts against the seats in the front half and the back
+  half.
+- **Social roles** count as the role term weighs them: every further student
+  of a role at a table costs alike, so concentrating a role and spreading it
+  cost the mixing the same. The old count of balanced tables read four
+  leaders at one of seven tables higher than two at each of three. A role is
+  now met at as many tables as it could sit at, at most the groups in the
+  mix.
+- The bounds take every seat of the tables in the mix, empty ones too, since
+  a student can be moved there by hand — the safe side: a bound too high
+  keeps the best plan a little below 100 %, never reads a plan that could be
+  better as 100 %. Where the mixing leaves a front seat empty to spread the
+  class evenly over the tables (`seatTargetsFor`), its plan can read a little
+  below 100 %.
+
+The mixing is unchanged, seed for seed; only the percentages and counts
+change. With one criterion at "Sehr wichtig", 26 students, six seeds:
+
+| Case                                    | 13 double desks | 7 tables of four |
+| --------------------------------------- | --------------: | ---------------: |
+| One strong speaker, six needing support |      17 → 100 % |       37 → 100 % |
+| 13 restless students                    |     100 → 100 % |       63 → 100 % |
+| 18 small students                       |      67 → 100 % | 81–89 → 88–100 % |
+| Ten leaders                             |     100 → 100 % |    62–71 → 100 % |
+| 18 restless students                    |            81 % |             73 % |
+
+Not counted against a bound yet: wishes for one popular classmate and
+repetition after many plans at group tables.
