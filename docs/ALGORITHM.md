@@ -112,7 +112,11 @@ table):
 | Linkshänder                   | penalty for a right-hander directly to a left-hander's left                             | the seat to the left           |
 
 Boys, girls and diverse students are three genders of their own; "not stated"
-counts for none. A criterion off costs nothing, and only one performance
+counts for none. At a table the first student of excess costs in full and
+every further one half (`furtherExcess`): a table brought into balance is
+worth more than two tables each one student closer, so two of the smaller
+gender sit together rather than one alone at each of two tables. A criterion
+off costs nothing, and only one performance
 criterion applies ([decision 0013](decisions/0013-one-performance-criterion.md)).
 
 ## How many students a table takes

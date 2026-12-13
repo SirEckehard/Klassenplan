@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Improved
 
+- At group tables, mixing balances genders better: two of the smaller group sit together instead of one alone among the others
 - "Language support", "Restlessness", "Distractibility", "Height", "Social roles", "Preferred Partners" and "Repetition" read 100 % once a plan is as good as the class allows
 
 ## [3.5.1] - 2026-12-11

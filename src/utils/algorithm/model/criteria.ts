@@ -467,6 +467,15 @@ export const genderExcess = (counts: readonly number[]): number => {
   return Math.max(0, largest - Math.ceil(known / 2));
 };
 
+/**
+ * What an excess costs a table, in students: the first in full, every one
+ * after it `furtherExcess`. Linear, the tables' excesses of a class add up to
+ * the same however the smaller gender is spread, and the mixing could not
+ * tell one girl at each of four tables from two at each of two.
+ */
+const genderExcessCost = (excess: number): number =>
+  excess > 0 ? 1 + CRITERION_WEIGHTS.gender.furtherExcess * (excess - 1) : 0;
+
 /** Role counts at a table, in the order the role terms read them. */
 export interface RoleCounts {
   mediator: number;
@@ -507,7 +516,9 @@ const genderMixTerm = (
     if (member.gender >= 0) counts[member.gender]!++;
   }
   return (
-    weights.gender * CRITERION_WEIGHTS.gender.tableExcess * genderExcess(counts)
+    weights.gender *
+    CRITERION_WEIGHTS.gender.tableExcess *
+    genderExcessCost(genderExcess(counts))
   );
 };
 

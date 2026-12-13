@@ -22,6 +22,11 @@ import { createRng } from '../rng';
 import { shuffleArray } from '../shuffle';
 import { neutralSettings } from '../../mixSettings';
 import { runMixSession } from '../seatingAlgorithm';
+import arrangeTables from '../autoArrange';
+import {
+  calculateSeatingStatistics,
+  getTopFulfilledCriteria,
+} from '../seatingStatistics';
 import { seatTargetsFor } from '../seatTargets';
 import { getSeatLayout, SEAT_RELATION_KINDS } from '../model/seatRelations';
 import {
@@ -452,5 +457,86 @@ describe('wish pairs and repetition (decision 0033)', () => {
         'partner',
       );
     }
+  });
+});
+
+describe('gender at group tables (decision 0031, addendum of 2026-12-13)', () => {
+  /** Seven tables of four as "Neu einrichten" sets them. */
+  const groups = room(arrangeTables('group4', 7));
+  const classOf = (boys: number, girls: number) =>
+    Array.from({ length: boys + girls }, (_, index) =>
+      student(`s${index}`, { gender: index < boys ? 'boy' : 'girl' }),
+    );
+  const girlsPerTable = (arrangement: SeatingArrangement) =>
+    arrangement
+      .map((seats) => seats.filter((seat) => seat?.gender === 'girl').length)
+      .sort((a, b) => b - a);
+
+  it('balances as many tables as six girls among twenty boys allow', () => {
+    const students = classOf(20, 6);
+    const weights = { preferGenderMix: 2 };
+    for (let seed = 1; seed <= 6; seed++) {
+      const arrangement = mix(students, groups, weights, seed);
+      const criteria = getTopFulfilledCriteria(
+        calculateSeatingStatistics(
+          arrangement,
+          students,
+          settings(weights),
+          [],
+          groups,
+        ),
+        settings(weights),
+      );
+      expect(
+        criteria.find((criterion) => criterion.key === 'preferGenderMix')
+          ?.percentage,
+      ).toBe(100);
+      // No girl alone among three boys: at a table of four two sit together.
+      for (const [index, seats] of arrangement.entries()) {
+        const girls = girlsPerTable([seats])[0]!;
+        if (groups.tables[index]!.seatCount === 4 && seats.every(Boolean)) {
+          expect(girls === 0 || girls >= 2).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('costs two tables one girl short more than one table two short', () => {
+    const tables = room([
+      {
+        ...table(600, 100),
+        templateType: 'group4',
+        width: 110,
+        height: 130,
+        seatCount: 4,
+      },
+      {
+        ...table(300, 100),
+        templateType: 'group4',
+        width: 110,
+        height: 130,
+        seatCount: 4,
+      },
+    ]);
+    const [b1, b2, b3, b4, b5, b6, g1, g2] = classOf(6, 2);
+    const score = (arrangement: SeatingArrangement) => {
+      const context = buildModelContext({
+        scene: tables,
+        students: [b1!, b2!, b3!, b4!, b5!, b6!, g1!, g2!],
+        settings: settings({ preferGenderMix: 5 }),
+        previousPairs: new Map(),
+      });
+      return scoreArrangement(context, occupantsOf(context, arrangement));
+    };
+    // Seat partners alike in both, so only the tables' make-up differs.
+    const spread = score([
+      [g1!, b1!, b2!, b3!],
+      [g2!, b4!, b5!, b6!],
+    ]);
+    const together = score([
+      [g1!, b1!, g2!, b2!],
+      [b3!, b4!, b5!, b6!],
+    ]);
+    expect(together).toBeLessThan(spread);
   });
 });

@@ -1,6 +1,6 @@
 # Pedagogical Foundations and Design Decisions
 
-> **Status:** current · **Last reviewed:** 2026-11-22
+> **Status:** current · **Last reviewed:** 2026-12-13
 
 This document explains the pedagogical assumptions Klassenplan is built on, why the default weights are set the way they are, and where the tool's limits lie. It is aimed at developers extending the model as well as teachers who want to understand which value judgments the tool encodes.
 
@@ -129,8 +129,10 @@ Boys, girls and diverse students are three genders of their own; a student
 without a stated gender counts for none. A table counts as mixed while no
 gender holds more than half of it, so one diverse student at a table of six
 leaves it as mixed as it was, and two diverse students at one double desk are
-as unmixed as two boys. The criterion is offered once two different genders
-are in the class.
+as unmixed as two boys. With few of one gender, mixing seats two of them
+together and leaves a table of the other gender alone rather than one student
+alone among three of the other at every table. The criterion is offered once
+two different genders are in the class.
 
 ### A weight only acts where the class has the data
 

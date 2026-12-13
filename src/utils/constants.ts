@@ -334,6 +334,14 @@ export const CRITERION_WEIGHTS = {
   gender: {
     /** Per student by which a gender holds more than half of a table */
     tableExcess: 2,
+    /**
+     * What every student of that excess past the first costs, as a share of
+     * the first: a table brought into balance is worth more than two tables
+     * each one student closer, so two of the smaller gender sit together
+     * rather than alone at two tables (decision 0031, addendum of
+     * 2026-12-13). Below 1 only a table of three or more feels it.
+     */
+    furtherExcess: 0.5,
     /** Two of the same gender as seat partners or directly beside */
     samePair: 0.5,
   },

@@ -545,3 +545,42 @@ desks), 89.5 → 90.9, 90.1 → 91.2, 87.5 → 89.5 (tables of six), 87.7 → 87
 it is "Soziale Rollen" at group tables (73 → 85 % at fours, 60 → 85 % at
 sixes) and the wishes at double desks (59 → 69 %, in the room with history
 50 → 94 %, whose desks stand apart in every direction).
+
+## Addendum of 2026-12-13: gender at group tables
+
+The search for criteria held below 100 % (addendum above) found one the
+mixing, not the fulfilment, missed: with 20 boys and 6 girls at seven tables
+of four, "Geschlechter" read 50 %, 25 to 75 % by the seed, though every table
+the class can balance could be. The table term cost the students by which a
+gender holds more than half, linearly — and with few of one gender those add
+up to the same however they are spread: one girl at each of four tables
+costs what two girls at each of two do. The mixing could not tell them
+apart; the fulfilment, which counts balanced tables, could.
+
+- **The first student of excess costs in full, every further one half**
+  (maintainer: `CRITERION_WEIGHTS.gender.furtherExcess` = 0.5): a table
+  brought into balance is worth more than two tables each one student closer.
+  Two of the smaller gender now sit together and a table of the other gender
+  is left, rather than one student alone among three of the other at every
+  table — which is what "no gender holds more than half" asks for, and the
+  maintainer's choice.
+- **Double desks and joins** never have an excess above 1, so they give the
+  same plans as before, seed for seed.
+
+With "Geschlechter" alone, eight seeds:
+
+| Class, room                    | Geschlechter before → after | Tables with one girl alone |
+| ------------------------------ | --------------------------: | -------------------------: |
+| 20 boys, 6 girls, fours        |                  50 → 100 % |                    4.5 → 2 |
+| 16 boys, 10 girls, fours       |                  84 → 100 % |                    3.4 → 2 |
+| 20 boys, 8 girls, sixes        |                  35 → 100 % |                    1.9 → 1 |
+| 17 boys, 11 girls, sixes       |                  75 → 100 % |                      0 → 1 |
+| 20 boys, 6 girls, double desks |                 100 → 100 % |                          6 |
+
+The girls left alone after it sit at tables of three, where two boys and a
+girl are balanced. A factor of 0.25 balanced as well with the criterion
+alone, but gave back what the recommended weights gained at tables of six.
+mixQuality, recommended weights: tables of four 91.2 → 91.5 % ("Geschlechter"
+84.7 → 88.7 %), of six 89.5 → 90.2 % (85.0 → 90.5 %), with feedback 92.0 →
+92.1 %, mixed and turned 87.8 → 87.7 %; the four rooms of single and double
+desks give the same plans. A mix takes no longer.
