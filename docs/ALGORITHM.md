@@ -243,7 +243,19 @@ plan the mixing could not improve on that criterion:
 
 - A student with wishes counts once, by the wish met best — one seat partner
   cannot meet two wishes — and a wish met as well as the room allows is met:
-  at single desks the seat beside.
+  at single desks the seat beside. A classmate wished for by more students
+  than can sit round one seat leaves the rest at less: the students are given
+  to the classmates they wish for, each offering the room's best seats round
+  a seat once (`bestWishCredits`, a flow of least cost), and the credits are
+  read rank by rank against that. One-sided wishes in a chain — A wishes B, B
+  wishes C — are not bounded: at double desks only one of two can sit beside
+  the one they wish, and the percentage shows it.
+- Repetition forgives what no plan can avoid: each student sits at least
+  with their least repeated classmates, as many as a seat has at its table
+  (`leastRepetition`), empty seats sparing some. That much is given back to
+  the worst pairs first, so a class that sat with everybody over many plans
+  at group tables no longer reads half; the bound is cautious, and after many
+  plans the best plan still reads about 90 %.
 - Tutoring and same-level pairs count against the pairs the class and the
   tables can hold — the most pairs the table groups and the joins of a row
   can seat at once (`model/bounds.ts`, a largest matching); at single desks

@@ -462,7 +462,7 @@ the double desks in their place are. Rooms without a join — the double desks a
 all rooms of mixQuality — give the same plans for every seed, so the
 figures in [PERFORMANCE.md](../PERFORMANCE.md) stand.
 
-## Addendum of 2026-12-13: what the class allows for four more criteria
+## Addendum of 2026-12-13: what the class allows
 
 The maintainer asked whether three strong speakers beside one student
 needing support pull "Sprachförderung" down. They do not — the strong
@@ -511,5 +511,25 @@ change. With one criterion at "Sehr wichtig", 26 students, six seeds:
 | Ten leaders                             |     100 → 100 % |    62–71 → 100 % |
 | 18 restless students                    |            81 % |             73 % |
 
-Not counted against a bound yet: wishes for one popular classmate and
-repetition after many plans at group tables.
+**Wishes and repetition** followed the same day:
+
+- **Wishes** count against how many students can sit close to one wished
+  classmate (`bestWishCredits`): every wished classmate offers the room's best
+  seats round a seat once each, and the students are given to the classmates
+  they wish for by a flow of least cost; the credits are read rank by rank as
+  above. One-sided wishes in a chain stay unbounded — a weighted matching over
+  the whole class would be needed — and read as before.
+- **Repetition** forgives what no plan can avoid (`leastRepetition`): each
+  student sits at a seat whose table relations go to classmates no less
+  repeated than their least repeated ones, the closest relation to the least;
+  empty seats spare as many relations as the most bordered of them have.
+  The sum is given back to the worst pairs first. With a history of 14 mixed
+  plans the best plan read 67 % at tables of four and 46 % at tables of six;
+  it reads 91–93 % and 90–91 % now. The bound is cautious: below it a plan
+  that could be better never reads 100 %.
+
+mixQuality, the same plans seed for seed, overall 88.0 → 88.0 % (single
+desks), 89.5 → 89.7, 90.1 → 90.8, 87.5 → 88.8 (tables of six), 87.7 → 87.7,
+85.6 → 87.0 (history and locks), 90.1 → 90.2, 91.1 → 91.7 (feedback); most of
+it is "Soziale Rollen" at group tables (73 → 85 % at fours, 60 → 85 % at
+sixes) and the wishes in the room with history (50 → 59 %).

@@ -377,3 +377,158 @@ export function closestHelpCredits(
   while (credits.length < needing) credits.push(0);
   return credits;
 }
+
+/**
+ * The best closeness students with wishes can have to a wished classmate at
+ * once, highest first, one entry per such student: every wished classmate
+ * offers the room's best seats around a seat — `offer`, the most any seat
+ * offers at each rank, highest first — and each of them holds one student
+ * at most. Among those, the students are given to the classmates they wish
+ * for the best total (a flow of least cost, augmented while it gains). Who
+ * sits where else is left out, so the bound is never below what a plan can
+ * reach; a classmate wished for by more students than can sit round anybody
+ * leaves the rest at less.
+ *
+ * @param choices - Per student the classmates (by index) they may sit near
+ * @param offer - The closeness the best seats offer, rank by rank, highest first
+ */
+export function bestWishCredits(
+  choices: ReadonlyArray<readonly number[]>,
+  offer: readonly number[],
+): number[] {
+  const wishers = choices.length;
+  const classmates = Math.max(0, ...choices.flat().map((index) => index + 1));
+  const ranks = Math.min(offer.length, wishers);
+  // Nodes: source, the students, the classmates, sink.
+  const source = 0;
+  const sink = 1 + wishers + classmates;
+  const nodes = sink + 1;
+  const to: number[] = [];
+  const capacity: number[] = [];
+  const cost: number[] = [];
+  const out: number[][] = Array.from({ length: nodes }, () => []);
+  const edge = (from: number, target: number, price: number) => {
+    out[from]!.push(to.length);
+    to.push(target);
+    capacity.push(1);
+    cost.push(price);
+    out[target]!.push(to.length);
+    to.push(from);
+    capacity.push(0);
+    cost.push(-price);
+  };
+  choices.forEach((wished, student) => {
+    edge(source, 1 + student, 0);
+    for (const classmate of new Set(wished)) {
+      edge(1 + student, 1 + wishers + classmate, 0);
+    }
+  });
+  for (let classmate = 0; classmate < classmates; classmate++) {
+    for (let rank = 0; rank < ranks; rank++) {
+      if (offer[rank]! > 0) edge(1 + wishers + classmate, sink, -offer[rank]!);
+    }
+  }
+
+  // Augment along the cheapest path while it still gains (Bellman–Ford: the
+  // costs are negative, and the graph has a few hundred edges at most).
+  for (;;) {
+    const distance = new Array<number>(nodes).fill(Infinity);
+    const via = new Int32Array(nodes).fill(-1);
+    distance[source] = 0;
+    for (let round = 0; round < nodes; round++) {
+      let changed = false;
+      for (let node = 0; node < nodes; node++) {
+        if (distance[node] === Infinity) continue;
+        for (const e of out[node]!) {
+          if (capacity[e] === 0) continue;
+          const next = distance[node]! + cost[e]!;
+          if (next < distance[to[e]!]! - 1e-12) {
+            distance[to[e]!] = next;
+            via[to[e]!] = e;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+    if (!(distance[sink]! < -1e-12)) break;
+    for (let node = sink; node !== source; node = to[via[node]! ^ 1]!) {
+      capacity[via[node]!]! -= 1;
+      capacity[via[node]! ^ 1]! += 1;
+    }
+  }
+
+  // Each student's credit: the rank the flow gave them at their classmate,
+  // the classmate's ranks handed out from the best.
+  const credits: number[] = [];
+  const given = new Map<number, number>();
+  for (let student = 0; student < wishers; student++) {
+    const matched = out[1 + student]!.find(
+      (e) => to[e]! > wishers && capacity[e] === 0 && cost[e] === 0,
+    );
+    if (matched === undefined) {
+      credits.push(0);
+      continue;
+    }
+    const classmate = to[matched]!;
+    const rank = given.get(classmate) ?? 0;
+    given.set(classmate, rank + 1);
+    credits.push(offer[rank] ?? 0);
+  }
+  return credits.sort((a, b) => b - a);
+}
+
+/**
+ * The least repetition a plan must have, as the sum of every pair's weight
+ * times their relation at one table: each student sits at a seat whose table
+ * relations — `seats`, per kind of seat its weights, highest first — go to
+ * classmates no more repeated than their least repeated ones (`histories`,
+ * per student the weights to every classmate, lowest first), the closest
+ * relation to the least repeated. Empty seats spare a relation each: `spare`
+ * of them in all, the most the empty seats can border. Who sits where else is
+ * left out, so the bound is never above what a plan must have.
+ *
+ * @param histories - Per student the repetition weights to the classmates, lowest first
+ * @param seats - Per kind of seat the weights of its table relations, highest first
+ * @param spare - How many relations empty seats can take at most
+ */
+export function leastRepetition(
+  histories: ReadonlyArray<readonly number[]>,
+  seats: ReadonlyArray<readonly number[]>,
+  spare: number,
+): number {
+  if (seats.length === 0) return 0;
+  const most = Math.max(...seats.map((weights) => weights.length));
+  // Per student and number of relations spared: the least at any seat.
+  const least = histories.map((history) =>
+    Array.from({ length: Math.min(most, spare) + 1 }, (_, spared) =>
+      Math.min(
+        ...seats.map((weights) =>
+          weights.reduce(
+            (sum, weight, rank) =>
+              sum +
+              weight * (rank < spared ? 0 : (history[rank - spared] ?? 0)),
+            0,
+          ),
+        ),
+      ),
+    ),
+  );
+  // Spread the spared relations over the students for the least total.
+  let totals = new Array<number>(spare + 1).fill(0);
+  for (const options of least) {
+    const next = new Array<number>(spare + 1).fill(Infinity);
+    for (let used = 0; used <= spare; used++) {
+      options.forEach((value, spared) => {
+        if (used + spared > spare) return;
+        next[used + spared] = Math.min(
+          next[used + spared]!,
+          totals[used]! + value,
+        );
+      });
+    }
+    totals = next;
+  }
+  // Every pair is counted from both students.
+  return Math.min(...totals) / 2;
+}

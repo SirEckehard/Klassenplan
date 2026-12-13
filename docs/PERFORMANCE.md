@@ -1,6 +1,6 @@
 # PERFORMANCE – Measurements & Optimizations
 
-> **Status:** current · **Last reviewed:** 2026-11-25
+> **Status:** current · **Last reviewed:** 2026-12-13
 
 ## Overview
 
@@ -136,6 +136,13 @@ On 2026-11-20 "Neu einrichten" changed the three rooms it builds here
 desk stands at the back in the middle, the group tables in even lanes further
 apart. Double desks came to 89.5 %, groups of four to 90.1 %, groups of six
 to 87.5 %, at the same times; the other four rooms gave the same figures.
+
+On 2026-12-13 the fulfilment came to count language support, restless and
+distractible students, body height, social roles, wishes and repetition
+against what the class and the room allow
+([decision 0031](decisions/0031-one-criterion-model.md#addendum-of-2026-12-13-what-the-class-allows)).
+The plans stayed the same, seed for seed, at the same times; the eight rooms
+read 88.0, 89.7, 90.8, 88.8, 87.7, 87.0, 90.2 and 91.7 %.
 
 The eighth room, added on 2026-11-22 with
 [decision 0054](decisions/0054-experience-of-a-plan-in-use.md), is the room

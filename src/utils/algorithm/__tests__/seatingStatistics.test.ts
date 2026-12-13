@@ -873,6 +873,107 @@ describe('seatingStatistics', () => {
       expect(percentage('preferFrontForSmallerStudents')).toBe(100);
     });
 
+    it('counts wishes against the seats round one wished classmate', () => {
+      const star = student('star');
+      const fan = (id: string) => student(id, { wishPartnerIds: ['star'] });
+      const settings = { considerWishPartners: 8 };
+      // Desks with aisles between: one seat partner is all star can have.
+      const best = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [fan('f1'), star],
+          [fan('f2'), student('x')],
+          [fan('f3'), student('y')],
+        ],
+        settings,
+      ).percentage('considerWishPartners');
+      const apart = fulfilment(
+        DESKS_IN_A_ROW,
+        [
+          [fan('f1'), fan('f2')],
+          [star, student('x')],
+          [fan('f3'), student('y')],
+        ],
+        settings,
+      ).percentage('considerWishPartners');
+      expect(best).toBe(100);
+      expect(apart).toBe(0);
+    });
+
+    it('forgives the repetition no plan can avoid', () => {
+      const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => student(id));
+      const used = (seating: SeatingArrangement, day: number): PlanUsage => {
+        const pairs = collectSeatingPairKeys(seating, null);
+        return {
+          id: `u${day}`,
+          fingerprint: computePlanFingerprint(pairs),
+          pairs,
+          firstSeenAt: `2026-10-0${day}T08:00:00.000Z`,
+          lastSeenAt: `2026-10-0${day}T08:00:00.000Z`,
+          sources: ['presented'],
+          confidence: 1,
+        };
+      };
+      // Everybody sat with everybody; a and b longest ago, then c and d.
+      const planUsage = [
+        used(
+          [
+            [a!, b!],
+            [c!, null],
+          ],
+          1,
+        ),
+        used(
+          [
+            [c!, d!],
+            [a!, null],
+          ],
+          2,
+        ),
+        used(
+          [
+            [a!, c!],
+            [b!, d!],
+          ],
+          3,
+        ),
+        // Apart, so the plan read below is none of these.
+        used(
+          [
+            [a!, d!],
+            [b!, null],
+          ],
+          4,
+        ),
+        used(
+          [
+            [b!, c!],
+            [d!, null],
+          ],
+          5,
+        ),
+      ];
+      const read = (plan: SeatingArrangement) =>
+        fulfilment(
+          DESK_BEHIND_DESK,
+          plan,
+          { avoidPreviousPairs: 6 },
+          { planUsage },
+        ).percentage('avoidPreviousPairs');
+      expect(
+        read([
+          [a!, b!],
+          [c!, d!],
+        ]),
+      ).toBe(100);
+      const newest = read([
+        [a!, d!],
+        [b!, c!],
+      ]);
+      expect(newest).toBeGreaterThan(0);
+      expect(newest).toBeLessThan(100);
+    });
+
     it('counts a role against the tables there are, not its clusters', () => {
       const settings = { distributeSocialRoles: 5 };
       const spread = fulfilment(

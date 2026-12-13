@@ -30,8 +30,10 @@ import {
   type SeatPlace,
 } from './criteria';
 import {
+  bestWishCredits,
   closestHelpCredits,
   fewestPairsTogether,
+  leastRepetition,
   maxMatching,
   mostApartCredits,
   mostBalancedUnits,
@@ -126,15 +128,61 @@ const closestTo = (
  */
 const addAgainstBounds = (
   collector: CaseCollector,
-  reached: Array<[credit: number, raw: number, seat: number]>,
+  reached: Array<[credit: number, raw: number, seats: number[]]>,
   bounds: readonly number[],
 ) => {
   reached.sort((a, b) => b[0] - a[0]);
-  reached.forEach(([credit, raw, seat], rank) => {
+  reached.forEach(([credit, raw, seats], rank) => {
     const bound = bounds[rank] ?? 0;
     if (bound > 1e-9) collector.add(credit / bound, []);
-    collector.mark(raw, [seat]);
+    collector.mark(raw, seats);
   });
+};
+
+/**
+ * Adds cases of which the plan must lose `forced` credit in all, whatever it
+ * does: that much is given back to the worst cases first, so a plan that
+ * loses no more than it must reads 100 %. Every seat keeps the credit its
+ * case had, for the highlights.
+ */
+const addForgiving = (
+  collector: CaseCollector,
+  cases: Array<[credit: number, seats: number[]]>,
+  forced: number,
+) => {
+  let left = forced;
+  cases.sort((a, b) => a[0] - b[0]);
+  for (const [credit, seats] of cases) {
+    const given = Math.min(left, 1 - credit);
+    left -= given;
+    collector.add(credit + given, []);
+    collector.mark(credit, seats);
+  }
+};
+
+/**
+ * What the best seat of the tables in the mix offers at each rank, highest
+ * first: the closest relation any seat has, the second closest, and so on,
+ * among the kinds `include` accepts.
+ */
+const bestOfferInMix = (
+  context: ModelContext,
+  include: (kind: number) => boolean,
+): number[] => {
+  const best: number[] = [];
+  for (let seat = 0; seat < context.layout.size; seat++) {
+    if (!isSeatInMix(context, seat)) continue;
+    context.layout.relations[seat]!.filter(
+      (relation) =>
+        include(relation.kind) && isSeatInMix(context, relation.seat),
+    )
+      .map((relation) => relationWeight(relation.kind))
+      .sort((a, b) => b - a)
+      .forEach((weight, rank) => {
+        best[rank] = Math.max(best[rank] ?? 0, weight);
+      });
+  }
+  return best;
 };
 
 /**
@@ -231,6 +279,53 @@ const nearnessCredit = (
 };
 
 /**
+ * The least repetition any plan of the seated students must have in the
+ * tables of the mix (`leastRepetition`): per student the weights to every
+ * classmate — none for two who wish each other or did well together, who are
+ * no case — and per kind of seat its table relations; the empty seats spare
+ * the relations the most bordered of them have.
+ */
+const unavoidableRepetition = (
+  context: ModelContext,
+  seated: readonly number[],
+): number => {
+  const { layout, facts, weights } = context;
+  const histories = seated.map((i) =>
+    seated
+      .filter((j) => j !== i)
+      .map((j) =>
+        wishEachOther(weights, facts[i]!, facts[j]!) ||
+        wentWellTogether(weights, context.experience, facts[i]!, facts[j]!)
+          ? 0
+          : Math.min(
+              1,
+              historyWeight(context.previousPairs, facts[i]!, facts[j]!),
+            ),
+      )
+      .sort((a, b) => a - b),
+  );
+  const kinds = new Map<string, number[]>();
+  const degrees: number[] = [];
+  for (let seat = 0; seat < layout.size; seat++) {
+    if (!isSeatInMix(context, seat)) continue;
+    const relations = layout.relations[seat]!.filter(
+      (relation) =>
+        isTableKind(relation.kind) && isSeatInMix(context, relation.seat),
+    )
+      .map((relation) => relationWeight(relation.kind))
+      .sort((a, b) => b - a);
+    kinds.set(relations.join(','), relations);
+    degrees.push(relations.length);
+  }
+  const empty = Math.max(0, degrees.length - seated.length);
+  const spare = degrees
+    .sort((a, b) => b - a)
+    .slice(0, empty)
+    .reduce((sum, degree) => sum + degree, 0);
+  return leastRepetition(histories, [...kinds.values()], spare);
+};
+
+/**
  * The cases of every criterion in the plan `occupants` stands for. The context
  * decides which apply: wishes give way to distance wishes while those count,
  * and a pair that wishes to sit together is no repetition while wishes count.
@@ -290,9 +385,12 @@ export function evaluateCriteria(
   // Credits counted against what the class and the room allow, after the
   // walk: restless, concentration and language by rank (`addAgainstBounds`),
   // body height by the seats at the front and at the back.
-  const restlessReached: Array<[number, number, number]> = [];
-  const concentrationReached: Array<[number, number, number]> = [];
-  const languageReached: Array<[number, number, number]> = [];
+  const restlessReached: Array<[number, number, number[]]> = [];
+  const concentrationReached: Array<[number, number, number[]]> = [];
+  const languageReached: Array<[number, number, number[]]> = [];
+  // Wishes too, with the classmates each student may sit near.
+  const wishReached: Array<[number, number, number[]]> = [];
+  const wishChoices: number[][] = [];
   const heightReached = { small: 0, tall: 0, smallMet: 0, tallMet: 0 };
   // Students needing the seats beside them free, with whether they are.
   const freeNeighbours: Array<[seat: number, free: boolean]> = [];
@@ -304,7 +402,7 @@ export function evaluateCriteria(
 
     // One case per student with wishes: the wish met best. A student has one
     // seat partner, so a second wish can never count as fully as the first.
-    let wished = false;
+    const choices: number[] = [];
     let bestWish = 0;
     let bestWishSeat = -1;
     for (const [id] of fact.wishRank) {
@@ -313,18 +411,20 @@ export function evaluateCriteria(
       // A wish the other answers with a distance wish is the distance wish's
       // case while those count: avoiding wins, the wish cannot be met.
       if (weights.avoid > 0 && facts[other]!.avoidRank.has(fact.id)) continue;
-      wished = true;
+      choices.push(other);
       const closeness = closenessBetween(seat, seatOf[other]!);
       if (closeness > bestWish) {
         bestWish = closeness;
         bestWishSeat = seatOf[other]!;
       }
     }
-    if (wished && wishReach > 0) {
-      wish.add(
+    if (choices.length > 0 && wishReach > 0) {
+      wishReached.push([
+        bestWish,
         bestWish / wishReach,
         bestWishSeat >= 0 ? [seat, bestWishSeat] : [seat],
-      );
+      ]);
+      wishChoices.push(choices);
     }
     for (const [id] of fact.avoidRank) {
       const other = indexById.get(id);
@@ -337,12 +437,12 @@ export function evaluateCriteria(
     if (fact.restless) {
       const credit =
         1 - closestTo(context, occupants, seat, (o) => facts[o]!.restless);
-      restlessReached.push([credit, credit, seat]);
+      restlessReached.push([credit, credit, [seat]]);
     }
     if (fact.concentration) {
       const credit =
         1 - closestTo(context, occupants, seat, (o) => facts[o]!.concentration);
-      concentrationReached.push([credit, credit, seat]);
+      concentrationReached.push([credit, credit, [seat]]);
       nearRestless.add(
         1 - closestTo(context, occupants, seat, (o) => facts[o]!.restless),
         [seat],
@@ -380,8 +480,21 @@ export function evaluateCriteria(
     }
     if (fact.languageNeedsSupport && languageReach > 0) {
       const closeness = strongSpeakerCloseness(context, occupants, seat);
-      languageReached.push([closeness, closeness / languageReach, seat]);
+      languageReached.push([closeness, closeness / languageReach, [seat]]);
     }
+  }
+
+  // Wishes, against how many students the room lets sit close to one wished
+  // classmate: a classmate wished for by six has one seat partner.
+  if (wishReached.length > 0) {
+    addAgainstBounds(
+      wish,
+      wishReached,
+      bestWishCredits(
+        wishChoices,
+        bestOfferInMix(context, () => true),
+      ),
+    );
   }
 
   // The restless and those who lose concentration, against the best spread
@@ -484,6 +597,7 @@ export function evaluateCriteria(
   // them at `mutualWishRepetition`, the fulfilment leaves them out — and so
   // two from a plan that went well (decision 0054).
   const previous = new CaseCollector();
+  const previousCases: Array<[number, number[]]> = [];
   for (let a = 0; a < size; a++) {
     const i = occupants[a]!;
     if (i < 0) continue;
@@ -499,12 +613,21 @@ export function evaluateCriteria(
         continue;
       }
       const weight = historyWeight(context.previousPairs, facts[i]!, facts[j]!);
-      previous.add(1 - Math.min(1, weight) * relationWeight(relation.kind), [
-        a,
-        b,
+      previousCases.push([
+        1 - Math.min(1, weight) * relationWeight(relation.kind),
+        [a, b],
       ]);
     }
   }
+  // After many plans everybody sat with everybody: the repetition no plan
+  // can avoid is forgiven (`leastRepetition`).
+  addForgiving(
+    previous,
+    previousCases,
+    previousCases.some(([credit]) => credit < 1)
+      ? unavoidableRepetition(context, seated)
+      : 0,
+  );
 
   // Experience (decision 0054): every pair of a table at which a plan in use
   // did not work, by how much it still counts and how closely the two sit

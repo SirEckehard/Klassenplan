@@ -9,8 +9,10 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  bestWishCredits,
   closestHelpCredits,
   fewestPairsTogether,
+  leastRepetition,
   maxMatching,
   mostApartCredits,
   mostBalancedUnits,
@@ -335,5 +337,147 @@ describe('closestHelpCredits', () => {
   it('gives one strong speaker at a double desk one partner to reach', () => {
     const desk = [[1], [1]];
     expect(closestHelpCredits([...desk, ...desk], 1, 3)).toEqual([1, 0, 0]);
+  });
+});
+
+/**
+ * The best total of wishes, by giving every student one of their classmates
+ * or none in every way: a classmate's k-th student gets the k-th offer.
+ */
+const wishesBySearch = (choices: number[][], offer: number[]): number => {
+  const search = (student: number, taken: Map<number, number>): number => {
+    if (student === choices.length) return 0;
+    let best = search(student + 1, taken);
+    for (const classmate of new Set(choices[student])) {
+      const rank = taken.get(classmate) ?? 0;
+      const next = new Map(taken).set(classmate, rank + 1);
+      best = Math.max(best, (offer[rank] ?? 0) + search(student + 1, next));
+    }
+    return best;
+  };
+  return search(0, new Map());
+};
+
+describe('bestWishCredits', () => {
+  it('gives as much as a search through every choice of classmate', () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.array(fc.integer({ min: 0, max: 3 }), {
+            minLength: 1,
+            maxLength: 2,
+          }),
+          { minLength: 1, maxLength: 6 },
+        ),
+        fc
+          .array(weightArb, { maxLength: 4 })
+          .map((offer) => offer.sort((a, b) => b - a)),
+        (choices, offer) => {
+          const credits = bestWishCredits(choices, offer);
+          expect(credits).toHaveLength(choices.length);
+          const total = credits.reduce((sum, credit) => sum + credit, 0);
+          expect(total).toBeCloseTo(wishesBySearch(choices, offer), 9);
+        },
+      ),
+      RUNS,
+    );
+  });
+
+  it('gives a classmate wished for by three one seat partner', () => {
+    expect(bestWishCredits([[0], [0], [0]], [1])).toEqual([1, 0, 0]);
+  });
+});
+
+/** The least repetition, by seating the students in every way. */
+const repetitionBySearch = (
+  seats: number[][],
+  history: number[][],
+  students: number,
+): number => {
+  let best = Infinity;
+  const place = (student: number, at: number[]) => {
+    if (student === students) {
+      let total = 0;
+      for (let i = 0; i < students; i++) {
+        for (let j = i + 1; j < students; j++) {
+          total += seats[at[i]!]![at[j]!]! * history[i]![j]!;
+        }
+      }
+      best = Math.min(best, total);
+      return;
+    }
+    for (let seat = 0; seat < seats.length; seat++) {
+      if (!at.includes(seat)) place(student + 1, [...at, seat]);
+    }
+  };
+  place(0, []);
+  return best;
+};
+
+describe('leastRepetition', () => {
+  it('never asks more than the best seating has', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 2, max: 6 }).chain((seatCount) =>
+          fc.record({
+            seatPairs: fc.array(weightArb, {
+              minLength: (seatCount * (seatCount - 1)) / 2,
+              maxLength: (seatCount * (seatCount - 1)) / 2,
+            }),
+            students: fc.integer({ min: 2, max: seatCount }),
+            seatCount: fc.constant(seatCount),
+            historyPairs: fc.array(fc.constantFrom(0, 0.25, 0.5, 0.8, 1), {
+              minLength: 15,
+              maxLength: 15,
+            }),
+          }),
+        ),
+        ({ seatPairs, students, seatCount, historyPairs }) => {
+          const square = (values: number[], n: number) => {
+            const matrix = Array.from({ length: n }, () =>
+              new Array<number>(n).fill(0),
+            );
+            let next = 0;
+            for (let a = 0; a < n; a++) {
+              for (let b = a + 1; b < n; b++) {
+                matrix[a]![b] = matrix[b]![a] = values[next++]!;
+              }
+            }
+            return matrix;
+          };
+          const seats = square(seatPairs, seatCount);
+          const history = square(historyPairs, students);
+          const kinds = seats.map((row, seat) =>
+            row
+              .filter((weight, other) => other !== seat && weight > 0)
+              .sort((a, b) => b - a),
+          );
+          const histories = history.map((row, i) =>
+            row.filter((_, j) => j !== i).sort((a, b) => a - b),
+          );
+          const spare = kinds
+            .map((weights) => weights.length)
+            .sort((a, b) => b - a)
+            .slice(0, seatCount - students)
+            .reduce((sum, degree) => sum + degree, 0);
+          expect(leastRepetition(histories, kinds, spare)).toBeLessThanOrEqual(
+            repetitionBySearch(seats, history, students) + 1e-9,
+          );
+        },
+      ),
+      RUNS,
+    );
+  });
+
+  it('asks the least repeated classmate of each student at a full room', () => {
+    // Two double desks, four students who all sat together, a and b least.
+    const desk = [1];
+    const histories = [
+      [0.3, 1, 1],
+      [0.3, 1, 1],
+      [0.6, 1, 1],
+      [0.6, 1, 1],
+    ];
+    expect(leastRepetition(histories, [desk], 0)).toBeCloseTo(0.9, 9);
   });
 });
