@@ -900,6 +900,34 @@ describe('seatingStatistics', () => {
       expect(apart).toBe(0);
     });
 
+    it('counts a chain of one-sided wishes against the seat partners there are', () => {
+      // a → b → c → d → e: at desks apart, one of two can sit beside the one
+      // wished for.
+      const [a, b, c, d, e] = ['b', 'c', 'd', 'e', 'f'].map((next, index) =>
+        student(['a', 'b', 'c', 'd', 'e'][index]!, { wishPartnerIds: [next] }),
+      );
+      const f = student('f');
+      const settings = { considerWishPartners: 8 };
+      const read = (plan: SeatingArrangement) =>
+        fulfilment(DESKS_IN_A_ROW, plan, settings).percentage(
+          'considerWishPartners',
+        );
+      expect(
+        read([
+          [a!, b!],
+          [c!, d!],
+          [e!, f],
+        ]),
+      ).toBe(100);
+      expect(
+        read([
+          [a!, c!],
+          [b!, d!],
+          [e!, f],
+        ]),
+      ).toBeCloseTo(33.33, 1);
+    });
+
     it('forgives the repetition no plan can avoid', () => {
       const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => student(id));
       const used = (seating: SeatingArrangement, day: number): PlanUsage => {

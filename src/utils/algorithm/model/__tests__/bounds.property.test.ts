@@ -14,6 +14,7 @@ import {
   fewestPairsTogether,
   leastRepetition,
   maxMatching,
+  mostWishedPairs,
   mostApartCredits,
   mostBalancedUnits,
 } from '../bounds';
@@ -344,18 +345,34 @@ describe('closestHelpCredits', () => {
  * The best total of wishes, by giving every student one of their classmates
  * or none in every way: a classmate's k-th student gets the k-th offer.
  */
-const wishesBySearch = (choices: number[][], offer: number[]): number => {
-  const search = (student: number, taken: Map<number, number>): number => {
+const wishesBySearch = (
+  choices: number[][],
+  offer: number[],
+  closest = Infinity,
+): number => {
+  const search = (
+    student: number,
+    taken: Map<number, number>,
+    atTop: number,
+  ): number => {
     if (student === choices.length) return 0;
-    let best = search(student + 1, taken);
+    let best = search(student + 1, taken, atTop);
     for (const classmate of new Set(choices[student])) {
-      const rank = taken.get(classmate) ?? 0;
-      const next = new Map(taken).set(classmate, rank + 1);
-      best = Math.max(best, (offer[rank] ?? 0) + search(student + 1, next));
+      // A classmate's seats in any order, the closest ones while allowed.
+      const used = taken.get(classmate) ?? 0;
+      for (let rank = used; rank < offer.length; rank++) {
+        const top = offer[rank]! >= offer[0]! - 1e-12;
+        if (top && atTop >= closest) continue;
+        const next = new Map(taken).set(classmate, rank + 1);
+        best = Math.max(
+          best,
+          offer[rank]! + search(student + 1, next, atTop + (top ? 1 : 0)),
+        );
+      }
     }
     return best;
   };
-  return search(0, new Map());
+  return search(0, new Map(), 0);
 };
 
 describe('bestWishCredits', () => {
@@ -372,11 +389,12 @@ describe('bestWishCredits', () => {
         fc
           .array(weightArb, { maxLength: 4 })
           .map((offer) => offer.sort((a, b) => b - a)),
-        (choices, offer) => {
-          const credits = bestWishCredits(choices, offer);
+        fc.integer({ min: 0, max: 7 }),
+        (choices, offer, closest) => {
+          const credits = bestWishCredits(choices, offer, closest);
           expect(credits).toHaveLength(choices.length);
           const total = credits.reduce((sum, credit) => sum + credit, 0);
-          expect(total).toBeCloseTo(wishesBySearch(choices, offer), 9);
+          expect(total).toBeCloseTo(wishesBySearch(choices, offer, closest), 9);
         },
       ),
       RUNS,
@@ -479,5 +497,65 @@ describe('leastRepetition', () => {
       [0.6, 1, 1],
     ];
     expect(leastRepetition(histories, [desk], 0)).toBeCloseTo(0.9, 9);
+  });
+});
+
+/** The heaviest matching, by trying every edge in and out. */
+const wishedPairsBySearch = (
+  pairs: ReadonlyArray<[number, number, number]>,
+): number => {
+  const search = (index: number, used: Set<number>): number => {
+    if (index === pairs.length) return 0;
+    const [a, b, weight] = pairs[index]!;
+    const without = search(index + 1, used);
+    if (a === b || used.has(a) || used.has(b)) return without;
+    return Math.max(
+      without,
+      weight + search(index + 1, new Set(used).add(a).add(b)),
+    );
+  };
+  return search(0, new Set());
+};
+
+describe('mostWishedPairs', () => {
+  it('never falls below the heaviest matching, by half a pair a ring at most', () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.tuple(
+            fc.integer({ min: 0, max: 7 }),
+            fc.integer({ min: 0, max: 7 }),
+            fc.constantFrom(1, 2),
+          ),
+          { maxLength: 12 },
+        ),
+        (pairs) => {
+          const exact = wishedPairsBySearch(pairs);
+          const bound = mostWishedPairs(8, pairs);
+          expect(bound).toBeGreaterThanOrEqual(exact);
+          // Eight students hold two rings of three at most.
+          expect(bound).toBeLessThanOrEqual(exact + 1);
+        },
+      ),
+      RUNS,
+    );
+  });
+
+  it('meets every other wish of a chain and one of a ring of three', () => {
+    // a → b → c → d → e: two pairs, a–b and c–d, or b–c and d–e.
+    const chain: Array<[number, number, number]> = [
+      [0, 1, 1],
+      [1, 2, 1],
+      [2, 3, 1],
+      [3, 4, 1],
+    ];
+    expect(mostWishedPairs(5, chain)).toBe(2);
+    expect(
+      mostWishedPairs(3, [
+        [0, 1, 1],
+        [1, 2, 1],
+        [2, 0, 1],
+      ]),
+    ).toBe(1);
   });
 });

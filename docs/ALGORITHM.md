@@ -247,9 +247,13 @@ plan the mixing could not improve on that criterion:
   than can sit round one seat leaves the rest at less: the students are given
   to the classmates they wish for, each offering the room's best seats round
   a seat once (`bestWishCredits`, a flow of least cost), and the credits are
-  read rank by rank against that. One-sided wishes in a chain — A wishes B, B
-  wishes C — are not bounded: at double desks only one of two can sit beside
-  the one they wish, and the percentage shows it.
+  read rank by rank against that. At the closest relation — the seat
+  partner, at single desks the seat beside — no more students meet a wish
+  than pairs can (`mostWishedPairs`): at desks apart, of a chain of one-sided
+  wishes — A wishes B, B wishes C — only every other one. A seat with two
+  such neighbours, inside a row of desks pushed together, can meet a chain,
+  and lifts the bound by 2. The ranks below — ahead and behind — stay
+  loose.
 - Repetition forgives what no plan can avoid: each student sits at least
   with their least repeated classmates, as many as a seat has at its table
   (`leastRepetition`), empty seats sparing some. That much is given back to

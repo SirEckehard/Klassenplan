@@ -517,8 +517,19 @@ change. With one criterion at "Sehr wichtig", 26 students, six seeds:
   classmate (`bestWishCredits`): every wished classmate offers the room's best
   seats round a seat once each, and the students are given to the classmates
   they wish for by a flow of least cost; the credits are read rank by rank as
-  above. One-sided wishes in a chain stay unbounded — a weighted matching over
-  the whole class would be needed — and read as before.
+  above. At the closest relation no more students can meet a wish than pairs
+  can (`mostWishedPairs`): at double desks apart a chain of one-sided wishes
+  — A wishes B, B wishes C — meets every other one. The pairs are a heaviest
+  matching read as a fractional one, half the best assignment of the students
+  to each other — the same flow, never below the matching and above it by
+  half a pair a ring of an odd number of students at most; in 40 random
+  classes of 26 it gave the matching every time. A seat with two such
+  neighbours, inside a row of desks pushed together, can meet a whole chain
+  and adds 2, so in such rows the bound stays as loose as before; exact there
+  would be packing chains into rows, which no plan reading should wait for.
+  The ranks below — ahead and behind — stay loose: at double desks apart the
+  best plan still reads about 80 % with wishes alone, the rest lying behind
+  and ahead of the wished classmates.
 - **Repetition** forgives what no plan can avoid (`leastRepetition`): each
   student sits at a seat whose table relations go to classmates no less
   repeated than their least repeated ones, the closest relation to the least;
@@ -529,7 +540,8 @@ change. With one criterion at "Sehr wichtig", 26 students, six seeds:
   that could be better never reads 100 %.
 
 mixQuality, the same plans seed for seed, overall 88.0 → 88.0 % (single
-desks), 89.5 → 89.7, 90.1 → 90.8, 87.5 → 88.8 (tables of six), 87.7 → 87.7,
-85.6 → 87.0 (history and locks), 90.1 → 90.2, 91.1 → 91.7 (feedback); most of
+desks), 89.5 → 90.9, 90.1 → 91.2, 87.5 → 89.5 (tables of six), 87.7 → 87.8,
+85.6 → 91.8 (history and locks), 90.1 → 90.6, 91.1 → 92.0 (feedback); most of
 it is "Soziale Rollen" at group tables (73 → 85 % at fours, 60 → 85 % at
-sixes) and the wishes in the room with history (50 → 59 %).
+sixes) and the wishes at double desks (59 → 69 %, in the room with history
+50 → 94 %, whose desks stand apart in every direction).

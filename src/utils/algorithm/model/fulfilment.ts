@@ -32,6 +32,7 @@ import {
 import {
   bestWishCredits,
   closestHelpCredits,
+  mostWishedPairs,
   fewestPairsTogether,
   leastRepetition,
   maxMatching,
@@ -279,6 +280,55 @@ const nearnessCredit = (
 };
 
 /**
+ * How many students with wishes can sit as close as `closest`, the room's
+ * closest relation, to a classmate they wish for: the wishes pairs can meet
+ * at once (`mostWishedPairs`), and 2 more for every further seat at that
+ * distance a seat has — a student inside a row of desks pushed together has
+ * a seat partner on either side and can meet a chain of wishes. The seats
+ * counted are the ones with most of them, one per seated student.
+ */
+const closestWishesMet = (
+  context: ModelContext,
+  wishers: readonly number[],
+  choices: ReadonlyArray<readonly number[]>,
+  closest: number,
+  seated: number,
+): number => {
+  if (closest <= 0) return 0;
+  const { layout } = context;
+  const further: number[] = [];
+  let seats = 0;
+  for (let seat = 0; seat < layout.size; seat++) {
+    if (!isSeatInMix(context, seat)) continue;
+    seats += 1;
+    const atClosest = layout.relations[seat]!.filter(
+      (relation) =>
+        isSeatInMix(context, relation.seat) &&
+        relationWeight(relation.kind) >= closest - 1e-12,
+    ).length;
+    if (atClosest > 1) further.push(atClosest - 1);
+  }
+  const extra = further
+    .sort((a, b) => b - a)
+    .slice(0, Math.min(seats, seated))
+    .reduce((sum, count) => sum + count, 0);
+  // Each pair once, by how many of the two wish the other.
+  const weightOf = new Map<string, [number, number, number]>();
+  wishers.forEach((student, index) => {
+    for (const other of choices[index]!) {
+      const [a, b] = student < other ? [student, other] : [other, student];
+      const key = `${a},${b}`;
+      const known = weightOf.get(key);
+      if (known) known[2] += 1;
+      else weightOf.set(key, [a, b, 1]);
+    }
+  });
+  return (
+    mostWishedPairs(context.facts.length, [...weightOf.values()]) + 2 * extra
+  );
+};
+
+/**
  * The least repetition any plan of the seated students must have in the
  * tables of the mix (`leastRepetition`): per student the weights to every
  * classmate — none for two who wish each other or did well together, who are
@@ -391,6 +441,7 @@ export function evaluateCriteria(
   // Wishes too, with the classmates each student may sit near.
   const wishReached: Array<[number, number, number[]]> = [];
   const wishChoices: number[][] = [];
+  const wishers: number[] = [];
   const heightReached = { small: 0, tall: 0, smallMet: 0, tallMet: 0 };
   // Students needing the seats beside them free, with whether they are.
   const freeNeighbours: Array<[seat: number, free: boolean]> = [];
@@ -425,6 +476,7 @@ export function evaluateCriteria(
         bestWishSeat >= 0 ? [seat, bestWishSeat] : [seat],
       ]);
       wishChoices.push(choices);
+      wishers.push(student);
     }
     for (const [id] of fact.avoidRank) {
       const other = indexById.get(id);
@@ -487,12 +539,20 @@ export function evaluateCriteria(
   // Wishes, against how many students the room lets sit close to one wished
   // classmate: a classmate wished for by six has one seat partner.
   if (wishReached.length > 0) {
+    const offer = bestOfferInMix(context, () => true);
     addAgainstBounds(
       wish,
       wishReached,
       bestWishCredits(
         wishChoices,
-        bestOfferInMix(context, () => true),
+        offer,
+        closestWishesMet(
+          context,
+          wishers,
+          wishChoices,
+          offer[0] ?? 0,
+          seated.length,
+        ),
       ),
     );
   }

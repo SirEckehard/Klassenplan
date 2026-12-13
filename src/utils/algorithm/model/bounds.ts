@@ -379,103 +379,174 @@ export function closestHelpCredits(
 }
 
 /**
+ * A flow network whose edges each carry a cost, solved for the least total
+ * cost: augmented one unit at a time along the cheapest path while that path
+ * still gains (Bellman–Ford, since the costs are negative; the networks here
+ * have a few hundred edges at most).
+ */
+class GainFlow {
+  private readonly to: number[] = [];
+  private readonly capacity: number[] = [];
+  private readonly cost: number[] = [];
+  private readonly out: number[][];
+
+  constructor(private readonly nodes: number) {
+    this.out = Array.from({ length: nodes }, () => []);
+  }
+
+  /** Adds an edge and its residual twin; returns the edge's id. */
+  edge(from: number, target: number, capacity: number, cost: number): number {
+    const id = this.to.length;
+    this.out[from]!.push(id);
+    this.to.push(target);
+    this.capacity.push(capacity);
+    this.cost.push(cost);
+    this.out[target]!.push(id + 1);
+    this.to.push(from);
+    this.capacity.push(0);
+    this.cost.push(-cost);
+    return id;
+  }
+
+  /** How many units an edge carries. */
+  used(id: number): number {
+    return this.capacity[id + 1]!;
+  }
+
+  /** Runs the flow from `source` to `sink`; returns its total cost. */
+  run(source: number, sink: number): number {
+    const { to, capacity, cost, out, nodes } = this;
+    let total = 0;
+    for (;;) {
+      const distance = new Array<number>(nodes).fill(Infinity);
+      const via = new Int32Array(nodes).fill(-1);
+      distance[source] = 0;
+      for (let round = 0; round < nodes; round++) {
+        let changed = false;
+        for (let node = 0; node < nodes; node++) {
+          if (distance[node] === Infinity) continue;
+          for (const e of out[node]!) {
+            if (capacity[e] === 0) continue;
+            const next = distance[node]! + cost[e]!;
+            if (next < distance[to[e]!]! - 1e-12) {
+              distance[to[e]!] = next;
+              via[to[e]!] = e;
+              changed = true;
+            }
+          }
+        }
+        if (!changed) break;
+      }
+      if (!(distance[sink]! < -1e-12)) return total;
+      total += distance[sink]!;
+      for (let node = sink; node !== source; node = to[via[node]! ^ 1]!) {
+        capacity[via[node]!]! -= 1;
+        capacity[via[node]! ^ 1]! += 1;
+      }
+    }
+  }
+}
+
+/**
  * The best closeness students with wishes can have to a wished classmate at
  * once, highest first, one entry per such student: every wished classmate
  * offers the room's best seats around a seat — `offer`, the most any seat
  * offers at each rank, highest first — and each of them holds one student
- * at most. Among those, the students are given to the classmates they wish
- * for the best total (a flow of least cost, augmented while it gains). Who
- * sits where else is left out, so the bound is never below what a plan can
- * reach; a classmate wished for by more students than can sit round anybody
- * leaves the rest at less.
+ * at most, and no more than `closest` students in all sit as close as the
+ * room's closest relation (`mostWishedPairs`). Among those, the students are
+ * given to the classmates they wish for the best total (`GainFlow`). Who sits
+ * where else is left out, so the bound is never below what a plan can reach;
+ * a classmate wished for by more students than can sit round anybody, or a
+ * chain of one-sided wishes at double desks, leaves the rest at less.
  *
  * @param choices - Per student the classmates (by index) they may sit near
  * @param offer - The closeness the best seats offer, rank by rank, highest first
+ * @param closest - How many students can sit as close as `offer[0]` at most
  */
 export function bestWishCredits(
   choices: ReadonlyArray<readonly number[]>,
   offer: readonly number[],
+  closest = Infinity,
 ): number[] {
   const wishers = choices.length;
   const classmates = Math.max(0, ...choices.flat().map((index) => index + 1));
-  const ranks = Math.min(offer.length, wishers);
-  // Nodes: source, the students, the classmates, sink.
+  // Every rank: with the closest seats used up, the next ones still count.
+  const ranks = offer.length;
+  // Nodes: source, the students, the classmates, the closest seats, sink.
   const source = 0;
-  const sink = 1 + wishers + classmates;
-  const nodes = sink + 1;
-  const to: number[] = [];
-  const capacity: number[] = [];
-  const cost: number[] = [];
-  const out: number[][] = Array.from({ length: nodes }, () => []);
-  const edge = (from: number, target: number, price: number) => {
-    out[from]!.push(to.length);
-    to.push(target);
-    capacity.push(1);
-    cost.push(price);
-    out[target]!.push(to.length);
-    to.push(from);
-    capacity.push(0);
-    cost.push(-price);
-  };
-  choices.forEach((wished, student) => {
-    edge(source, 1 + student, 0);
-    for (const classmate of new Set(wished)) {
-      edge(1 + student, 1 + wishers + classmate, 0);
-    }
-  });
-  for (let classmate = 0; classmate < classmates; classmate++) {
-    for (let rank = 0; rank < ranks; rank++) {
-      if (offer[rank]! > 0) edge(1 + wishers + classmate, sink, -offer[rank]!);
-    }
-  }
-
-  // Augment along the cheapest path while it still gains (Bellman–Ford: the
-  // costs are negative, and the graph has a few hundred edges at most).
-  for (;;) {
-    const distance = new Array<number>(nodes).fill(Infinity);
-    const via = new Int32Array(nodes).fill(-1);
-    distance[source] = 0;
-    for (let round = 0; round < nodes; round++) {
-      let changed = false;
-      for (let node = 0; node < nodes; node++) {
-        if (distance[node] === Infinity) continue;
-        for (const e of out[node]!) {
-          if (capacity[e] === 0) continue;
-          const next = distance[node]! + cost[e]!;
-          if (next < distance[to[e]!]! - 1e-12) {
-            distance[to[e]!] = next;
-            via[to[e]!] = e;
-            changed = true;
-          }
-        }
-      }
-      if (!changed) break;
-    }
-    if (!(distance[sink]! < -1e-12)) break;
-    for (let node = sink; node !== source; node = to[via[node]! ^ 1]!) {
-      capacity[via[node]!]! -= 1;
-      capacity[via[node]! ^ 1]! += 1;
-    }
-  }
-
-  // Each student's credit: the rank the flow gave them at their classmate,
-  // the classmate's ranks handed out from the best.
-  const credits: number[] = [];
-  const given = new Map<number, number>();
-  for (let student = 0; student < wishers; student++) {
-    const matched = out[1 + student]!.find(
-      (e) => to[e]! > wishers && capacity[e] === 0 && cost[e] === 0,
+  const top = 1 + wishers + classmates;
+  const sink = top + 1;
+  const flow = new GainFlow(sink + 1);
+  const chose: number[][] = choices.map((wished, student) => {
+    flow.edge(source, 1 + student, 1, 0);
+    return [...new Set(wished)].map((classmate) =>
+      flow.edge(1 + student, 1 + wishers + classmate, 1, 0),
     );
-    if (matched === undefined) {
-      credits.push(0);
-      continue;
+  });
+  const slots: Array<Array<[id: number, value: number]>> = [];
+  for (let classmate = 0; classmate < classmates; classmate++) {
+    const own: Array<[number, number]> = [];
+    for (let rank = 0; rank < ranks; rank++) {
+      const value = offer[rank]!;
+      if (value <= 0) continue;
+      const atTop = value >= offer[0]! - 1e-12;
+      own.push([
+        flow.edge(1 + wishers + classmate, atTop ? top : sink, 1, -value),
+        value,
+      ]);
     }
-    const classmate = to[matched]!;
-    const rank = given.get(classmate) ?? 0;
-    given.set(classmate, rank + 1);
-    credits.push(offer[rank] ?? 0);
+    slots.push(own);
   }
+  flow.edge(top, sink, Math.min(closest, wishers), 0);
+  flow.run(source, sink);
+
+  // Each classmate's slots the flow used, best first, go to the students it
+  // gave that classmate.
+  const values = slots.map((own) =>
+    own
+      .filter(([id]) => flow.used(id) > 0)
+      .map(([, value]) => value)
+      .sort((a, b) => b - a),
+  );
+  const credits = chose.map((edges, student) => {
+    const index = edges.findIndex((id) => flow.used(id) > 0);
+    if (index < 0) return 0;
+    const classmate = [...new Set(choices[student])][index]!;
+    return values[classmate]!.shift() ?? 0;
+  });
   return credits.sort((a, b) => b - a);
+}
+
+/**
+ * The most wishes that pairs can meet at once, where a pair meets one wish
+ * for each of the two who wishes the other (`pairs`, weight 1 or 2) and
+ * nobody is in two pairs — a matching of the largest weight, read as a
+ * fractional one: half the best assignment of the students to each other,
+ * every pair in both directions. That is never below the matching and above
+ * it by half a pair at most for each ring of an odd number of students, so
+ * whole wishes are its floor.
+ *
+ * @param students - How many students; `pairs` name them from 0
+ * @param pairs - Two students and how many of them wish the other
+ */
+export function mostWishedPairs(
+  students: number,
+  pairs: ReadonlyArray<readonly [number, number, number]>,
+): number {
+  // Nodes: source, each student as the one who sits, as the one sat beside, sink.
+  const source = 0;
+  const sink = 1 + 2 * students;
+  const flow = new GainFlow(sink + 1);
+  for (let student = 0; student < students; student++) {
+    flow.edge(source, 1 + student, 1, 0);
+    flow.edge(1 + students + student, sink, 1, 0);
+  }
+  for (const [a, b, weight] of pairs) {
+    if (a === b || weight <= 0) continue;
+    flow.edge(1 + a, 1 + students + b, 1, -weight);
+    flow.edge(1 + b, 1 + students + a, 1, -weight);
+  }
+  return Math.floor(-flow.run(source, sink) / 2 + 1e-9);
 }
 
 /**

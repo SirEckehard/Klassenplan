@@ -142,7 +142,7 @@ distractible students, body height, social roles, wishes and repetition
 against what the class and the room allow
 ([decision 0031](decisions/0031-one-criterion-model.md#addendum-of-2026-12-13-what-the-class-allows)).
 The plans stayed the same, seed for seed, at the same times; the eight rooms
-read 88.0, 89.7, 90.8, 88.8, 87.7, 87.0, 90.2 and 91.7 %.
+read 88.0, 90.9, 91.2, 89.5, 87.8, 91.8, 90.6 and 92.0 %.
 
 The eighth room, added on 2026-11-22 with
 [decision 0054](decisions/0054-experience-of-a-plan-in-use.md), is the room
