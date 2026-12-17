@@ -1,6 +1,6 @@
 # The Interface
 
-> **Status:** current · **Last reviewed:** 2026-12-11 · **Source of truth:**
+> **Status:** current · **Last reviewed:** 2026-12-17 · **Source of truth:**
 > `src/components/shell/`, `src/components/SeatingPlanGenerator/`,
 > `src/contexts/InspectorContext.tsx`
 
@@ -312,9 +312,14 @@ afterwards.
   motif, a tint of paper and the class at the foot, run to as many pages as
   they need and are a PDF only. Their inspector (`TableCardsInspector`) is
   their own: format, font (each name in its face, a font of the teacher's own
-  loaded from a file in the row below), look (motifs or a picture of the
-  teacher's, paper, border, writing lines, colouring in), what they say and
-  their order; a file that will not do says so under its row. They need
+  loaded from a file in the row below), look (the children's photos, motifs
+  or a picture of the teacher's, paper, border, writing lines, colouring in),
+  what they say and their order; a file that will not do says so under its
+  row. A photo takes the motif's place on its child's card, so the photo
+  switch stands above the motifs, and while it is on the motifs say whom they
+  still reach — the children without a photo — or, with a photo for every
+  child, are muted and say why; to colour in, the photo switch stays greyed
+  out, saying that motifs stand in for the photos, and the paper on white. They need
   students, not a plan: "Namensschilder drucken" on the class layer opens the
   page on them as "Liste drucken" does on the list, by name until someone is
   seated. Their settings live in one object (`spg.export.cards`,

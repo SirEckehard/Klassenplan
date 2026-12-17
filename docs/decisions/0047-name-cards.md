@@ -36,14 +36,18 @@ a font for beginners, pictures, drawings.
   exercise book (ascender line, x-height band shaded, baseline, descender
   line), the rest of the name small where asked for, a picture on the left —
   the child's motif, the child's photo, or one picture of the teacher's for
-  every card — and a foot with the class and the table. One name size for
+  every card; a child's photo, where asked for, wins over both — and a foot with the class and the table. One name size for
   the class, the largest at which every name fits; a name far longer than
   the others gets a size of its own rather than shrinking the class.
 - **Colour, because the cards belong to the children.** Every other sheet is
   ink on paper (`sheetInk`); a card takes a tint of coloured paper — six calm
   tones, one per child or one for all, or white — and its motif's ink. "Zum
   Ausmalen" takes the colour away again: white paper, the motif as an
-  outline, the name hollow, for the children to colour in.
+  outline, the name hollow, for the children to colour in. The name's
+  outline is drawn under its white fill, twice as wide (`paint-order`), so
+  the parts a font builds a letter from — the two bars of an x — show no
+  edge inside it; the letters spread by one line (`HOLLOW_NAME_LINE`, in the
+  names' size too), so neighbours keep outlines of their own.
 - **Motifs** are 57 Phosphor icons in sets (animals, vehicles, nature, food,
   all), drawn duotone on a card and light to colour in — weights the build
   otherwise strips, kept for these icons alone (`MOTIF_ICON_NAMES`,

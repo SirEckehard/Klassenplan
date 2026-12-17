@@ -379,6 +379,7 @@ export function InspectorChoice<T extends string>({
   label,
   mixedValues,
   layout = 'chips',
+  disabled = false,
 }: {
   value: T | undefined;
   options: ReadonlyArray<{
@@ -404,14 +405,23 @@ export function InspectorChoice<T extends string>({
   mixedValues?: ReadonlySet<string>;
   /** `list` stacks the options as rows, for a row set `stacked`. */
   layout?: 'chips' | 'list';
+  /**
+   * The choice has no effect for now: shown as it stands, muted, and not to
+   * be pressed. Its row says why (`InspectorRow`'s `description`).
+   */
+  disabled?: boolean;
 }) {
   const { t } = useTranslation('students');
+  // Muted and out of the pointer's way; each button is disabled as well, so
+  // neither a key nor a screen reader presses it.
+  const mutedGroup = disabled ? 'pointer-events-none opacity-60' : '';
   if (layout === 'list') {
     return (
       <span
         role="group"
         aria-label={label}
-        className="flex w-full flex-col divide-y divide-(--border-card) overflow-hidden rounded-md border border-(--border-card) bg-(--surface-card)"
+        aria-disabled={disabled || undefined}
+        className={`flex w-full flex-col divide-y divide-(--border-card) overflow-hidden rounded-md border border-(--border-card) bg-(--surface-card) ${mutedGroup}`}
       >
         {options.map((option) => {
           const isActive = value === option.value;
@@ -422,6 +432,7 @@ export function InspectorChoice<T extends string>({
             <button
               key={option.value}
               type="button"
+              disabled={disabled}
               // Pressing the value it already has clears it, as with a chip.
               onClick={() => onChange(isActive ? undefined : option.value)}
               aria-pressed={isActive ? true : isMixed ? 'mixed' : false}
@@ -461,7 +472,12 @@ export function InspectorChoice<T extends string>({
     );
   }
   return (
-    <span role="group" aria-label={label} className="flex flex-wrap gap-1">
+    <span
+      role="group"
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      className={`flex flex-wrap gap-1 ${mutedGroup}`}
+    >
       {options.map((option) => {
         const isActive = value === option.value;
         const isMixed = !isActive && (mixedValues?.has(option.value) ?? false);
@@ -470,6 +486,7 @@ export function InspectorChoice<T extends string>({
           <button
             key={option.value}
             type="button"
+            disabled={disabled}
             // Pressing the value it already has clears it: "not decided" has
             // to stay reachable, or every student ends up with an opinion.
             onClick={() => onChange(isActive ? undefined : option.value)}

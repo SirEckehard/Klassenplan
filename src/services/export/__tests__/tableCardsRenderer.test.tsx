@@ -86,6 +86,11 @@ describe('renderTableCardSvgPages', () => {
     );
     expect(name?.getAttribute('fill')).toBe('#ffffff');
     expect(name?.getAttribute('stroke')).toBeTruthy();
+    // The outline under the fill: no edge of a letter's overlapping parts
+    // shows inside it.
+    expect(name?.getAttribute('paint-order')).toBe('stroke');
+    // and the letters spread, so neighbours keep their own outline.
+    expect(Number(name?.getAttribute('letter-spacing'))).toBeGreaterThan(0);
   });
 
   it('shows the photo, the last name and the table where asked for', async () => {

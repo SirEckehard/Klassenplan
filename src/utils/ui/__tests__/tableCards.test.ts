@@ -7,8 +7,11 @@ import {
   buildTableCards,
   cardFaceLayout,
   cardNameSizes,
+  cardPhotoCoverage,
   cardSheetLayout,
   DEFAULT_TABLE_CARD_SETTINGS,
+  HOLLOW_NAME_LINE,
+  hollowNameWidth,
   normalizeTableCardSettings,
   paginateCards,
   splitCardName,
@@ -234,5 +237,24 @@ describe('table card settings', () => {
       tone: 'lilac',
       colouring: true,
     });
+  });
+});
+
+describe('cardPhotoCoverage', () => {
+  it('tells whether none, some or all of the children have a photo', () => {
+    expect(cardPhotoCoverage([])).toBe('none');
+    expect(cardPhotoCoverage([{ hasPhoto: false }, {}])).toBe('none');
+    expect(cardPhotoCoverage([{ hasPhoto: true }, {}])).toBe('some');
+    expect(cardPhotoCoverage([{ hasPhoto: true }, { hasPhoto: true }])).toBe(
+      'all',
+    );
+  });
+});
+
+describe('hollowNameWidth', () => {
+  it('spreads every letter of a hollow name by one line', () => {
+    const width = hollowNameWidth((name) => name.length * 0.5);
+    expect(width('Alex')).toBeCloseTo(2 + 4 * HOLLOW_NAME_LINE);
+    expect(width('')).toBe(0);
   });
 });

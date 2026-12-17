@@ -43,6 +43,7 @@ import {
   CARD_TONE_COLOURS,
   TABLE_CARD_FORMATS,
   type CardMotifSet,
+  type CardPhotoCoverage,
   type CardTone,
 } from '@/utils/ui/tableCards';
 
@@ -71,19 +72,19 @@ function ToneSwatch({ tone }: { tone: CardTone }) {
 /**
  * The table cards' inspector (decision 0047), in the shape of every
  * inspector: the cards as the thing selected, then their format, the font,
- * the look — motif, paper, frame, lines, colouring in — what they say and
- * their order. The teacher's own font and picture load from a file in the
- * row that offers them, and a file that will not do says so there.
+ * the look — photos, motif, paper, frame, lines, colouring in — what they
+ * say and their order. The teacher's own font and picture load from a file
+ * in the row that offers them, and a file that will not do says so there.
  */
 export default function TableCardsInspector({
   sheet,
   pageCount,
-  hasPhotos,
+  photoCoverage,
 }: {
   sheet: TableCardSheet;
   pageCount: number;
-  /** Whether any child of the class has a photo. */
-  hasPhotos: boolean;
+  /** How many children of the class have a photo. */
+  photoCoverage: CardPhotoCoverage;
 }) {
   const { t } = useTranslation('generator');
   const { settings, update, files, font } = sheet;
@@ -93,17 +94,28 @@ export default function TableCardsInspector({
   const [imageError, setImageError] = React.useState<string | null>(null);
   const cardCount = sheet.input?.cards.length ?? 0;
 
+  // A switch that cannot act for now stays in its place, greyed out and
+  // off, with the reason in a line beneath it: what vanished unexplained
+  // would read as lost.
   const switchRow = (
     label: string,
     checked: boolean,
     onChange: (next: boolean) => void,
     icon: React.ReactNode,
+    unavailable?: string,
   ) => (
-    <InspectorRow label={label} icon={icon} labelsControl>
+    <InspectorRow
+      label={label}
+      icon={icon}
+      labelsControl
+      disabled={unavailable !== undefined}
+      description={unavailable}
+    >
       <ToggleSwitch
-        checked={checked}
+        checked={unavailable === undefined && checked}
         onChange={onChange}
         label={label}
+        disabled={unavailable !== undefined}
         size="sm"
       />
     </InspectorRow>
@@ -122,6 +134,18 @@ export default function TableCardsInspector({
     setError(error);
     if (!error) onLoaded();
   };
+
+  // A child's photo takes the motif's place on its card, so while photos are
+  // on the motif choice says whom it still reaches — and with a photo for
+  // every child, that it reaches nobody.
+  const photosOn =
+    settings.showPhoto && !settings.colouring && photoCoverage !== 'none';
+  const motifsUnused = photosOn && photoCoverage === 'all';
+  const motifHint = !photosOn
+    ? undefined
+    : motifsUnused
+      ? t('export.cards.photosForAll')
+      : t('export.cards.photosBeforeMotifs');
 
   const fontOptions: CardFontId[] = [
     ...SHIPPED_CARD_FONTS,
@@ -231,10 +255,26 @@ export default function TableCardsInspector({
         </InspectorSection>
 
         <InspectorSection title={t('export.cards.look')}>
-          <InspectorRow label={t('export.cards.motifs')} stacked>
+          {photoCoverage !== 'none' &&
+            switchRow(
+              t('export.rows.photos'),
+              settings.showPhoto,
+              (showPhoto) => update({ showPhoto }),
+              <InspectorIcon icon={CameraIcon} />,
+              settings.colouring
+                ? t('export.cards.photosColouring')
+                : undefined,
+            )}
+          <InspectorRow
+            label={t('export.cards.motifs')}
+            stacked
+            disabled={motifsUnused}
+            description={motifHint}
+          >
             <InspectorChoice
               label={t('export.cards.motifs')}
               layout="list"
+              disabled={motifsUnused}
               value={settings.motifs}
               onChange={(next) => next && update({ motifs: next })}
               options={CARD_MOTIF_SETS.map((set: CardMotifSet) => {
@@ -253,7 +293,7 @@ export default function TableCardsInspector({
               })}
             />
           </InspectorRow>
-          {settings.motifs === 'own' && (
+          {settings.motifs === 'own' && !motifsUnused && (
             <>
               <InspectorActionRow
                 icon={UploadIcon}
@@ -300,20 +340,28 @@ export default function TableCardsInspector({
               void takeFile(event, files.loadImage, setImageError, () => {})
             }
           />
-          {!settings.colouring && (
-            <InspectorRow label={t('export.cards.paper')} stacked>
-              <InspectorChoice
-                label={t('export.cards.paper')}
-                value={settings.tone}
-                onChange={(next) => next && update({ tone: next })}
-                options={CARD_TONE_CHOICES.map((tone) => ({
-                  value: tone,
-                  label: t(`export.cards.tones.${tone}`),
-                  icon: <ToneSwatch tone={tone} />,
-                }))}
-              />
-            </InspectorRow>
-          )}
+          {/* To colour in the paper is white: the choice stays, greyed out
+              on white, the teacher's own tint kept for afterwards. */}
+          <InspectorRow
+            label={t('export.cards.paper')}
+            stacked
+            disabled={settings.colouring}
+            description={
+              settings.colouring ? t('export.cards.paperColouring') : undefined
+            }
+          >
+            <InspectorChoice
+              label={t('export.cards.paper')}
+              disabled={settings.colouring}
+              value={settings.colouring ? 'paper' : settings.tone}
+              onChange={(next) => next && update({ tone: next })}
+              options={CARD_TONE_CHOICES.map((tone) => ({
+                value: tone,
+                label: t(`export.cards.tones.${tone}`),
+                icon: <ToneSwatch tone={tone} />,
+              }))}
+            />
+          </InspectorRow>
           <InspectorRow label={t('export.cards.border')}>
             <InspectorChoice
               label={t('export.cards.border')}
@@ -346,14 +394,6 @@ export default function TableCardsInspector({
             (showLastName) => update({ showLastName }),
             <InspectorIcon icon={UserIcon} />,
           )}
-          {hasPhotos &&
-            !settings.colouring &&
-            switchRow(
-              t('export.rows.photos'),
-              settings.showPhoto,
-              (showPhoto) => update({ showPhoto }),
-              <InspectorIcon icon={CameraIcon} />,
-            )}
           {sheet.canOrderByTables &&
             switchRow(
               t('export.cards.placeRow'),

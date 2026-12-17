@@ -795,6 +795,9 @@
         "own": "Eigenes Bild",
         "none": "Keine"
       },
+      "photosBeforeMotifs": "Kinder mit Foto bekommen ihr Foto, alle anderen ein Motiv.",
+      "photosForAll": "Alle Kinder haben ein Foto. Motive erscheinen erst, wenn du die Fotos ausschaltest.",
+      "photosColouring": "Zum Ausmalen stehen Motive statt Fotos auf den Karten.",
       "loadImage": "Bild laden",
       "replaceImage": "Anderes Bild laden",
       "removeImage": "Bild entfernen",
@@ -811,6 +814,7 @@
         "rose": "Rosé",
         "lemon": "Zitrone"
       },
+      "paperColouring": "Zum Ausmalen sind die Karten weiß.",
       "border": "Rand",
       "borders": {
         "none": "Ohne",

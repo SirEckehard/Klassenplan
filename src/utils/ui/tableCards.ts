@@ -44,14 +44,7 @@ export const CARD_MOTIF_SETS: readonly CardMotifSet[] = [
 ];
 
 /** Six calm tints of coloured paper. */
-const CARD_TONES = [
-  'sand',
-  'mint',
-  'sky',
-  'lilac',
-  'rose',
-  'lemon',
-] as const;
+const CARD_TONES = ['sand', 'mint', 'sky', 'lilac', 'rose', 'lemon'] as const;
 export type CardToneName = (typeof CARD_TONES)[number];
 
 /** White paper, a tint for every child, or one tint for all. */
@@ -319,6 +312,21 @@ export function spreadSlots(ids: readonly string[], size: number): number[] {
   return ids.map((id) => slots.get(id) ?? 0);
 }
 
+/**
+ * How many of the children have a photo. A child's photo takes the place of
+ * the motif on its card, so this decides what the motif choice still does
+ * while photos are on: nothing, for those without one, or for all.
+ */
+export type CardPhotoCoverage = 'none' | 'some' | 'all';
+
+export function cardPhotoCoverage(
+  students: readonly Pick<Student, 'hasPhoto'>[],
+): CardPhotoCoverage {
+  const withPhoto = students.filter((student) => student.hasPhoto).length;
+  if (withPhoto === 0) return 'none';
+  return withPhoto === students.length ? 'all' : 'some';
+}
+
 /** The first word big, the rest of the name small. */
 export function splitCardName(name: string): {
   firstName: string;
@@ -445,6 +453,23 @@ export function cardFaceLayout(
     smallSize,
     maxNameSize: Math.max(0, (name.height - lastLine) / 1.05),
   };
+}
+
+/**
+ * The line round a hollow name to colour in, in em of the name. It lies
+ * under the white fill, twice as wide, so only its outer half shows — a
+ * font that builds a letter from overlapping parts (the two bars of an x)
+ * would otherwise show every part's edge inside the letter. Reaching a whole
+ * line beyond the letter, half a line further than a line on top would, it
+ * spreads the letters by one line too, or neighbours run into one outline.
+ */
+export const HOLLOW_NAME_LINE = 0.03;
+
+/** A name's width in em, spread as a hollow name is set. */
+export function hollowNameWidth(
+  width: (name: string) => number,
+): (name: string) => number {
+  return (name) => width(name) + HOLLOW_NAME_LINE * [...name].length;
 }
 
 /**

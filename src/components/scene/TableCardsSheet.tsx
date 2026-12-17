@@ -10,6 +10,8 @@ import {
   cardFaceLayout,
   cardNameSizes,
   cardSheetLayout,
+  HOLLOW_NAME_LINE,
+  hollowNameWidth,
   paginateCards,
   spreadSlots,
   wavyFramePath,
@@ -77,7 +79,9 @@ export function planTableCards(input: TableCardsInput): TableCardsPlan {
   const { sizes } = cardNameSizes(
     cards.map((card) => card.firstName),
     face,
-    input.metrics,
+    settings.colouring
+      ? { width: hollowNameWidth(input.metrics.width) }
+      : input.metrics,
   );
   const set = cardMotifs(settings.motifs);
   const slots = spreadSlots(
@@ -295,6 +299,8 @@ function CardFace({ input, plan, card, size, motif, panel, id }: FaceProps) {
         </g>
       )}
 
+      {/* Hollow to colour in: the line under the white fill, the letters
+          spread by one line (`HOLLOW_NAME_LINE`). */}
       <text
         x={face.name.x}
         y={baseline}
@@ -302,8 +308,12 @@ function CardFace({ input, plan, card, size, motif, panel, id }: FaceProps) {
         fontFamily={fontFamily}
         fill={colouring ? '#ffffff' : SHEET_INK.text}
         stroke={colouring ? SHEET_INK.ink : undefined}
-        strokeWidth={colouring ? Math.max(0.3, size * 0.03) : undefined}
+        strokeWidth={
+          colouring ? 2 * Math.max(0.3, size * HOLLOW_NAME_LINE) : undefined
+        }
         strokeLinejoin="round"
+        paintOrder={colouring ? 'stroke' : undefined}
+        letterSpacing={colouring ? size * HOLLOW_NAME_LINE : undefined}
       >
         {card.firstName}
       </text>

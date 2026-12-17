@@ -795,6 +795,9 @@
         "own": "Own picture",
         "none": "None"
       },
+      "photosBeforeMotifs": "Children with a photo get their photo, all others a motif.",
+      "photosForAll": "Every child has a photo. Motifs appear only once you switch the photos off.",
+      "photosColouring": "For coloring in, the cards show motifs instead of photos.",
       "loadImage": "Load picture",
       "replaceImage": "Load another picture",
       "removeImage": "Remove picture",
@@ -811,6 +814,7 @@
         "rose": "Rose",
         "lemon": "Lemon"
       },
+      "paperColouring": "For coloring in, the cards are white.",
       "border": "Border",
       "borders": {
         "none": "None",

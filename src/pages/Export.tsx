@@ -30,6 +30,7 @@ import {
 } from '@/contexts/SeatingPlanContext';
 import { preloadRenderer } from '@/services/export/sceneRenderer';
 import { buildNoteListEntries, type NoteListOrder } from '@/utils/ui/noteList';
+import { cardPhotoCoverage } from '@/utils/ui/tableCards';
 import type { NoteListInput } from '@/components/scene/NoteListSheet';
 import {
   substituteHeaderLines,
@@ -625,13 +626,12 @@ export default function Export() {
 
   const isList = previewMode === 'list';
 
-  const hasPhotos = students.some((student) => student.hasPhoto);
   const sheetInspector =
     previewMode === 'cards' ? (
       <TableCardsInspector
         sheet={cardSheet}
         pageCount={previewPages.length}
-        hasPhotos={hasPhotos}
+        photoCoverage={cardPhotoCoverage(students)}
       />
     ) : (
       <ExportSheetInspector
