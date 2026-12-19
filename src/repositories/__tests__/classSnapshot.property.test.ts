@@ -5,7 +5,7 @@
  * snapshot read off a class changes nothing when it is written back, and a
  * snapshot that names only some fields changes those and no other.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { applySnapshot, snapshotOf } from '../classSnapshot';
 import type { ActiveClassSnapshot } from '../ISeatingPlanRepository';
@@ -29,8 +29,8 @@ const SNAPSHOT_KEYS = [
 ] as const satisfies readonly (keyof ActiveClassSnapshot)[];
 
 describe('classSnapshot', () => {
-  it('writes back a snapshot it read without changing the class', () => {
-    fc.assert(
+  it('writes back a snapshot it read without changing the class', async () => {
+    await fc.assert(
       fc.property(classRecordArb(), (record) => {
         const snapshot = snapshotOf(record);
         const written = deepClone(record);
@@ -43,8 +43,8 @@ describe('classSnapshot', () => {
     );
   });
 
-  it('changes the fields a snapshot names, and no other', () => {
-    fc.assert(
+  it('changes the fields a snapshot names, and no other', async () => {
+    await fc.assert(
       fc.property(
         classRecordArb(),
         classRecordArb(),
@@ -71,8 +71,8 @@ describe('classSnapshot', () => {
     );
   });
 
-  it('keeps copies, so a later change to the snapshot does not reach the class', () => {
-    fc.assert(
+  it('keeps copies, so a later change to the snapshot does not reach the class', async () => {
+    await fc.assert(
       fc.property(classRecordArb(), classRecordArb(), (record, other) => {
         const snapshot = deepClone(snapshotOf(other));
 

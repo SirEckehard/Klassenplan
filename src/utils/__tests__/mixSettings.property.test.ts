@@ -5,7 +5,7 @@
  * `normalizeMixSettings` on every load. Both have to be safe to run again on
  * their own result, or settings would drift a little with every visit.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { MixSettings } from '@/types';
 import {
@@ -37,8 +37,8 @@ const storedArb: fc.Arbitrary<Partial<MixSettings>> = fc
   .map((settings) => settings as Partial<MixSettings>);
 
 describe('stored mix settings', () => {
-  it('normalise to the same settings a second time', () => {
-    fc.assert(
+  it('normalise to the same settings a second time', async () => {
+    await fc.assert(
       fc.property(storedArb, (stored) => {
         const once = normalizeMixSettings(stored);
         expect(normalizeMixSettings(once)).toEqual(once);
@@ -47,8 +47,8 @@ describe('stored mix settings', () => {
     );
   });
 
-  it('migrate once, and a migrated one stays as it is', () => {
-    fc.assert(
+  it('migrate once, and a migrated one stays as it is', async () => {
+    await fc.assert(
       fc.property(storedArb, (stored) => {
         const once = migrateStoredMixSettings(stored);
         expect(migrateStoredMixSettings(once)).toBe(once);
@@ -58,8 +58,8 @@ describe('stored mix settings', () => {
     );
   });
 
-  it('keep one performance criterion at most (decision 0013)', () => {
-    fc.assert(
+  it('keep one performance criterion at most (decision 0013)', async () => {
+    await fc.assert(
       fc.property(storedArb, (stored) => {
         const settings = normalizeMixSettings(stored);
         expect(

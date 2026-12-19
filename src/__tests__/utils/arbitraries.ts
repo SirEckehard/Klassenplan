@@ -11,7 +11,7 @@
  * A failing property prints its seed and the smallest value it found; run it
  * again with `fc.assert(…, { seed, path })` to step through.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type {
   ClassRecord,
   ClassroomScene,

@@ -6,7 +6,7 @@
  * 100 %, too high a bound keeps the best plan below it — so both are held to
  * a search through every possibility on rooms small enough to search.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   bestWishCredits,
@@ -67,8 +67,8 @@ const unitsArb = fc.array(
 );
 
 describe('maxMatching', () => {
-  it('finds as many pairs as a search through every matching', () => {
-    fc.assert(
+  it('finds as many pairs as a search through every matching', async () => {
+    await fc.assert(
       fc.property(edgesArb, (edges) => {
         expect(maxMatching(10, edges)).toBe(matchingBySearch(edges));
       }),
@@ -90,8 +90,8 @@ describe('maxMatching', () => {
 });
 
 describe('mostBalancedUnits', () => {
-  it('balances as many units as a search through every placement', () => {
-    fc.assert(
+  it('balances as many units as a search through every placement', async () => {
+    await fc.assert(
       fc.property(unitsArb, fc.integer({ min: 0, max: 6 }), (units, others) => {
         expect(mostBalancedUnits(units, others)).toBe(
           balancedBySearch(units, others),
@@ -131,8 +131,8 @@ const fewestPairsBySearch = (members: number, capacity: number[]): number => {
 };
 
 describe('fewestPairsTogether', () => {
-  it('finds as few pairs as a search through every spread', () => {
-    fc.assert(
+  it('finds as few pairs as a search through every spread', async () => {
+    await fc.assert(
       fc.property(
         fc
           .array(fc.integer({ min: 1, max: 6 }), { minLength: 1, maxLength: 6 })
@@ -217,8 +217,8 @@ const apartBySearch = (units: number[][][], count: number): number => {
 };
 
 describe('mostApartCredits', () => {
-  it('spreads the students as well as a search through every choice', () => {
-    fc.assert(
+  it('spreads the students as well as a search through every choice', async () => {
+    await fc.assert(
       fc.property(
         apartUnitsArb.chain((units) =>
           fc.record({
@@ -291,8 +291,8 @@ const helpBySearch = (
 };
 
 describe('closestHelpCredits', () => {
-  it('never falls below what any seating reaches, rank by rank', () => {
-    fc.assert(
+  it('never falls below what any seating reaches, rank by rank', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 2, max: 6 }).chain((n) =>
           fc.record({
@@ -376,8 +376,8 @@ const wishesBySearch = (
 };
 
 describe('bestWishCredits', () => {
-  it('gives as much as a search through every choice of classmate', () => {
-    fc.assert(
+  it('gives as much as a search through every choice of classmate', async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.array(fc.integer({ min: 0, max: 3 }), {
@@ -433,8 +433,8 @@ const repetitionBySearch = (
 };
 
 describe('leastRepetition', () => {
-  it('never asks more than the best seating has', () => {
-    fc.assert(
+  it('never asks more than the best seating has', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 2, max: 6 }).chain((seatCount) =>
           fc.record({
@@ -518,8 +518,8 @@ const wishedPairsBySearch = (
 };
 
 describe('mostWishedPairs', () => {
-  it('never falls below the heaviest matching, by half a pair a ring at most', () => {
-    fc.assert(
+  it('never falls below the heaviest matching, by half a pair a ring at most', async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.tuple(

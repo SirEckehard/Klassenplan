@@ -5,7 +5,7 @@
  * class and an index without a class changing, what is written as a whole
  * is read back as it was, and saving the open class writes that class alone.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { memory } = vi.hoisted(() => ({ memory: new Map<string, unknown>() }));
@@ -70,7 +70,7 @@ describe('class storage, version 4', () => {
 
   it('takes the classes of version 3 over as they were', async () => {
     await fc.assert(
-      fc.asyncProperty(collectionArb(), async (collection) => {
+      fc.property(collectionArb(), async (collection) => {
         memory.clear();
         const stored = dehydrateCollection(collection);
         memory.set(COLLECTION_KEY, structuredClone(stored));
@@ -96,7 +96,7 @@ describe('class storage, version 4', () => {
 
   it('reads back the classes it wrote as a whole', async () => {
     await fc.assert(
-      fc.asyncProperty(collectionArb(), async (collection) => {
+      fc.property(collectionArb(), async (collection) => {
         memory.clear();
         expectData(
           await new IndexedDBRepository().saveClassCollection(collection),
@@ -113,7 +113,7 @@ describe('class storage, version 4', () => {
 
   it('writes the open class alone when it saves it', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         collectionArb(2),
         studentsArb(),
         async (collection, students) => {

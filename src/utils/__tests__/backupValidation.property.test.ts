@@ -6,7 +6,7 @@
  * seat for seat. A validator stricter than the app would let a teacher save a
  * backup that no device can restore.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { ClassRecord, ExportBundle, PlanUsage } from '@/types';
 import { neutralSettings, normalizeMixSettings } from '@/utils';
@@ -51,8 +51,8 @@ const seatIds = (record: ClassRecord) =>
   );
 
 describe('a backup of the classes the app holds', () => {
-  it('is read by the import, seat for seat', () => {
-    fc.assert(
+  it('is read by the import, seat for seat', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(classRecordArb(), {
           minLength: 1,
@@ -77,8 +77,8 @@ describe('a backup of the classes the app holds', () => {
     );
   });
 
-  it('carries the plans in use and how they went', () => {
-    fc.assert(
+  it('carries the plans in use and how they went', async () => {
+    await fc.assert(
       fc.property(
         fc
           .uniqueArray(classRecordArb(), {

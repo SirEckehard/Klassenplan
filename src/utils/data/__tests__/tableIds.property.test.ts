@@ -5,7 +5,7 @@
  * is gone the lock rests and binds nothing; when the table comes back — an
  * undo, in any order of the list — the lock binds its seat again.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { LockedPositions } from '@/types';
 import { anchorLocks, RESTING_LOCK_TABLE } from '@/utils/data/tableIds';
@@ -32,8 +32,8 @@ const roomArb = fc
   );
 
 describe('locks follow their table', () => {
-  it('rest while their table is gone and find the others where they went', () => {
-    fc.assert(
+  it('rest while their table is gone and find the others where they went', async () => {
+    await fc.assert(
       fc.property(roomArb, ({ scene, locks, kept }) => {
         const anchored = anchorLocks(locks, kept);
         for (const [studentId, lock] of Object.entries(locks)) {
@@ -50,8 +50,8 @@ describe('locks follow their table', () => {
     );
   });
 
-  it('bind their seats again when the room comes back', () => {
-    fc.assert(
+  it('bind their seats again when the room comes back', async () => {
+    await fc.assert(
       fc.property(roomArb, ({ scene, locks, kept }) => {
         const back = anchorLocks(anchorLocks(locks, kept), scene.tables);
         expect(back).toEqual(locks);
@@ -60,8 +60,8 @@ describe('locks follow their table', () => {
     );
   });
 
-  it('change nothing when every table stands where the lock says', () => {
-    fc.assert(
+  it('change nothing when every table stands where the lock says', async () => {
+    await fc.assert(
       fc.property(roomArb, ({ scene, locks }) => {
         expect(anchorLocks(locks, scene.tables)).toBe(locks);
       }),
@@ -69,8 +69,8 @@ describe('locks follow their table', () => {
     );
   });
 
-  it('take the id of the table at their index when they have none', () => {
-    fc.assert(
+  it('take the id of the table at their index when they have none', async () => {
+    await fc.assert(
       fc.property(roomArb, ({ scene, locks }) => {
         const bare: LockedPositions = Object.fromEntries(
           Object.entries(locks).map(([id, { table, seat }]) => [

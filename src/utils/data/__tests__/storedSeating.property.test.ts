@@ -5,7 +5,7 @@
  * class it was — every seat of the open room, the plans, the mixes and the
  * parked rooms — and so is a backup.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { ClassCollectionState, ClassRecord, ExportBundle } from '@/types';
 import { DEFAULT_MIX_WEIGHTS } from '@/utils';
@@ -28,8 +28,8 @@ const collectionArb = fc
   }));
 
 describe('stored seats', () => {
-  it('reads back the collection it wrote', () => {
-    fc.assert(
+  it('reads back the collection it wrote', async () => {
+    await fc.assert(
       fc.property(collectionArb, (collection) => {
         expect(hydrateCollection(dehydrateCollection(collection))).toEqual(
           collection,
@@ -39,8 +39,8 @@ describe('stored seats', () => {
     );
   });
 
-  it('writes no student onto a seat, only ids', () => {
-    fc.assert(
+  it('writes no student onto a seat, only ids', async () => {
+    await fc.assert(
       fc.property(collectionArb, (collection) => {
         const stored = dehydrateCollection(collection);
         for (const record of stored.classes as ClassRecord[]) {
@@ -58,8 +58,8 @@ describe('stored seats', () => {
     );
   });
 
-  it('reads back the backup it wrote', () => {
-    fc.assert(
+  it('reads back the backup it wrote', async () => {
+    await fc.assert(
       fc.property(collectionArb, (collection) => {
         const open = collection.classes[0] as ClassRecord;
         const bundle: ExportBundle = {

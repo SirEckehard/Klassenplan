@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Eike Schäfer
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   buildPresetFile,
   buildTemplateFile,
@@ -36,8 +36,8 @@ const nameArb = fc
   .map((name) => name.trim());
 
 describe('shareFiles', () => {
-  it('reads back every room template it writes', () => {
-    fc.assert(
+  it('reads back every room template it writes', async () => {
+    await fc.assert(
       fc.property(nameArb, sceneArb(), (name, scene) => {
         expect(read(buildTemplateFile({ name, scene }))).toEqual({
           kind: 'template',
@@ -49,8 +49,8 @@ describe('shareFiles', () => {
     );
   });
 
-  it('reads back every preset it writes', () => {
-    fc.assert(
+  it('reads back every preset it writes', async () => {
+    await fc.assert(
       fc.property(nameArb, weightsArb, (name, weights) => {
         expect(read(buildPresetFile({ name, weights }))).toEqual({
           kind: 'preset',

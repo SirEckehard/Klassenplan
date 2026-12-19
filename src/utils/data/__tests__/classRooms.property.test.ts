@@ -6,7 +6,7 @@
  * the class's — `ensureClassRooms` repairs it once, and a repaired class comes
  * back untouched, so a read never asks for a write.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { ensureClassRooms } from '@/utils/data/classRooms';
 import { classRecordArb } from '@/__tests__/utils/arbitraries';
@@ -14,8 +14,8 @@ import { classRecordArb } from '@/__tests__/utils/arbitraries';
 const RUNS = { numRuns: 200 };
 
 describe('the rooms of a class', () => {
-  it('repairs a class once and leaves a repaired one as it is', () => {
-    fc.assert(
+  it('repairs a class once and leaves a repaired one as it is', async () => {
+    await fc.assert(
       fc.property(classRecordArb(), (record) => {
         const repaired = ensureClassRooms(record);
         expect(ensureClassRooms(repaired)).toBe(repaired);
@@ -24,8 +24,8 @@ describe('the rooms of a class', () => {
     );
   });
 
-  it('puts every plan and every mix into a room of the class', () => {
-    fc.assert(
+  it('puts every plan and every mix into a room of the class', async () => {
+    await fc.assert(
       fc.property(classRecordArb(), (record) => {
         const repaired = ensureClassRooms(record);
         const roomIds = new Set(repaired.rooms!.map((room) => room.id));
@@ -41,8 +41,8 @@ describe('the rooms of a class', () => {
     );
   });
 
-  it('parks nothing in the open room and opens the open plan’s room', () => {
-    fc.assert(
+  it('parks nothing in the open room and opens the open plan’s room', async () => {
+    await fc.assert(
       fc.property(classRecordArb(), (record) => {
         const repaired = ensureClassRooms(record);
         const open = repaired.rooms!.find(
@@ -58,8 +58,8 @@ describe('the rooms of a class', () => {
     );
   });
 
-  it('loses no plan, no mix and no student', () => {
-    fc.assert(
+  it('loses no plan, no mix and no student', async () => {
+    await fc.assert(
       fc.property(classRecordArb(), (record) => {
         const repaired = ensureClassRooms(record);
         expect(repaired.seatingHistory.map((plan) => plan.id)).toEqual(

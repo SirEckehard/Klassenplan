@@ -5,7 +5,7 @@
  * what is kept is normalised once and for all, giving it twice is giving it
  * once, taking it back leaves the plan used, and no later signal loses it.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { PlanUsage, Student } from '@/types';
 import {
@@ -58,8 +58,8 @@ const caseArb = studentsArb({ minLength: 2, maxLength: 12 }).chain(
 );
 
 describe('feedback on a plan in use', () => {
-  it('is normalised once and for all, its tables of students who sat together', () => {
-    fc.assert(
+  it('is normalised once and for all, its tables of students who sat together', async () => {
+    await fc.assert(
       fc.property(caseArb, ({ target, feedback }) => {
         const kept = normalizePlanFeedback(feedback, target.pairs);
 
@@ -82,8 +82,8 @@ describe('feedback on a plan in use', () => {
     );
   });
 
-  it('given twice is given once', () => {
-    fc.assert(
+  it('given twice is given once', async () => {
+    await fc.assert(
       fc.property(caseArb, ({ entries, target, feedback }) => {
         const signal = signalOf(target, 'new');
         const once = withPlanFeedback(entries, signal, feedback);
@@ -94,8 +94,8 @@ describe('feedback on a plan in use', () => {
     );
   });
 
-  it('taken back leaves the plan marked as used and nothing else changed', () => {
-    fc.assert(
+  it('taken back leaves the plan marked as used and nothing else changed', async () => {
+    await fc.assert(
       fc.property(caseArb, ({ entries, target, feedback }) => {
         const signal = signalOf(target, 'new');
         const back = withPlanFeedback(
@@ -112,8 +112,8 @@ describe('feedback on a plan in use', () => {
     );
   });
 
-  it('counts, also for a class that marks its plans by hand', () => {
-    fc.assert(
+  it('counts, also for a class that marks its plans by hand', async () => {
+    await fc.assert(
       fc.property(caseArb, ({ entries, target, feedback }) => {
         const rated = withPlanFeedback(
           entries,
@@ -131,8 +131,8 @@ describe('feedback on a plan in use', () => {
     );
   });
 
-  it('outlasts every later signal', () => {
-    fc.assert(
+  it('outlasts every later signal', async () => {
+    await fc.assert(
       fc.property(caseArb, ({ entries, target, feedback, later }) => {
         const rated = withPlanFeedback(
           entries,
