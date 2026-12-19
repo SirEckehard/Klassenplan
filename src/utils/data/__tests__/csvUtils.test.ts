@@ -447,8 +447,11 @@ ${studentRows}
       (globalThis as typeof globalThis & { Worker: typeof Worker }).Worker =
         SuccessfulMockWorker as unknown as typeof Worker;
 
-      URL.createObjectURL = URL.createObjectURL ?? (() => 'blob:mock-url');
-      URL.revokeObjectURL = URL.revokeObjectURL ?? (() => {});
+      // Stubbed even where the environment has one: these tests are about
+      // the worker, and Vitest's own createObjectURL cannot read a Blob of
+      // jsdom 31.3 (it looks for jsdom's bindings under their old path).
+      URL.createObjectURL = () => 'blob:mock-url';
+      URL.revokeObjectURL = () => {};
 
       const papaSpy = vi.spyOn(Papa, 'parse');
 
@@ -474,8 +477,8 @@ ${studentRows}
       const originalWorker = globalThis.Worker;
       const originalCreateObjectUrl = URL.createObjectURL;
       const originalRevokeObjectUrl = URL.revokeObjectURL;
-      URL.createObjectURL = URL.createObjectURL ?? (() => 'blob:mock-url');
-      URL.revokeObjectURL = URL.revokeObjectURL ?? (() => {});
+      URL.createObjectURL = () => 'blob:mock-url';
+      URL.revokeObjectURL = () => {};
 
       class FailingMockWorker {
         private errorHandler?: (event: ErrorEvent) => void;
@@ -566,8 +569,8 @@ ${studentRows}
       const originalWorker = globalThis.Worker;
       const originalCreateObjectUrl = URL.createObjectURL;
       const originalRevokeObjectUrl = URL.revokeObjectURL;
-      URL.createObjectURL = URL.createObjectURL ?? (() => 'blob:mock-url');
-      URL.revokeObjectURL = URL.revokeObjectURL ?? (() => {});
+      URL.createObjectURL = () => 'blob:mock-url';
+      URL.revokeObjectURL = () => {};
 
       const postedMessages: Array<unknown> = [];
       let terminated = false;
@@ -620,8 +623,8 @@ ${studentRows}
       const originalWorker = globalThis.Worker;
       const originalCreateObjectUrl = URL.createObjectURL;
       const originalRevokeObjectUrl = URL.revokeObjectURL;
-      URL.createObjectURL = URL.createObjectURL ?? (() => 'blob:mock-url');
-      URL.revokeObjectURL = URL.revokeObjectURL ?? (() => {});
+      URL.createObjectURL = () => 'blob:mock-url';
+      URL.revokeObjectURL = () => {};
 
       const postedMessages: Array<unknown> = [];
       let terminated = false;
@@ -680,8 +683,8 @@ ${studentRows}
       const originalWorker = globalThis.Worker;
       const originalCreateObjectUrl = URL.createObjectURL;
       const originalRevokeObjectUrl = URL.revokeObjectURL;
-      URL.createObjectURL = URL.createObjectURL ?? (() => 'blob:mock-url');
-      URL.revokeObjectURL = URL.revokeObjectURL ?? (() => {});
+      URL.createObjectURL = () => 'blob:mock-url';
+      URL.revokeObjectURL = () => {};
 
       let workerConstructCount = 0;
 
