@@ -44,7 +44,7 @@ RUN npm run build:static
 # do not install against — what broke the build in June 2026. Pinned to one
 # Alpine branch, which gets security fixes for about two years: move to the
 # next branch deliberately, about once a year (docs/SECURITY.md).
-FROM alpine:3.24
+FROM alpine:3.25
 
 # nginx and the Brotli modules (dynamic compression + serving precompressed
 # .br files); BusyBox's wget does the health check. Forward nginx's
