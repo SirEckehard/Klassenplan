@@ -467,7 +467,7 @@ export default function Export() {
     };
   }, [activeOrientation]);
 
-  const { previewPages, isGenerating, iframeRef } = useSheetPreview({
+  const { previewPages, whenDrawn, isGenerating, iframeRef } = useSheetPreview({
     previewMode,
     sheetArrangement,
     circleLayout,
@@ -590,7 +590,7 @@ export default function Export() {
       className,
       sheetTitle,
       sheetContent,
-      previewPages,
+      whenDrawn,
       activeOrientation,
       lang: metadata.lang,
       cardSheet,

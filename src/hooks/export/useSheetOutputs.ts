@@ -27,8 +27,8 @@ export interface SheetOutputsInput {
   className: string;
   sheetTitle: string;
   sheetContent: SheetContent;
-  /** The pages the preview drew, which print and the images take. */
-  previewPages: string[];
+  /** The preview's pages, drawn as the sheet is set now; none on failure. */
+  whenDrawn: () => Promise<string[]>;
   activeOrientation: PageOrientation;
   /** The language the printed document declares. */
   lang: string;
@@ -45,7 +45,8 @@ export interface SheetOutputsInput {
 
 /**
  * What leaves the export page: print, the PDF of the arrangement on the
- * sheet, PNG and SVG. Print and the images take the pages the preview drew;
+ * sheet, PNG and SVG. Print, the cards and the images take the pages the
+ * preview draws, and wait for them;
  * a plan that leaves this way is noted as in use, a circle or a list is not.
  */
 export function useSheetOutputs({
@@ -58,7 +59,7 @@ export function useSheetOutputs({
   className,
   sheetTitle,
   sheetContent,
-  previewPages,
+  whenDrawn,
   activeOrientation,
   lang,
   cardSheet,
@@ -72,8 +73,6 @@ export function useSheetOutputs({
 }: SheetOutputsInput) {
   const { t } = useTranslation('generator');
   const { exportError } = errorHandlers;
-  // The sheet's first page, which the images and a one-page PDF take.
-  const previewSvg = previewPages[0] ?? '';
 
   const recordUsage = usePlanUsagePrompt(activeClassId);
 
@@ -118,7 +117,8 @@ export function useSheetOutputs({
   // page. Where a browser cannot print from a frame (iOS) the PDF opens in a
   // tab of its own, and where that tab is blocked it is downloaded.
   const handlePrint = useCallback(async () => {
-    if (!previewSvg) {
+    const pages = await whenDrawn();
+    if (pages.length === 0) {
       exportError(
         new Error('print-preview-unavailable'),
         t('export.errors.printPreviewUnavailable'),
@@ -132,7 +132,7 @@ export function useSheetOutputs({
       // The cards' font, its files inlined, once for every page.
       const extraFontCss =
         previewMode === 'cards' ? await embedCardFont() : undefined;
-      const printed = await printSheets(previewPages, activeOrientation, {
+      const printed = await printSheets(pages, activeOrientation, {
         lang,
         title: printFilename,
         extraFontCss,
@@ -146,7 +146,7 @@ export function useSheetOutputs({
         await import('@/services/export/pdfExportFunctions');
 
       const pdfBlob = await generatePdfBlob(
-        previewPages.length > 1 ? previewPages : previewSvg,
+        pages.length > 1 ? pages : pages[0]!,
         activeOrientation,
         extraFontCss,
       );
@@ -174,8 +174,7 @@ export function useSheetOutputs({
     }
   }, [
     recordPreviewExport,
-    previewSvg,
-    previewPages,
+    whenDrawn,
     previewMode,
     embedCardFont,
     activeOrientation,
@@ -251,7 +250,8 @@ export function useSheetOutputs({
 
   // The cards as the preview drew them, page for page.
   const handleCardsPdf = useCallback(async () => {
-    if (previewPages.length === 0) {
+    const pages = await whenDrawn();
+    if (pages.length === 0) {
       exportError(
         new Error('cards-preview-unavailable'),
         t('export.errors.printPreviewUnavailable'),
@@ -262,7 +262,7 @@ export function useSheetOutputs({
       const { exportTableCardsToPdf } =
         await import('@/services/export/pdfExportFunctions');
       await exportTableCardsToPdf(
-        previewPages,
+        pages,
         cardsFilename,
         cardSheet.orientation,
         await embedCardFont(),
@@ -271,7 +271,7 @@ export function useSheetOutputs({
       exportError(error as Error, t('export.cards.errors.pdfFailed'));
     }
   }, [
-    previewPages,
+    whenDrawn,
     cardsFilename,
     cardSheet.orientation,
     embedCardFont,
@@ -287,19 +287,20 @@ export function useSheetOutputs({
   const imageOrientation =
     sheetArrangement === 'circle' ? circleOrientation : tableOrientation;
 
-  const requirePreviewSvg = useCallback((): string | null => {
-    if (previewSvg) {
-      return previewSvg;
+  const requirePreviewSvg = useCallback(async (): Promise<string | null> => {
+    const [svg] = await whenDrawn();
+    if (svg) {
+      return svg;
     }
     exportError(
       new Error('image-preview-unavailable'),
       t('export.errors.imagePreviewUnavailable'),
     );
     return null;
-  }, [previewSvg, exportError, t]);
+  }, [whenDrawn, exportError, t]);
 
   const handlePngExport = useCallback(async () => {
-    const svg = requirePreviewSvg();
+    const svg = await requirePreviewSvg();
     if (!svg) return;
     try {
       const { exportSvgAsPng } =
@@ -319,7 +320,7 @@ export function useSheetOutputs({
   ]);
 
   const handleSvgExport = useCallback(async () => {
-    const svg = requirePreviewSvg();
+    const svg = await requirePreviewSvg();
     if (!svg) return;
     try {
       const { exportSvgAsFile } =

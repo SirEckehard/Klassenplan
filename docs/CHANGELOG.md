@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - A class that cannot be read for a moment no longer shows up empty and is never overwritten
 - "Backup" says when something could not be read or restored instead of reporting success
+- A sheet printed or saved right after choosing another view is the one chosen, not the one before
 - Names to color in no longer show stray lines inside their letters
 
 ## [3.5.1] - 2026-12-11

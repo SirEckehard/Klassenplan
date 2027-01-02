@@ -544,6 +544,36 @@ describe('Export page', () => {
       );
     });
 
+    // Clicked before the next sheet was drawn, the files once held the one
+    // before it: the plan with its attributes as the substitute's sheet.
+    it('waits for the sheet just chosen', async () => {
+      renderExport();
+      await waitFor(
+        async () =>
+          expect(await previewSrcdoc()).toContain('data-testid="scene"'),
+        { timeout: 4000 },
+      );
+      vi.mocked(renderSceneSvg).mockResolvedValue(
+        '<svg data-testid="substitute"></svg>',
+      );
+      try {
+        await userEvent.click(
+          screen.getByRole('button', { name: 'Vertretung' }),
+        );
+        await userEvent.click(
+          screen.getByRole('button', { name: 'SVG-Grafik' }),
+        );
+        await waitFor(() => expect(exportSvgAsFile).toHaveBeenCalled());
+        expect(vi.mocked(exportSvgAsFile).mock.lastCall?.[0]).toBe(
+          '<svg data-testid="substitute"></svg>',
+        );
+      } finally {
+        vi.mocked(renderSceneSvg).mockResolvedValue(
+          '<svg data-testid="scene"></svg>',
+        );
+      }
+    });
+
     // The usage record follows who sat beside whom at the tables, which a
     // circle does not say.
     it('saves the circle as an image and a PDF without noting a plan as used', async () => {

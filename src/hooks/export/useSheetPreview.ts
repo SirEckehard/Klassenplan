@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Eike Schäfer
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DataFamily, NameDisplayMode } from '@/utils';
 import { logError } from '@/utils';
 import {
@@ -29,6 +29,9 @@ import type { CircleLayout } from '@/types/Circle';
 import type { TableCardSheet } from './useTableCardSheet';
 
 type PageOrientation = 'landscape' | 'portrait';
+
+/** How long the print and the files wait for a drawing, its fonts included. */
+const DRAW_TIMEOUT_MS = 15_000;
 
 /**
  * What the plan's or the circle's sheet carries besides the arrangement — the
@@ -77,7 +80,7 @@ export interface SheetPreviewInput {
  * The export page's preview: the sheet drawn as SVG pages, a moment after
  * what it shows last changed, and put into the frame as one document.
  * `isGenerating` holds while a drawing is under way; the print and the files
- * read the pages it drew.
+ * take the pages from `whenDrawn`, which waits for the sheet as it is set now.
  */
 export function useSheetPreview({
   previewMode,
@@ -118,8 +121,34 @@ export function useSheetPreview({
 
   const [isGenerating, setIsGenerating] = useState(true);
 
+  // The pages of the sheet as it is set now, null while they are being drawn.
+  // What is on screen until then is the sheet before: a click right after
+  // switching to the substitute's sheet printed the plan with its attributes.
+  const drawnRef = useRef<string[] | null>(null);
+  const waitersRef = useRef(new Set<(pages: string[]) => void>());
+  const whenDrawn = useCallback((): Promise<string[]> => {
+    if (drawnRef.current) return Promise.resolve(drawnRef.current);
+    return new Promise((resolve) => {
+      const waiters = waitersRef.current;
+      const done = (pages: string[]) => {
+        window.clearTimeout(timeoutId);
+        waiters.delete(done);
+        resolve(pages);
+      };
+      const timeoutId = window.setTimeout(() => done([]), DRAW_TIMEOUT_MS);
+      waiters.add(done);
+    });
+  }, []);
+
   useEffect(() => {
     let isCancelled = false;
+    drawnRef.current = null;
+
+    const finish = (pages: string[]) => {
+      drawnRef.current = pages;
+      for (const done of [...waitersRef.current]) done(pages);
+      setIsGenerating(false);
+    };
 
     const updatePreview = async () => {
       setIsGenerating(true);
@@ -140,7 +169,7 @@ export function useSheetPreview({
           });
           if (!isCancelled) {
             setPreviewPages(pages);
-            setIsGenerating(false);
+            finish(pages);
           }
           return;
         }
@@ -154,7 +183,7 @@ export function useSheetPreview({
           });
           if (!isCancelled) {
             setPreviewPages(pages);
-            setIsGenerating(false);
+            finish(pages);
           }
           return;
         }
@@ -182,7 +211,7 @@ export function useSheetPreview({
           });
           if (!isCancelled) {
             setPreviewPages([svg]);
-            setIsGenerating(false);
+            finish([svg]);
           }
           return;
         }
@@ -209,7 +238,7 @@ export function useSheetPreview({
         });
         if (!isCancelled) {
           setPreviewPages([svg]);
-          setIsGenerating(false);
+          finish([svg]);
         }
       } catch (error) {
         if (!isCancelled) {
@@ -223,7 +252,7 @@ export function useSheetPreview({
           if (isChunkLoadError(error)) {
             reportChunkLoadFailure(error, 'ExportPage');
           }
-          setIsGenerating(false);
+          finish([]);
         }
       }
     };
@@ -261,5 +290,5 @@ export function useSheetPreview({
     }
   }, [previewDocument]);
 
-  return { previewPages, isGenerating, iframeRef };
+  return { previewPages, whenDrawn, isGenerating, iframeRef };
 }
