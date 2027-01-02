@@ -69,11 +69,6 @@ async function readStoredData(): Promise<DutyData | null> {
   return { version: 1, byClass: stored.byClass ?? {} };
 }
 
-/** The stored record to read from; empty when it cannot be read. */
-async function readData(): Promise<DutyData> {
-  return (await readStoredData()) ?? emptyData();
-}
-
 /** Run `task` behind the chain; a failure counts as not written. */
 function enqueue(task: () => Promise<boolean>): Promise<boolean> {
   const run = writeChain.then(async () => {
@@ -147,7 +142,15 @@ export function saveClassDuties(
 export async function getAllDuties(): Promise<
   Record<string, ClassDuties> | undefined
 > {
-  const data = await readData();
+  return (await getDutiesForBackup()) ?? undefined;
+}
+
+/** As `getAllDuties`; `null` when they cannot be read, which a backup says. */
+export async function getDutiesForBackup(): Promise<
+  Record<string, ClassDuties> | undefined | null
+> {
+  const data = await readStoredData();
+  if (!data) return null;
   return Object.keys(data.byClass).length > 0 ? data.byClass : undefined;
 }
 

@@ -329,7 +329,8 @@ function ToolRailFoot({ planPresent }: { planPresent: boolean }) {
                 here: another folder, a new password (decision 0050). */}
             {supportsAutoBackup() &&
               autoBackup.configured &&
-              autoBackup.failure && (
+              autoBackup.failure &&
+              autoBackup.failure.reason !== 'incomplete' && (
                 <button
                   type="button"
                   onClick={() => {

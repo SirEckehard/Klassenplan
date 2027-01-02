@@ -131,14 +131,39 @@ export class BackupValidationError extends Error {
 }
 
 /**
- * A backup the export refuses because this app could not read it back: too
+ * What a backup may hold beside the classes and the room templates, each from
+ * a store of its own. One that cannot be read leaves the rest worth keeping,
+ * so the backup is made without it and says so (`BackupContents.missing`).
+ */
+export type BackupPart =
+  'photos' | 'planUsage' | 'duties' | 'mixPresets' | 'cardFiles' | 'circles';
+
+/** What a backup holds, for the message after it. */
+export interface BackupContents {
+  classes: number;
+  templates: number;
+  photos: number;
+  /** What is stored but could not be read, so the backup lacks it. */
+  missing: BackupPart[];
+}
+
+/** A backup made: its text, not encrypted yet, and what it holds. */
+export interface BackupExport {
+  json: string;
+  contents: BackupContents;
+}
+
+/**
+ * A backup the export refuses: because this app could not read it back — too
  * large for the import (`tooLarge`, with both sizes in bytes), or failing the
- * import's validation (`notRestorable`, which is a bug to report).
+ * import's validation (`notRestorable`, which is a bug to report) — or
+ * because the classes or the room templates could not be read (`unreadable`):
+ * a file without them would pass for a backup.
  */
 export class BackupExportError extends Error {
   constructor(
-    readonly reason: 'tooLarge' | 'notRestorable',
-    readonly sizeBytes: number,
+    readonly reason: 'tooLarge' | 'notRestorable' | 'unreadable',
+    readonly sizeBytes: number = 0,
     readonly maxBytes: number = DECRYPTED_JSON_BYTES,
   ) {
     super(`Backup export refused: ${reason}`);

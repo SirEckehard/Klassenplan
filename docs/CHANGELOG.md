@@ -11,11 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - At group tables, mixing balances genders better: two of the smaller group sit together instead of one alone among the others
 - "Language support", "Restlessness", "Distractibility", "Height", "Social roles", "Preferred Partners" and "Repetition" read 100 % once a plan is as good as the class allows
+- "Backup" says how many classes, templates and photos it saved
 - On name cards with photos, the motifs say which children they reach, and "For coloring in" grays out the photos and the paper instead of hiding them
 
 ### Fixed
 
 - A class that cannot be read for a moment no longer shows up empty and is never overwritten
+- "Backup" says when something could not be read or restored instead of reporting success
 - Names to color in no longer show stray lines inside their letters
 
 ## [3.5.1] - 2026-12-11

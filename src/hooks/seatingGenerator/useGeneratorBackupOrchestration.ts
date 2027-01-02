@@ -4,12 +4,13 @@ import { useAutoBackup } from '@/hooks/useAutoBackup';
 import useDataBackup from '../useDataBackup';
 import { useShareFiles } from '../library/useShareFiles';
 import type { BackupImportOutcome } from '@/services/backup/dataBackup';
+import type { BackupExport } from '@/utils/validation/backupLimits';
 
 /**
  * Parameters for the backup orchestration hook
  */
 interface BackupOrchestrationParams {
-  exportAllAsJson: () => Promise<string>;
+  exportAllAsJson: () => Promise<BackupExport>;
   importAllFromJson: (
     payload: string,
     opts?: { merge?: boolean },

@@ -9,7 +9,12 @@ import {
   BACKUP_LIMITS,
   BackupExportError,
   BackupValidationError,
+  type BackupExport,
 } from '@/utils/validation/backupLimits';
+import {
+  describeBackupContents,
+  describeMissingParts,
+} from '@/utils/ui/backupMessages';
 import { decryptJson, encryptJson } from '@/utils/data/backupCrypto';
 import type { BackupImportOutcome } from '@/services/backup/dataBackup';
 import type { SharedFile } from '@/utils/data/shareFiles';
@@ -58,7 +63,7 @@ function handleWebCryptoUnavailable(
 }
 
 interface Options {
-  exportAllAsJson: () => Promise<string>;
+  exportAllAsJson: () => Promise<BackupExport>;
   importAllFromJson: (
     text: string,
     opts?: { merge?: boolean },
@@ -120,7 +125,18 @@ function showBackupExportRefusal(error: BackupExportError) {
     );
     return;
   }
-  showToast('error', 'toast:backup.exportNotRestorable');
+  showToast(
+    'error',
+    error.reason === 'unreadable'
+      ? 'toast:backup.exportUnreadable'
+      : 'toast:backup.exportNotRestorable',
+  );
+}
+
+/** Photos a restore could not store: the classes are there without them. */
+function warnOfLostPhotos(count: number) {
+  if (count === 0) return;
+  showToast('warning', i18n.t('toast:backup.photosLost', { count }));
 }
 
 export default function useDataBackup({
@@ -152,7 +168,7 @@ export default function useDataBackup({
       if (!password) return;
 
       // Encrypt data
-      const json = await exportAllAsJson();
+      const { json, contents } = await exportAllAsJson();
       const output = await encryptJson(json, password);
 
       // A neutral blob type: Safari names a download after its type and
@@ -173,12 +189,26 @@ export default function useDataBackup({
       );
       // Confirm only once the file was actually written — the password prompt
       // and the save dialog both come after the click.
-      if (saved) {
-        recordBackupCreated();
-        // The file is saved where the browser keeps it; the status bar's
-        // line says so, where there is one.
-        confirmInStatusBar('backupSaved', 'generator:storage.backupExported');
+      if (!saved) return;
+      if (contents.missing.length > 0) {
+        // Kept, but no backup to rely on: the reminder goes on.
+        showToast(
+          'warning',
+          i18n.t('toast:backup.exportIncomplete', {
+            parts: describeMissingParts(contents.missing),
+          }),
+        );
+        return;
       }
+      recordBackupCreated();
+      // The file is saved where the browser keeps it; the status bar's
+      // line says so, where there is one — and what is in it, so a teacher
+      // who misses a class notices now.
+      confirmInStatusBar(
+        'backupSaved',
+        'generator:storage.backupExported',
+        describeBackupContents(contents),
+      );
     } catch (e) {
       if (e instanceof WebCryptoUnavailableError) {
         handleWebCryptoUnavailable('export', e);
@@ -284,6 +314,7 @@ export default function useDataBackup({
         } else {
           showToast('success', TOAST_MESSAGES.BACKUP_IMPORT_SUCCESS);
         }
+        warnOfLostPhotos(outcome.lostPhotos);
       } catch (err) {
         if (err instanceof WebCryptoUnavailableError) {
           handleWebCryptoUnavailable('import', err);
@@ -375,10 +406,13 @@ export default function useDataBackup({
       });
       if (!confirmed) return;
 
-      const bundle = JSON.parse(await exportAllAsJson()) as Record<
-        string,
-        unknown
-      >;
+      const { json, contents } = await exportAllAsJson();
+      // What could not be read would be replaced by nothing.
+      if (contents.missing.length > 0) {
+        showBackupExportRefusal(new BackupExportError('unreadable'));
+        return;
+      }
+      const bundle = JSON.parse(json) as Record<string, unknown>;
       bundle.classCollection = dehydrateCollection(retired.collection);
       await importAllFromJson(JSON.stringify(bundle), { merge: false });
       showToast('success', 'toast:backup.beforeUpdateRestored');

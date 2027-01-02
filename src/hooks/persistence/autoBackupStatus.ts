@@ -9,21 +9,25 @@
 import { useSyncExternalStore } from 'react';
 import type { Result } from '@/repositories/types';
 import type { ClassSummary } from '@/types';
+import type { BackupExport, BackupPart } from '@/utils/validation/backupLimits';
 
 /** What the backup needs of the app (`autoBackupRunner`). */
 export interface AutoBackupDeps {
-  exportAllAsJson: () => Promise<string>;
+  exportAllAsJson: () => Promise<BackupExport>;
   listClasses: () => Promise<Result<ClassSummary[]>>;
 }
 
 /**
  * Why the last file could not be written: too large or not restorable, as
  * the backup by hand is refused too; the folder gone or no longer allowed;
- * or the write itself.
+ * or the write itself. `unreadable`: the classes could not be read, so
+ * nothing was written. `incomplete`: the file was written without what could
+ * not be read, and the older ones all stay.
  */
 export type AutoBackupFailure =
   | { reason: 'tooLarge'; sizeBytes: number; maxBytes: number }
-  | { reason: 'notRestorable' | 'folder' | 'write' };
+  | { reason: 'incomplete'; missing: BackupPart[] }
+  | { reason: 'notRestorable' | 'unreadable' | 'folder' | 'write' };
 
 export interface AutoBackupState {
   /** Whether a folder is set up. */

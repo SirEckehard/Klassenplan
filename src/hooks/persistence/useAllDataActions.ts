@@ -16,6 +16,7 @@ import {
 import type { CircleLayout, CircleExportData } from '@/types/Circle';
 import { logError, showToast, TOAST_MESSAGES } from '@/utils';
 import type { ISeatingPlanRepository } from '@/repositories';
+import { BackupExportError } from '@/utils/validation/backupLimits';
 import type { SeatingState } from '../useSeatingState';
 import type { PersistQueueReturn } from './usePersistQueue';
 import type { ClassDataPersistenceReturn } from './useClassDataPersistence';
@@ -68,12 +69,6 @@ export function useAllDataActions(
     // The backup reads the classes from storage: the open class's last edits,
     // still waiting for an idle moment, are written first.
     await queue.flushPersistQueue();
-    // Load circle data and templates from storage using repository
-    let currentCircleLayout: CircleLayout | null = null;
-    let circleLayouts: CircleExportData[] = [];
-    let templates: ClassroomTemplate[] = [];
-    let classCollection: ClassCollectionState | null = null;
-
     const [
       circleLayoutResult,
       circleLayoutsResult,
@@ -86,48 +81,25 @@ export function useAllDataActions(
       repository.loadClassCollection(),
     ]);
 
-    if (circleLayoutResult.success) {
-      currentCircleLayout = circleLayoutResult.data;
-    } else {
+    // Without the classes or the templates the file would pass for a backup
+    // and hold no more than the open class.
+    if (!classCollectionResult.success || !templatesResult.success) {
       logError(
-        'Failed to load circle layout for export',
-        { error: circleLayoutResult.error },
+        'Export refused: the classes or templates cannot be read',
+        { classes: classCollectionResult, templates: templatesResult },
+        'useSeatingPersistence',
+      );
+      throw new BackupExportError('unreadable');
+    }
+    const circlesRead =
+      circleLayoutResult.success && circleLayoutsResult.success;
+    if (!circlesRead) {
+      logError(
+        'Failed to load the circles for export',
+        { current: circleLayoutResult, saved: circleLayoutsResult },
         'useSeatingPersistence',
       );
     }
-
-    if (circleLayoutsResult.success) {
-      circleLayouts = circleLayoutsResult.data;
-    } else {
-      logError(
-        'Failed to load circle layouts for export',
-        { error: circleLayoutsResult.error },
-        'useSeatingPersistence',
-      );
-    }
-
-    if (templatesResult.success) {
-      templates = templatesResult.data;
-    } else {
-      logError(
-        'Failed to load templates for export',
-        { error: templatesResult.error },
-        'useSeatingPersistence',
-      );
-    }
-
-    if (classCollectionResult.success) {
-      classCollection = classCollectionResult.data;
-    } else {
-      logError(
-        'Failed to load class collection for export',
-        { error: classCollectionResult.error },
-        'useSeatingPersistence',
-      );
-    }
-
-    // Create loadTemplate function for exportAllAsJsonUtil
-    const loadTemplate = async () => templates;
 
     return exportAllAsJsonUtil(
       {
@@ -137,11 +109,16 @@ export function useAllDataActions(
         mixHistory,
         mixSettings,
         lockedPositions,
-        circleLayouts,
-        currentCircleLayout,
-        classCollection,
+        circleLayouts: circleLayoutsResult.success
+          ? circleLayoutsResult.data
+          : [],
+        currentCircleLayout: circleLayoutResult.success
+          ? circleLayoutResult.data
+          : null,
+        classCollection: classCollectionResult.data,
+        missing: circlesRead ? [] : ['circles'],
       },
-      loadTemplate,
+      async () => templatesResult.data,
     );
   }, [
     queue,
@@ -231,6 +208,7 @@ export function useAllDataActions(
         }
       };
 
+      // Throws as the classes do: an import that lost the templates is none.
       const persistTemplates = async (templates: ClassroomTemplate[]) => {
         const result = await repository.saveTemplates(templates);
         if (!result.success) {
@@ -239,6 +217,7 @@ export function useAllDataActions(
             { error: result.error },
             'useSeatingPersistence',
           );
+          throw new Error(result.error.message);
         }
       };
 

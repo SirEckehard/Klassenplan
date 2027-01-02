@@ -36,7 +36,11 @@ import {
   CURRENT_EXPORT_VERSION,
   parseExportBundle,
 } from '@/utils/validation/backupValidation';
-import { BackupExportError } from '@/utils/validation/backupLimits';
+import {
+  BackupExportError,
+  type BackupExport,
+  type BackupPart,
+} from '@/utils/validation/backupLimits';
 import { dehydrateExportBundle } from '@/utils/data/storedSeating';
 import {
   resetApplicationState,
@@ -48,12 +52,10 @@ import {
   mergeClassCollections,
 } from '@/utils/data/classCollection';
 import {
-  getAllPlanUsage,
-  getAllPlanUsageManualClassIds,
-  getAllPlanUsageResets,
+  getPlanUsageForBackup,
   restorePlanUsage,
 } from '@/repositories/planUsageStore';
-import { getAllDuties, restoreDuties } from '@/repositories/dutyStore';
+import { getDutiesForBackup, restoreDuties } from '@/repositories/dutyStore';
 import {
   getCardFilesForBackup,
   restoreCardFiles,
@@ -128,40 +130,38 @@ function createLegacyClassCollection(
 
 /**
  * Read every stored student photo and convert to base64 Data URLs for embedding
- * in a backup (export version 2). Returns undefined when there are no photos so
- * v1-style backups stay free of the field. Failures are logged and treated as
- * "no photos" rather than failing the whole export.
+ * in a backup (export version 2). A photo that cannot be read does not fail the
+ * whole export; `complete` says whether all of them came along.
  */
-async function collectStudentPhotosForExport(): Promise<
-  Record<string, string> | undefined
-> {
-  try {
-    const stored = await getAllPhotos();
-    if (!stored.success) {
-      logError(
-        'Failed to collect student photos for export',
-        { error: stored.error },
-        'dataBackup',
-      );
-      return undefined;
-    }
-    if (stored.data.size === 0) {
-      return undefined;
-    }
-    const entries = await Promise.all(
-      [...stored.data].map(
-        async ([id, blob]) => [id, await blobToDataUrl(blob)] as const,
-      ),
-    );
-    return Object.fromEntries(entries);
-  } catch (error) {
+async function collectStudentPhotosForExport(): Promise<{
+  photos: Record<string, string>;
+  complete: boolean;
+}> {
+  const logFailure = (error: unknown) =>
     logError(
       'Failed to collect student photos for export',
       { error },
       'dataBackup',
     );
-    return undefined;
+  const stored = await getAllPhotos();
+  if (!stored.success) {
+    logFailure(stored.error);
+    // Without IndexedDB there are no photos to miss.
+    return { photos: {}, complete: !hasIndexedDB() };
   }
+  const photos: Record<string, string> = {};
+  let complete = true;
+  await Promise.all(
+    [...stored.data].map(async ([id, blob]) => {
+      try {
+        photos[id] = await blobToDataUrl(blob);
+      } catch (error) {
+        logFailure(error);
+        complete = false;
+      }
+    }),
+  );
+  return { photos, complete };
 }
 
 /**
@@ -169,16 +169,17 @@ async function collectStudentPhotosForExport(): Promise<
  *
  * @param allowedIds When provided (merge import), only photos for these student
  *   ids are restored; otherwise every embedded photo is restored.
+ * @returns How many of them could not be stored
  */
 async function restoreStudentPhotos(
   studentPhotos: Record<string, string> | undefined,
   allowedIds?: Set<string>,
-): Promise<void> {
-  if (!studentPhotos) return;
+): Promise<number> {
+  if (!studentPhotos) return 0;
   const entries = Object.entries(studentPhotos).filter(
     ([id]) => !allowedIds || allowedIds.has(id),
   );
-  await Promise.all(
+  const restored = await Promise.all(
     entries.map(async ([id, dataUrl]) => {
       try {
         const written = await setStudentPhoto(id, dataUrlToBlob(dataUrl));
@@ -188,18 +189,21 @@ async function restoreStudentPhotos(
             { error: written.error, id },
             'dataBackup',
           );
-          return;
+          return false;
         }
         invalidatePhoto(id);
+        return true;
       } catch (error) {
         logError(
           'Failed to restore student photo',
           { error, id },
           'dataBackup',
         );
+        return false;
       }
     }),
   );
+  return restored.filter((stored) => !stored).length;
 }
 
 /**
@@ -224,7 +228,9 @@ function assertRestorable(json: string): void {
 }
 
 /**
- * Export all stored data to a JSON string the import accepts.
+ * Export all stored data to a JSON string the import accepts, with what it
+ * holds. A part beside the classes and templates that cannot be read is left
+ * out and named in `contents.missing`.
  *
  * @throws BackupExportError when the import would refuse it
  */
@@ -239,31 +245,37 @@ export async function exportAllAsJson(
     circleLayouts?: CircleExportData[];
     currentCircleLayout?: CircleLayout | null;
     classCollection?: ClassCollectionState | null;
+    /** What the caller could not read already. */
+    missing?: readonly BackupPart[];
   },
   loadTemplate: () => Promise<ClassroomTemplate[]>,
-): Promise<string> {
+): Promise<BackupExport> {
   try {
+    const missing = new Set<BackupPart>(data.missing);
+    const orMissing = <T>(part: BackupPart, value: T | null): T | undefined => {
+      if (value === null) {
+        missing.add(part);
+        return undefined;
+      }
+      return value;
+    };
     const normalizedSeatingHistory = normalizeBackupSeatingHistory(
       data.seatingHistory,
     );
-    const studentPhotos = await collectStudentPhotosForExport();
-    // Records of which plans were really in use. They accumulate over a school
-    // year and cannot be rebuilt from anything else, so a backup that skipped
-    // them would silently lose the history on a device change.
-    const planUsage = await getAllPlanUsage();
-    // A reset says what no longer counts; without it a restored device would
-    // count the saved plans and mixes from before it again.
-    const planUsageResetAt = await getAllPlanUsageResets();
-    // Without it a restored device would detect the plans of a class whose
-    // teacher marks them by hand.
-    const planUsageManualClassIds = await getAllPlanUsageManualClassIds();
+    const { photos, complete } = await collectStudentPhotosForExport();
+    if (!complete) missing.add('photos');
+    const photoCount = Object.keys(photos).length;
+    // Records of which plans were really in use: a backup that skipped them
+    // would lose the history on a device change.
+    const planUsage = orMissing('planUsage', await getPlanUsageForBackup());
     // The rounds are what makes the rotation fair; a backup without them would
     // start every class's duties from scratch on a new device.
-    const duties = await getAllDuties();
+    const duties = orMissing('duties', await getDutiesForBackup());
     // The presets belong to no class; a new device should mix as this one.
-    const mixPresets = await getMixPresetsForBackup();
+    const mixPresets = orMissing('mixPresets', await getMixPresetsForBackup());
     // The cards' own font and picture: after a move they look the same.
-    const cardFiles = await getCardFilesForBackup();
+    const cardFiles = orMissing('cardFiles', await getCardFilesForBackup());
+    const templates = await loadTemplate();
     const bundle: ExportBundle = {
       version: CURRENT_EXPORT_VERSION,
       students: data.students,
@@ -272,14 +284,12 @@ export async function exportAllAsJson(
       classroomScene: data.classroomScene,
       mixSettings: normalizeMixSettings(data.mixSettings, neutralSettings),
       lockedPositions: data.lockedPositions,
-      classroomTemplates: await loadTemplate(),
+      classroomTemplates: templates,
       circleLayouts: data.circleLayouts || [],
       currentCircleLayout: data.currentCircleLayout || null,
       classCollection: data.classCollection ?? null,
-      ...(studentPhotos ? { studentPhotos } : {}),
-      ...(planUsage ? { planUsage } : {}),
-      ...(planUsageResetAt ? { planUsageResetAt } : {}),
-      ...(planUsageManualClassIds ? { planUsageManualClassIds } : {}),
+      ...(photoCount > 0 ? { studentPhotos: photos } : {}),
+      ...planUsage,
       ...(duties ? { duties } : {}),
       ...(mixPresets ? { mixPresets } : {}),
       ...(cardFiles ? { cardFiles } : {}),
@@ -288,7 +298,15 @@ export async function exportAllAsJson(
     // on every seat, a school year's backup was several times the size.
     const json = JSON.stringify(dehydrateExportBundle(bundle));
     assertRestorable(json);
-    return json;
+    return {
+      json,
+      contents: {
+        classes: data.classCollection?.classes.length ?? 0,
+        templates: templates.length,
+        photos: photoCount,
+        missing: [...missing],
+      },
+    };
   } catch (e) {
     logError('Export failed', { error: e }, 'dataBackup');
     throw e;
@@ -296,7 +314,10 @@ export async function exportAllAsJson(
 }
 
 /** What an import did, for the message after it. */
-export type BackupImportOutcome =
+export type BackupImportOutcome = {
+  /** Photos of the backup that could not be stored on this device. */
+  lostPhotos: number;
+} & (
   | { merge: false }
   | {
       merge: true;
@@ -304,7 +325,8 @@ export type BackupImportOutcome =
       addedTemplates: number;
       /** Own presets of the backup the limit of the device kept out. */
       leftOutPresets: number;
-    };
+    }
+);
 
 /**
  * Import all data from a JSON string.
@@ -336,13 +358,14 @@ export async function importAllFromJson(
     setActivePlanId?: (value: string | null) => void;
     setClassCollection?: (value: ClassCollectionState) => void | Promise<void>;
     setCircleLayouts?: (value: CircleExportData[]) => void | Promise<void>;
+    /** Rejects when they cannot be stored. */
     setTemplates?: (value: ClassroomTemplate[]) => void | Promise<void>;
     /**
      * The stored collection with every pending edit written, for a merge;
      * `null` when it cannot be read.
      */
     loadClassCollection?: () => Promise<ClassCollectionState | null>;
-    /** The stored templates, for a merge; `null` when they cannot be read. */
+    /** The stored templates; `null` when they cannot be read. */
     loadTemplates?: () => Promise<ClassroomTemplate[] | null>;
   },
   opts?: { merge?: boolean },
@@ -413,6 +436,9 @@ export async function importAllFromJson(
       setters.setActivePlanId(null);
     }
 
+    // The templates first: when they cannot be stored nothing else was
+    // replaced yet, and when the classes cannot, the templates go back.
+    const templatesBefore = await setters.loadTemplates?.();
     if (setters.setTemplates) {
       await setters.setTemplates(data.classroomTemplates);
     } else {
@@ -420,7 +446,12 @@ export async function importAllFromJson(
     }
 
     if (setters.setClassCollection && incomingCollection) {
-      await setters.setClassCollection(incomingCollection);
+      try {
+        await setters.setClassCollection(incomingCollection);
+      } catch (error) {
+        if (templatesBefore) await setters.setTemplates?.(templatesBefore);
+        throw error;
+      }
     }
 
     if (setters.setCircleLayouts && data.circleLayouts) {
@@ -440,7 +471,7 @@ export async function importAllFromJson(
     }
     clearPhotoCache();
     clearPhotoTrash();
-    await restoreStudentPhotos(data.studentPhotos);
+    const lostPhotos = await restoreStudentPhotos(data.studentPhotos);
 
     // Plan usage records (export version ≥ 2). They are replaced as well: an
     // older backup without them leaves none, and its saved plans stand in.
@@ -452,7 +483,7 @@ export async function importAllFromJson(
     await restoreDuties(data.duties, { merge: false });
     await restoreMixPresets(data.mixPresets, { merge: false });
     await restoreCardFiles(data.cardFiles, { merge: false });
-    return { merge: false };
+    return { merge: false, lostPhotos };
   } catch (error) {
     logError('Import failed while applying backup', { error }, 'dataBackup');
     if (error instanceof BackupValidationError) {
@@ -505,7 +536,13 @@ async function mergeIntoStored(
     ? mergeClassCollections(existing, incoming)
     : { collection: existing, addedClassIds: [] };
   if (addedClassIds.length === 0) {
-    return { merge: true, addedClasses: 0, addedTemplates, leftOutPresets: 0 };
+    return {
+      merge: true,
+      addedClasses: 0,
+      addedTemplates,
+      leftOutPresets: 0,
+      lostPhotos: 0,
+    };
   }
 
   await setters.setClassCollection(collection);
@@ -524,7 +561,10 @@ async function mergeIntoStored(
       .flatMap((entry) => entry.students.map((student) => student.id))
       .filter((id) => !knownStudentIds.has(id)),
   );
-  await restoreStudentPhotos(data.studentPhotos, newStudentIds);
+  const lostPhotos = await restoreStudentPhotos(
+    data.studentPhotos,
+    newStudentIds,
+  );
 
   // A merge only adds the records of classes that have none yet.
   await restorePlanUsage(data.planUsage, {
@@ -542,6 +582,7 @@ async function mergeIntoStored(
     addedClasses: addedClassIds.length,
     addedTemplates,
     leftOutPresets,
+    lostPhotos,
   };
 }
 

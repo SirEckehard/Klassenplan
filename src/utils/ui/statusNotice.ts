@@ -19,6 +19,8 @@ export type StatusNoticeKind =
 export interface StatusNotice {
   id: number;
   kind: StatusNoticeKind;
+  /** What it concerns, ready to read: "6 Klassen, 148 Fotos". */
+  detail?: string;
 }
 
 const listeners = new Set<(notice: StatusNotice) => void>();
@@ -35,9 +37,9 @@ export function subscribeToStatusNotices(
 }
 
 /** Hands a confirmation to the bars on screen; false when there is none. */
-function noteInStatusBar(kind: StatusNoticeKind): boolean {
+function noteInStatusBar(kind: StatusNoticeKind, detail?: string): boolean {
   if (listeners.size === 0) return false;
-  const notice = { id: nextId++, kind };
+  const notice = { id: nextId++, kind, detail };
   listeners.forEach((listener) => listener(notice));
   return true;
 }
@@ -50,10 +52,12 @@ function noteInStatusBar(kind: StatusNoticeKind): boolean {
 export function confirmInStatusBar(
   kind: StatusNoticeKind,
   message: string,
+  detail?: string,
 ): void {
-  if (noteInStatusBar(kind)) {
-    announce(getToastMessage(message));
+  const words = [getToastMessage(message), detail].filter(Boolean).join(' ');
+  if (noteInStatusBar(kind, detail)) {
+    announce(words);
     return;
   }
-  showToast('success', message);
+  showToast('success', words);
 }

@@ -1,6 +1,6 @@
 # Backup import format
 
-> **Status:** current · **Last reviewed:** 2026-12-12
+> **Status:** current · **Last reviewed:** 2027-01-02
 
 This document describes the structure of JSON backups and the limits that apply
 when importing them into Klassenplan.
@@ -171,6 +171,15 @@ checks the result with the import's own validator, and a backup the import
 would refuse is not written — the teacher is told why (`BackupExportError`:
 too large, with its size, or not restorable, which is a bug to report).
 
+Nor is one written when the classes or the room templates cannot be read
+(`unreadable`): the file would pass for a backup and hold the open class alone.
+What lies in a store of its own — photos, plans in use, duties, presets, the
+name cards' files, circles — is left out when it cannot be read, and the
+teacher is told what is missing (`BackupContents.missing`); such a file does
+not count as a backup for the reminder, and the automatic backup removes no
+older file beside it. On the way in, templates that cannot be stored end the
+import, and photos that cannot are counted in the message after it.
+
 - Maximum size of the decrypted JSON payload: **24 MB**, room for a subject
   teacher's school year of some 30 classes with photos.
 - Maximum file size of the encrypted backup: derived from the payload limit
@@ -239,7 +248,8 @@ tampered envelope can neither weaken the derivation nor stall the browser.
 
 **The automatic backup** ([decision 0050](decisions/0050-automatic-backup.md))
 writes the same envelope into a folder the teacher chose
-(`klassenplan-auto-YYYY-MM-DD.klassenplan`, the newest seven kept). Its key was
+(`klassenplan-auto-YYYY-MM-DD.klassenplan`, the newest seven kept, and all
+of them while a new one lacks something). Its key was
 derived once from a password of its own (`deriveStoredBackupKey`), so all its
 files share one salt until it is set up anew; each still has a fresh IV. The
 key that stays in the browser may only encrypt and cannot be exported — the

@@ -14,6 +14,7 @@ import {
   reportChunkLoadFailure,
 } from '@/utils/performance/chunkLoad';
 import { logError } from '@/utils';
+import type { BackupExport } from '@/utils/validation/backupLimits';
 
 const LOG_SOURCE = 'useAutoBackup';
 
@@ -39,7 +40,7 @@ const runner = loadOnDemand(
 export function useAutoBackup({
   exportAllAsJson,
 }: {
-  exportAllAsJson: () => Promise<string>;
+  exportAllAsJson: () => Promise<BackupExport>;
 }): void {
   const repository = useSeatingRepository();
   const depsRef = useRef<AutoBackupDeps>({

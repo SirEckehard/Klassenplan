@@ -398,14 +398,6 @@ export async function undoPlanUsageReset(
   });
 }
 
-/** Every class's usage records, for embedding in a backup. */
-export async function getAllPlanUsage(): Promise<
-  Record<string, PlanUsage[]> | undefined
-> {
-  const data = await readData();
-  return Object.keys(data.byClass).length > 0 ? data.byClass : undefined;
-}
-
 /** What one signal did to the record; drives whether the UI asks anything. */
 export interface RecordPlanUsageOutcome {
   /** Id of the record the signal landed on. */
@@ -697,20 +689,29 @@ export async function restorePlanUsage(
   });
 }
 
-/** Every class's reset, for embedding in a backup. */
-export async function getAllPlanUsageResets(): Promise<
-  Record<string, string> | undefined
-> {
-  const data = await readData();
+/**
+ * Everything about the plans in use for a backup, each part absent when there
+ * is nothing; `null` when the record cannot be read — a backup without it
+ * must say so rather than pass for one of a class that recorded nothing.
+ */
+export async function getPlanUsageForBackup(): Promise<{
+  planUsage?: Record<string, PlanUsage[]>;
+  planUsageResetAt?: Record<string, string>;
+  planUsageManualClassIds?: string[];
+} | null> {
+  const data = await readStoredData();
+  if (!data) return null;
   const resets = data.resetAtByClass ?? {};
-  return Object.keys(resets).length > 0 ? resets : undefined;
-}
-
-/** Every class that marks its plans by hand, for embedding in a backup. */
-export async function getAllPlanUsageManualClassIds(): Promise<
-  string[] | undefined
-> {
-  const data = await readData();
   const manual = data.manualClassIds ?? [];
-  return manual.length > 0 ? manual : undefined;
+  return {
+    // They accumulate over a school year and cannot be rebuilt from anything
+    // else.
+    ...(Object.keys(data.byClass).length > 0 && { planUsage: data.byClass }),
+    // A reset says what no longer counts; without it a restored device would
+    // count the saved plans and mixes from before it again.
+    ...(Object.keys(resets).length > 0 && { planUsageResetAt: resets }),
+    // Without them a restored device would detect the plans of a class whose
+    // teacher marks them by hand.
+    ...(manual.length > 0 && { planUsageManualClassIds: manual }),
+  };
 }

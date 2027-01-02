@@ -40,6 +40,11 @@ let encryptSpy: MockInstance;
 let decryptSpy: MockInstance;
 let logErrorSpy: MockInstance;
 
+const BACKUP = {
+  json: '{}',
+  contents: { classes: 2, templates: 1, photos: 0, missing: [] },
+};
+
 describe('useDataBackup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -99,7 +104,7 @@ describe('useDataBackup', () => {
     vi.unstubAllGlobals();
   });
   it('provides backup handlers', () => {
-    const exportFn = vi.fn().mockResolvedValue('{}');
+    const exportFn = vi.fn().mockResolvedValue(BACKUP);
     const importFn = vi.fn().mockResolvedValue(undefined);
     const { result } = renderHook(() =>
       useDataBackup({ exportAllAsJson: exportFn, importAllFromJson: importFn }),
@@ -148,7 +153,7 @@ describe('useDataBackup', () => {
   });
 
   it('does not call exportAllAsJson when password prompt is cancelled', async () => {
-    const exportFn = vi.fn().mockResolvedValue('{}');
+    const exportFn = vi.fn().mockResolvedValue(BACKUP);
     const importFn = vi.fn();
     // Simulate user cancelling password prompt
     mockPromptPassword.mockResolvedValue(null);
@@ -161,8 +166,36 @@ describe('useDataBackup', () => {
     expect(exportFn).not.toHaveBeenCalled();
   });
 
+  it('says what a backup holds, and no more success when it lacks something', async () => {
+    const exportFn = vi.fn().mockResolvedValue(BACKUP);
+    vi.spyOn(utilsModule, 'downloadBlob').mockResolvedValue(true);
+    const { result } = renderHook(() =>
+      useDataBackup({ exportAllAsJson: exportFn, importAllFromJson: vi.fn() }),
+    );
+    await act(async () => {
+      await result.current.handleExportAll();
+    });
+    // Without a status bar the confirmation is a toast.
+    expect(showToastMock).toHaveBeenLastCalledWith(
+      'success',
+      expect.stringMatching(/2\u00a0Klassen, 1\u00a0Vorlage$/),
+    );
+
+    exportFn.mockResolvedValue({
+      ...BACKUP,
+      contents: { ...BACKUP.contents, missing: ['photos', 'duties'] },
+    });
+    await act(async () => {
+      await result.current.handleExportAll();
+    });
+    expect(showToastMock).toHaveBeenLastCalledWith(
+      'warning',
+      expect.stringContaining('Fotos und Dienste'),
+    );
+  });
+
   it('stores the KDF parameters in the encrypted envelope', async () => {
-    const exportFn = vi.fn().mockResolvedValue('{}');
+    const exportFn = vi.fn().mockResolvedValue(BACKUP);
     const importFn = vi.fn();
     const downloadSpy = vi
       .spyOn(utilsModule, 'downloadBlob')
@@ -271,7 +304,7 @@ describe('useDataBackup', () => {
   };
 
   it('replaces existing data when the restore dialog returns "replace"', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
     mockPromptRestoreMode.mockResolvedValue('replace');
 
     await runImport(importFn);
@@ -290,7 +323,7 @@ describe('useDataBackup', () => {
   // The dialog tries the password and stays open on a wrong one; the backup
   // it opened is the one restored (decision 0037).
   it('lets the password dialog try a wrong password, then the right one', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
     decryptSpy.mockRejectedValueOnce(new Error('wrong password'));
     const answers: Array<string | null> = [];
     mockPromptPassword.mockImplementation(async (_mode, check) => {
@@ -315,7 +348,7 @@ describe('useDataBackup', () => {
   });
 
   it('restores a file handed over directly, as the installed app does', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
     const { result } = renderHook(() =>
       useDataBackup({
         exportAllAsJson: vi.fn(),
@@ -432,6 +465,7 @@ describe('useDataBackup', () => {
   it('merges into existing data when the restore dialog returns "merge"', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
+      lostPhotos: 0,
       addedClasses: 2,
       addedTemplates: 1,
       leftOutPresets: 0,
@@ -453,6 +487,7 @@ describe('useDataBackup', () => {
   it('names the templates when a merge brought templates but no class', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
+      lostPhotos: 0,
       addedClasses: 0,
       addedTemplates: 1,
       leftOutPresets: 0,
@@ -472,6 +507,7 @@ describe('useDataBackup', () => {
   it('says so when a merge found nothing this device lacks', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
+      lostPhotos: 0,
       addedClasses: 0,
       addedTemplates: 0,
       leftOutPresets: 0,
@@ -495,6 +531,7 @@ describe('useDataBackup', () => {
   it('says how many own presets the limit kept out', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
+      lostPhotos: 0,
       addedClasses: 1,
       addedTemplates: 0,
       leftOutPresets: 3,
@@ -512,7 +549,7 @@ describe('useDataBackup', () => {
   });
 
   it('does not import when the restore dialog is cancelled', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
     mockPromptRestoreMode.mockResolvedValue(null);
 
     await runImport(importFn);
@@ -521,7 +558,7 @@ describe('useDataBackup', () => {
   });
 
   it('does not call exportAllAsJson when save dialog is cancelled', async () => {
-    const exportFn = vi.fn().mockResolvedValue('{}');
+    const exportFn = vi.fn().mockResolvedValue(BACKUP);
     const importFn = vi.fn();
     // Simulate user cancelling the save file picker
     (window.showSaveFilePicker as any).mockRejectedValue(
@@ -539,7 +576,7 @@ describe('useDataBackup', () => {
   });
 
   it('passes encrypted backup to download helper', async () => {
-    const exportFn = vi.fn().mockResolvedValue('{}');
+    const exportFn = vi.fn().mockResolvedValue(BACKUP);
     const importFn = vi.fn();
     const downloadSpy = vi
       .spyOn(utilsModule, 'downloadBlob')

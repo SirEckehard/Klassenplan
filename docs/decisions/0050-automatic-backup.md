@@ -98,3 +98,11 @@ these changes, chosen by the maintainer before the release:
 - **"Alle Daten löschen" says what becomes of the backup** (N40): with one
   set up, its question adds that the backup ends and its files stay in the
   folder, and the menu and the status bar forget it at once.
+
+## Addendum of 2027-01-02: a file that lacks something
+
+A photo store that could not be read left the photos out without a word, and
+seven such files pushed out every complete one. A file without the classes or
+the templates is no longer written at all; one that lacks anything else is
+written, every older file stays, the status bar says "Sicherung unvollständig",
+and a click names what is missing and tries again.

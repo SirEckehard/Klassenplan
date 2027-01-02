@@ -119,15 +119,16 @@ export async function deleteCardFile(
 
 /**
  * The files for a backup (decision 0047, choice E7), as data URLs; undefined
- * when there are none or they cannot be read.
+ * when there are none, `null` when they cannot be read.
  */
 export async function getCardFilesForBackup(): Promise<
-  BackupCardFiles | undefined
+  BackupCardFiles | undefined | null
 > {
   const files: BackupCardFiles = {};
   for (const kind of CARD_FILE_KINDS) {
     const stored = await getCardFile(kind);
-    if (!stored.success || !stored.data) continue;
+    if (!stored.success) return null;
+    if (!stored.data) continue;
     files[kind] = {
       name: stored.data.name,
       type: stored.data.type,

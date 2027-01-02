@@ -36,14 +36,11 @@ type Snapshot = {
   actions: ReturnType<typeof useSeatingPlanActions>;
 };
 
-const probe: { current: Snapshot | null } = { current: null };
-const current = () => probe.current!;
+const probeRef: { current: Snapshot | null } = { current: null };
+const current = () => probeRef.current!;
 
-function Probe() {
-  probe.current = {
-    state: useSeatingPlanState(),
-    actions: useSeatingPlanActions(),
-  };
+function Probe({ onRender }: { onRender: (snapshot: Snapshot) => void }) {
+  onRender({ state: useSeatingPlanState(), actions: useSeatingPlanActions() });
   return useClassLoadFailed() ? <ClassLoadErrorStage /> : null;
 }
 
@@ -51,7 +48,11 @@ const mount = () =>
   render(
     <MemoryRouter>
       <SeatingPlanGeneratorProvider>
-        <Probe />
+        <Probe
+          onRender={(snapshot) => {
+            probeRef.current = snapshot;
+          }}
+        />
       </SeatingPlanGeneratorProvider>
     </MemoryRouter>,
   );
@@ -94,7 +95,7 @@ describe('a class that cannot be read', () => {
     vi.stubGlobal('indexedDB', {});
     await resetSeatingRepository();
     memory.clear();
-    probe.current = null;
+    probeRef.current = null;
     memory.set(`default::${DB_KEYS.classCollection}`, {
       version: 2,
       activeClassId: 'A',

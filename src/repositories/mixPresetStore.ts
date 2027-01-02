@@ -251,9 +251,10 @@ export function setMixPresetOverride(
 
 /** The presets for embedding in a backup; undefined when there are none. */
 export async function getMixPresetsForBackup(): Promise<
-  MixPresetData | undefined
+  MixPresetData | undefined | null
 > {
-  const data = await loadMixPresets();
+  const data = await readStoredData();
+  if (!data) return null;
   return hasMixPresetData(data) ? data : undefined;
 }
 

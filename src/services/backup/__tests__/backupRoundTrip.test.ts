@@ -96,11 +96,11 @@ function busyClass(index: number, photoBytes: number): ClassRecord {
   });
 }
 
-function exportClasses(classes: ClassRecord[]) {
+async function exportClasses(classes: ClassRecord[]): Promise<string> {
   const collection = createClassCollection(classes[0]);
   collection.classes = classes;
   const open = classes[0];
-  return exportAllAsJson(
+  const { json } = await exportAllAsJson(
     {
       students: open.students,
       seatingHistory: open.seatingHistory,
@@ -112,6 +112,7 @@ function exportClasses(classes: ClassRecord[]) {
     },
     async () => [],
   );
+  return json;
 }
 
 describe('backup round trip', () => {

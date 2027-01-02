@@ -1193,6 +1193,8 @@
     "teachersDay": "Heute ist Weltlehrertag: Danke für deine Arbeit!",
     "autoBackupWaiting": "Sicherung fortsetzen",
     "autoBackupWaitingTitle": "Die automatische Sicherung wartet, bis du den Ordner wieder freigibst",
+    "autoBackupIncomplete": "Sicherung unvollständig",
+    "autoBackupIncompleteRetry": "Die automatische Sicherung ist unvollständig – noch einmal versuchen",
     "autoBackupFailed": "Sicherung fehlgeschlagen",
     "autoBackupFailedRetry": "Die automatische Sicherung ließ sich nicht schreiben – noch einmal versuchen"
   },

@@ -69,10 +69,11 @@ describe('restoring the classes from before the update', () => {
         keptUntil: '2026-12-20T08:00:00.000Z',
       },
     });
-    exportAllAsJson.mockResolvedValue(
-      JSON.stringify({ version: 3, classroomTemplates: ['kept'] }),
-    );
-    importAllFromJson.mockResolvedValue({ merge: false });
+    exportAllAsJson.mockResolvedValue({
+      json: JSON.stringify({ version: 3, classroomTemplates: ['kept'] }),
+      contents: { classes: 2, templates: 1, photos: 0, missing: [] },
+    });
+    importAllFromJson.mockResolvedValue({ merge: false, lostPhotos: 0 });
   });
 
   it('replaces the classes and keeps everything else', async () => {
@@ -93,6 +94,23 @@ describe('restoring the classes from before the update', () => {
     expect(showToast).toHaveBeenCalledWith(
       'success',
       'toast:backup.beforeUpdateRestored',
+    );
+  });
+
+  // What the export could not read, the restore would replace by nothing.
+  it('replaces nothing when a part cannot be read', async () => {
+    confirmDialog.mockResolvedValue(true);
+    exportAllAsJson.mockResolvedValue({
+      json: '{}',
+      contents: { classes: 2, templates: 1, photos: 0, missing: ['photos'] },
+    });
+
+    await restore();
+
+    expect(importAllFromJson).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith(
+      'error',
+      'toast:backup.exportUnreadable',
     );
   });
 

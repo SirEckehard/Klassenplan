@@ -386,6 +386,7 @@ describe('importAllFromJson', () => {
         addedClasses: 1,
         addedTemplates: 0,
         leftOutPresets: 0,
+        lostPhotos: 0,
       });
       expect(setters.setClassCollection).toHaveBeenCalledTimes(1);
       const [merged] = setters.setClassCollection.mock.calls[0];
@@ -455,6 +456,7 @@ describe('importAllFromJson', () => {
         addedClasses: 0,
         addedTemplates: 0,
         leftOutPresets: 0,
+        lostPhotos: 0,
       });
       expect(setters.setClassCollection).not.toHaveBeenCalled();
       expect(setters.setTemplates).not.toHaveBeenCalled();

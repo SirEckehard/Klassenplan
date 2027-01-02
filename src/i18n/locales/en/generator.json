@@ -1193,6 +1193,8 @@
     "teachersDay": "Today is World Teachers' Day: thank you for your work!",
     "autoBackupWaiting": "Resume backup",
     "autoBackupWaitingTitle": "The automatic backup waits until you allow the folder again",
+    "autoBackupIncomplete": "Backup incomplete",
+    "autoBackupIncompleteRetry": "The automatic backup is incomplete – try again",
     "autoBackupFailed": "Backup failed",
     "autoBackupFailedRetry": "The automatic backup could not be written – try again"
   },

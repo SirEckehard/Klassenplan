@@ -59,7 +59,11 @@ import {
   removeAutoBackupConfig,
   saveAutoBackupConfig,
 } from '@/repositories/autoBackupStore';
-import { BackupExportError } from '@/utils/validation/backupLimits';
+import {
+  BackupExportError,
+  type BackupExport,
+  type BackupPart,
+} from '@/utils/validation/backupLimits';
 import { noteDataChanged } from '@/utils/data/backupReminder';
 import { subscribeToToasts, type ToastEvent } from '@/utils/ui/toast';
 
@@ -98,8 +102,15 @@ function makeFolder(permission: PermissionState = 'granted') {
 const NOW = Date.parse('2026-11-20T10:00:00');
 const HOUR = 3600 * 1000;
 
+const backupWith = (missing: BackupPart[]): BackupExport => ({
+  json: '{"version":3}',
+  contents: { classes: 1, templates: 0, photos: 0, missing },
+});
+
 describe('the automatic backup', () => {
-  const exportAllAsJson = vi.fn(async () => '{"version":3}');
+  const exportAllAsJson = vi.fn(async (): Promise<BackupExport> =>
+    backupWith([]),
+  );
 
   const mount = () => {
     const hook = renderHook(() => {
@@ -355,6 +366,35 @@ describe('the automatic backup', () => {
     await act(() => autoBackupActions.resume());
     expect(folder.files.size).toBe(1);
     expect(result.current.failure).toBeNull();
+  });
+
+  // Seven incomplete files would otherwise push out every complete one.
+  it('keeps every older file while a part cannot be read', async () => {
+    const folder = makeFolder();
+    for (let day = 10; day < 17; day += 1) {
+      folder.files.set(`klassenplan-auto-2026-11-${day}.klassenplan`, 'old');
+    }
+    await setUpWith(folder, new Date(NOW - 30 * HOUR).toISOString());
+    exportAllAsJson.mockResolvedValueOnce(backupWith(['photos', 'duties']));
+
+    const { result } = mount();
+    await firstLook();
+    expect(folder.files.size).toBe(8);
+    expect(result.current.failure).toEqual({
+      reason: 'incomplete',
+      missing: ['photos', 'duties'],
+    });
+
+    exportAllAsJson.mockResolvedValueOnce(backupWith(['photos']));
+    await act(() => autoBackupActions.resume());
+    expect(toasts.at(-1)).toMatchObject({ type: 'warning' });
+    expect(toasts.at(-1)?.message).toMatch(/Fotos|photos/);
+    expect(folder.files.size).toBe(8);
+
+    // A complete one again: the newest seven stay.
+    await act(() => autoBackupActions.resume());
+    expect(result.current.failure).toBeNull();
+    expect(folder.files.size).toBe(7);
   });
 
   it('tries a failed write again only once a class changed since', async () => {

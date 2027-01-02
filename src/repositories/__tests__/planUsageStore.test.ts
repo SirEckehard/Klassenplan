@@ -18,9 +18,7 @@ import {
   backfillPlanUsage,
   setPlanUsageConfirmed,
   subscribeToPlanUsage,
-  getAllPlanUsage,
-  getAllPlanUsageManualClassIds,
-  getAllPlanUsageResets,
+  getPlanUsageForBackup,
   loadPlanUsage,
   loadPlanUsageManual,
   loadPlanUsageResetAt,
@@ -66,6 +64,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+const getAllPlanUsage = async () => (await getPlanUsageForBackup())?.planUsage;
+const getAllPlanUsageResets = async () =>
+  (await getPlanUsageForBackup())?.planUsageResetAt;
+const getAllPlanUsageManualClassIds = async () =>
+  (await getPlanUsageForBackup())?.planUsageManualClassIds;
 
 describe('recordPlanUsage', () => {
   it('stores a record for the arrangement that was used', async () => {
@@ -245,7 +249,7 @@ describe('restorePlanUsage', () => {
   });
 });
 
-describe('getAllPlanUsage', () => {
+describe('getPlanUsageForBackup', () => {
   it('reports nothing while the record is empty', async () => {
     expect(await getAllPlanUsage()).toBeUndefined();
   });

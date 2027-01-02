@@ -32,6 +32,7 @@ import {
   readDataChangedAt,
   recordBackupCreated,
 } from '@/utils/data/backupReminder';
+import { describeMissingParts } from '@/utils/ui/backupMessages';
 import { BackupExportError } from '@/utils/validation/backupLimits';
 import { confirmInStatusBar } from '@/utils/ui/statusNotice';
 import { showToast } from '@/utils/ui/toast';
@@ -77,7 +78,7 @@ function failureOf(error: unknown): AutoBackupFailure {
           sizeBytes: error.sizeBytes,
           maxBytes: error.maxBytes,
         }
-      : { reason: 'notRestorable' };
+      : { reason: error.reason };
   }
   // The folder was moved, deleted or taken out of the browser's reach.
   if (
@@ -116,6 +117,12 @@ function failureMessage(failure: AutoBackupFailure, folderName: string) {
       });
     case 'notRestorable':
       return 'toast:backup.exportNotRestorable';
+    case 'unreadable':
+      return 'toast:backup.exportUnreadable';
+    case 'incomplete':
+      return i18n.t('toast:backup.autoBackupIncomplete', {
+        parts: describeMissingParts(failure.missing),
+      });
     case 'folder':
       return i18n.t('toast:backup.autoBackupFolderGone', {
         folder: folderName,
@@ -125,16 +132,21 @@ function failureMessage(failure: AutoBackupFailure, folderName: string) {
   }
 }
 
-/** Writes today's file and lets the oldest beyond seven go. */
+/**
+ * Writes today's file and lets the oldest beyond seven go — unless the file
+ * lacks something: then every older one stays, since the last complete one
+ * may be among them, and the status bar says so.
+ */
 async function write(
   config: AutoBackupConfig,
   deps: AutoBackupDeps,
-): Promise<void> {
+): Promise<AutoBackupFailure | null> {
   const now = new Date();
-  const contents = await encryptJsonWithKey(
-    await deps.exportAllAsJson(),
-    config,
-  );
+  const {
+    json,
+    contents: { missing },
+  } = await deps.exportAllAsJson();
+  const contents = await encryptJsonWithKey(json, config);
   const file = await config.folder.getFileHandle(autoBackupFileName(now), {
     create: true,
   });
@@ -142,25 +154,31 @@ async function write(
   await writable.write(contents);
   await writable.close();
 
-  const names: string[] = [];
-  for await (const name of config.folder.keys()) names.push(name);
-  for (const name of autoBackupFilesToRemove(names)) {
-    await config.folder.removeEntry(name).catch((error: unknown) => {
-      logError(
-        'Failed to remove an old automatic backup',
-        { error },
-        LOG_SOURCE,
-      );
-    });
+  if (missing.length === 0) {
+    const names: string[] = [];
+    for await (const name of config.folder.keys()) names.push(name);
+    for (const name of autoBackupFilesToRemove(names)) {
+      await config.folder.removeEntry(name).catch((error: unknown) => {
+        logError(
+          'Failed to remove an old automatic backup',
+          { error },
+          LOG_SOURCE,
+        );
+      });
+    }
   }
 
   const at = now.toISOString();
   await noteAutoBackupWritten(at);
   // A backup like any other: the reminder after 30 days starts again.
-  recordBackupCreated();
+  if (missing.length === 0) recordBackupCreated();
   current = { ...config, lastWrittenAt: at };
-  failed = null;
+  failed =
+    missing.length > 0
+      ? { failure: { reason: 'incomplete', missing }, at: now.getTime() }
+      : null;
   publish(current);
+  return failed?.failure ?? null;
 }
 
 /**
@@ -266,7 +284,11 @@ async function finishSetUp(
   // Set up from here: a first file that fails is a failure of the backup,
   // said with its reason, and the menu offers to set it up anew.
   try {
-    await write(config, deps);
+    const lacking = await write(config, deps);
+    if (lacking) {
+      showToast('warning', failureMessage(lacking, config.folderName));
+      return;
+    }
     confirmInStatusBar('autoBackupOn', 'generator:shell.notice.autoBackupOn');
   } catch (error) {
     logError('The first automatic backup failed', { error }, LOG_SOURCE);
@@ -333,7 +355,11 @@ async function resume(deps: AutoBackupDeps): Promise<void> {
     const permission =
       (await config.folder.requestPermission?.(READ_WRITE)) ?? 'granted';
     if (permission !== 'granted') return;
-    await write(config, deps);
+    const lacking = await write(config, deps);
+    if (lacking) {
+      showToast('warning', failureMessage(lacking, config.folderName));
+      return;
+    }
     confirmInStatusBar('backupSaved', 'generator:storage.backupExported');
   } catch (error) {
     logError('Resuming the automatic backup failed', { error }, LOG_SOURCE);

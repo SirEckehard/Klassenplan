@@ -8,6 +8,8 @@ import {
 
 /** How long the line says it, as long as the gear's "Aktuell". */
 const STATUS_NOTICE_MS = 3000;
+/** Longer where it says what was kept as well. */
+const DETAILED_NOTICE_MS = 6000;
 
 /**
  * The confirmation the status bar's line shows now, or null: each one for
@@ -20,7 +22,10 @@ export function useStatusNotice(): StatusNotice | null {
 
   React.useEffect(() => {
     if (!notice) return undefined;
-    const timer = window.setTimeout(() => setNotice(null), STATUS_NOTICE_MS);
+    const timer = window.setTimeout(
+      () => setNotice(null),
+      notice.detail ? DETAILED_NOTICE_MS : STATUS_NOTICE_MS,
+    );
     return () => window.clearTimeout(timer);
   }, [notice]);
 

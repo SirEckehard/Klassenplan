@@ -236,6 +236,10 @@ export default function StatusBarFrame({
   const autoBackup = useAutoBackupState();
   const backupWaiting = autoBackup.waiting;
   const backupFailed = autoBackup.failure !== null;
+  const backupIncomplete = autoBackup.failure?.reason === 'incomplete';
+  const backupFailedTitle = backupIncomplete
+    ? t('shell.autoBackupIncompleteRetry')
+    : t('shell.autoBackupFailedRetry');
   const notice = useStatusNotice();
   useRegisterStatusBar();
   const isDesktop = layoutMode === 'desktop';
@@ -441,13 +445,15 @@ export default function StatusBarFrame({
                   );
                 });
               }}
-              aria-label={t('shell.autoBackupFailedRetry')}
-              title={t('shell.autoBackupFailedRetry')}
+              aria-label={backupFailedTitle}
+              title={backupFailedTitle}
               className={`${secondaryButtonClass} ${touchHitAreaClass} h-9 shrink-0 gap-2 px-3 text-(--status-alert-text) max-sm:w-9 max-sm:px-0`}
             >
               <WarningCircleIcon size={16} aria-hidden="true" />
               <span className={statusBarWordClass}>
-                {t('shell.autoBackupFailed')}
+                {backupIncomplete
+                  ? t('shell.autoBackupIncomplete')
+                  : t('shell.autoBackupFailed')}
               </span>
             </button>
           )}
@@ -461,7 +467,7 @@ export default function StatusBarFrame({
               updateReady ? t('common:pwa.updateAvailable') : '',
               newerData ? t('shell.newerDataReload') : '',
               backupWaiting ? t('shell.autoBackupWaitingTitle') : '',
-              backupFailed ? t('shell.autoBackupFailedRetry') : '',
+              backupFailed ? backupFailedTitle : '',
             ]
               .filter(Boolean)
               .join('. ')}
@@ -470,7 +476,9 @@ export default function StatusBarFrame({
             <p className="flex min-w-0 items-center gap-1.5 text-xs text-(--text-page) sm:text-sm">
               <StatusCheckIcon />
               <span className="min-w-0 truncate max-sm:hidden">
-                {t(NOTICE_TEXT[shownNotice.kind])}
+                {[t(NOTICE_TEXT[shownNotice.kind]), shownNotice.detail]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
               <span className="min-w-0 truncate sm:hidden">
                 {t(NOTICE_SHORT_TEXT[shownNotice.kind])}
