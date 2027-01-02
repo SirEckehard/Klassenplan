@@ -48,6 +48,7 @@ export const BACKUP_LIMITS = {
   maxClassroomTemplates: 500,
   maxLockedPositions: 500,
   maxTablesPerScene: 150,
+  maxFeaturesPerScene: 300,
   maxSeatsPerTable: 12,
   maxIdLength: 128,
   // Partner wishes: the UI caps at MAX_PARTNER_WISHES, but a backup written by

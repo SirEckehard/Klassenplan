@@ -5,6 +5,8 @@
  * templates.
  */
 import type {
+  ClassroomFeatureAnchor,
+  ClassroomFeatureType,
   ClassroomScene,
   ClassroomTemplate,
   LockedPositions,
@@ -17,6 +19,7 @@ import {
 } from '../backupLimits';
 import {
   assertString,
+  ensureFiniteNumber,
   ensureInteger,
   ensureIntegerInRange,
   ensureNumberInRange,
@@ -100,6 +103,51 @@ function validateClassroomTable(value: unknown): void {
   }
 }
 
+const FEATURE_TYPES = new Set<unknown>([
+  'window',
+  'door',
+  'board',
+  'podium',
+  'whiteboard',
+  'cabinet',
+  'divider',
+] satisfies ClassroomFeatureType[]);
+
+const FEATURE_ANCHORS = new Set<unknown>([
+  'left',
+  'right',
+  'top',
+  'bottom',
+  'free',
+] satisfies ClassroomFeatureAnchor[]);
+
+/**
+ * The board, windows, doors and furniture of a room. What every view draws
+ * them by must be there; the rest is optional, as older rooms may lack it.
+ */
+function validateClassroomFeatures(value: unknown): void {
+  if (value === undefined || value === null) return;
+  if (
+    !Array.isArray(value) ||
+    value.length > BACKUP_LIMITS.maxFeaturesPerScene ||
+    !value.every(
+      (feature: unknown) =>
+        isObject(feature) &&
+        assertString(feature.id, { maxLength: BACKUP_LIMITS.maxIdLength }) &&
+        FEATURE_TYPES.has(feature.type) &&
+        ensureFiniteNumber(feature.x) &&
+        ensureFiniteNumber(feature.y) &&
+        ensureFiniteNumber(feature.width) &&
+        ensureFiniteNumber(feature.height) &&
+        (feature.anchor === undefined || FEATURE_ANCHORS.has(feature.anchor)) &&
+        (feature.rotation === undefined ||
+          ensureFiniteNumber(feature.rotation)),
+    )
+  ) {
+    throw new BackupValidationError(BACKUP_ERROR_MESSAGES.invalidData);
+  }
+}
+
 export function validateClassroomScene(
   value: unknown,
 ): asserts value is ClassroomScene {
@@ -115,6 +163,7 @@ export function validateClassroomScene(
     throw new BackupValidationError(BACKUP_ERROR_MESSAGES.invalidData);
   }
   tables.forEach(validateClassroomTable);
+  validateClassroomFeatures(record.features);
   if (!ensureInteger(record.totalStudents)) {
     throw new BackupValidationError(BACKUP_ERROR_MESSAGES.invalidData);
   }

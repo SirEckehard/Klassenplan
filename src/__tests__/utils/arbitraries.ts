@@ -14,6 +14,7 @@
 import * as fc from 'fast-check';
 import type {
   ClassRecord,
+  ClassroomFeature,
   ClassroomScene,
   ClassroomTable,
   LockedPositions,
@@ -168,6 +169,28 @@ const tableArb = (id: string): fc.Arbitrary<ClassroomTable> =>
       };
     });
 
+/** A board, window, door or piece of furniture, as the room editor sets it. */
+const featureArb: fc.Arbitrary<ClassroomFeature> = fc.record({
+  id: fc.uuid(),
+  type: fc.constantFrom(
+    'window',
+    'door',
+    'board',
+    'podium',
+    'whiteboard',
+    'cabinet',
+    'divider',
+  ),
+  visible: fc.boolean(),
+  x: fc.integer({ min: 0, max: 880 }),
+  y: fc.integer({ min: 0, max: 580 }),
+  width: fc.integer({ min: 20, max: 200 }),
+  height: fc.integer({ min: 20, max: 200 }),
+  anchor: fc.constantFrom('left', 'right', 'top', 'bottom', 'free'),
+  movable: fc.boolean(),
+  rotation: fc.constantFrom(-90, 0, 90, 180),
+});
+
 /** A room of one to eight tables, each with an id of its own. */
 export const sceneArb = ({
   minTables = 1,
@@ -184,11 +207,16 @@ export const sceneArb = ({
         tables: fc.constant(tables),
         totalStudents: fc.nat({ max: 36 }),
         fillFromFront: fc.option(fc.boolean(), { nil: undefined }),
+        features: fc.option(fc.array(featureArb, { maxLength: 4 }), {
+          nil: undefined,
+        }),
       }),
     )
-    .map(({ fillFromFront, ...scene }) =>
-      fillFromFront === undefined ? scene : { ...scene, fillFromFront },
-    );
+    .map(({ fillFromFront, features, ...scene }) => ({
+      ...scene,
+      ...(fillFromFront !== undefined && { fillFromFront }),
+      ...(features && { features }),
+    }));
 
 /**
  * Some of the students on some of the seats, each at most once, the seats

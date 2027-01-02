@@ -49,6 +49,37 @@ describe('shareFiles', () => {
     );
   });
 
+  // Kept as a template, such a room took down the list it is deleted from.
+  it.each([
+    ['no list', { nope: 1 }],
+    ['no element', [null]],
+    ['an unknown kind', [{ type: 'pool' }]],
+    ['no place', [{ x: 'left' }]],
+  ])('refuses room elements with %s', (_, features) => {
+    const board = {
+      id: 'board',
+      type: 'board',
+      x: 0,
+      y: 0,
+      width: 20,
+      height: 200,
+      anchor: 'left',
+      movable: false,
+    };
+    const broken = Array.isArray(features)
+      ? features.map((feature) => feature && { ...board, ...feature })
+      : features;
+    const json = JSON.parse(
+      buildTemplateFile({ name: 'Labor', scene: createMockClassroomScene() }),
+    );
+    json.template.scene.features = [board];
+    expect(read(JSON.stringify(json))).toMatchObject({ kind: 'template' });
+    json.template.scene.features = broken;
+    expect(() => read(JSON.stringify(json))).toThrowError(
+      'toast:sharedFile.unreadable',
+    );
+  });
+
   it('reads back every preset it writes', async () => {
     await fc.assert(
       fc.property(nameArb, weightsArb, (name, weights) => {
