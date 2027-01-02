@@ -381,7 +381,7 @@ criterion model took its counting (decision 0031), 234 lines remain.
   languages in Chromium, verifies the output and checks the bundle budgets
   ([SEO.md](SEO.md), [PERFORMANCE.md](PERFORMANCE.md)).
 - The Docker image builds on `node:26-bookworm-slim` (Chromium for the
-  prerender needs glibc) and serves the result with nginx on `alpine:3.24`,
+  prerender needs glibc) and serves the result with nginx on `alpine:3.25`,
   about 47 MB, nginx and its Brotli modules from Alpine's own repository.
   Security headers come from `nginx-security-headers.conf`.
 - A push to `main` runs CI only. A `v*` tag publishes the multi-arch image to
