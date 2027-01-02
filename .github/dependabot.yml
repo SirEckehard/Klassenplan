@@ -1,30 +1,21 @@
 version: 2
 updates:
+  # No version pull requests for npm: the maintainer updates by hand with
+  # `npm run update:packages`, which checks the result, and every pull request
+  # here named versions installed already. Vulnerable packages are still
+  # reported (Dependabot alerts).
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      # Patch and minor bumps arrive as one PR per ecosystem group to keep the
-      # review load low; majors stay separate so they can be assessed on their own.
-      dev-dependencies:
-        dependency-type: development
-        update-types:
-          - minor
-          - patch
-      production-dependencies:
-        dependency-type: production
-        update-types:
-          - minor
-          - patch
+    open-pull-requests-limit: 0
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
     groups:
-      # Majors are grouped in here, unlike npm above: an action's major is
+      # Majors are grouped in here: an action's major is
       # usually a runner runtime bump that lands across all of them at once
       # (Node 20 -> 24 in September 2026), so they are assessed together
       # anyway. Reviewing them one at a time is what let them drift four

@@ -1,6 +1,6 @@
 # Security Best Practices
 
-> **Status:** current · **Last reviewed:** 2026-11-28
+> **Status:** current · **Last reviewed:** 2027-01-02
 
 This document outlines the security measures implemented in Klassenplan and best practices for maintaining secure code.
 
@@ -295,10 +295,10 @@ only reach the browser console — nothing is stored or transmitted.
 ### 3. Dependency Security
 
 - ✅ `npm audit` as part of the quarterly checklist above
-- ✅ Automated Dependabot updates configured in [`.github/dependabot.yml`](../.github/dependabot.yml) (weekly npm with minor/patch bumps grouped, monthly GitHub Actions and Docker base images)
+- ✅ Automated Dependabot updates configured in [`.github/dependabot.yml`](../.github/dependabot.yml) (monthly GitHub Actions and Docker base images); npm packages are updated by hand with `npm run update:packages`, which runs the type check, the linter, the licence check and the unit tests on the result, and Dependabot's alerts report the vulnerable ones
 - ✅ The image runs nginx without root (uid 100, port 8080) and writes nothing outside `/tmp` ([`nginx-main.conf`](../nginx-main.conf)), so `docker-compose.yml` runs it with a read-only file system, no capabilities and `no-new-privileges`; any other unprivileged uid works too
-- ✅ The image serves from one pinned Alpine branch (`alpine:3.24`), which gets security fixes for about two years. Dependabot offers the next branch when it appears; take it within the year, after `docker build` and a look at `nginx -t` — nginx and its Brotli modules come from that branch's repository together, never from the official `nginx` image
-- ✅ Exact versions are locked in `package-lock.json`, and CI and the Docker build install with `npm ci`, so a build never resolves anything newer than the lockfile. `package.json` itself uses caret ranges — upgrades arrive as reviewable Dependabot PRs
+- ✅ The image serves from one pinned Alpine branch (`alpine:3.25`), which gets security fixes for about two years. Dependabot offers the next branch when it appears; take it within the year, after `docker build` and a look at `nginx -t` — nginx and its Brotli modules come from that branch's repository together, never from the official `nginx` image
+- ✅ Exact versions are locked in `package-lock.json`, and CI and the Docker build install with `npm ci`, so a build never resolves anything newer than the lockfile. `package.json` itself uses caret ranges — upgrades arrive in commits of their own, checked by CI
 
 ### 4. Third-Party Licences
 

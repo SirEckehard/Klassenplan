@@ -40,7 +40,10 @@ form (§ 31a UrhG).
 - **Accepted per pull request** by ticking a box in
   `.github/pull_request_template.md`. The pull request on GitHub is the record;
   nothing is collected elsewhere.
-- **Checked by `.github/workflows/cla.yml`**: on `pull_request_target`, so the
+- **Checked by `.github/workflows/cla.yml`**: on `pull_request_target` — which
+  GitHub blocks in public repositories since 2 December 2026 unless the
+  repository's Actions policy allows it, as ours does for this one file
+  (Settings → Actions → Policies, since 2 January 2027) — so the
   check comes from the default branch and a pull request cannot change it; no
   permissions, no checkout, no third-party action. Bots and the repository's
   owner are exempt.
