@@ -431,6 +431,10 @@
       "lastTogether": "Last"
     }
   },
+  "classLoadError": {
+    "title": "Your classes could not be loaded just now",
+    "body": "They are still stored on this device. If “Try again” does not help, reload the page."
+  },
   "classActions": {
     "emptyState": {
       "title": "Add a Class!",

@@ -50,6 +50,7 @@ export const TOAST_MESSAGES = {
   CLASS_UPDATE_ERROR: 'toast:class.updateError',
   CLASS_DELETE_SUCCESS: 'toast:class.deleteSuccess',
   CLASS_DELETE_ERROR: 'toast:class.deleteError',
+  CLASS_LOAD_ERROR: 'toast:class.loadError',
   CLASS_SWITCH_ERROR: 'toast:class.switchError',
   CLASS_SWITCH_UNSAVED: 'toast:class.switchUnsaved',
 

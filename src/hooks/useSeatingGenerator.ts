@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { useSeatingState } from './useSeatingState';
+import { registerClassLoadRetry } from '@/hooks/persistence/classLoadStatus';
 import { useSeatingPersistence } from './useSeatingPersistence';
 import { useSeatingAlgorithm } from './useSeatingAlgorithm';
 import { useSeatingStatisticsUpdater } from './useSeatingStatisticsUpdater';
@@ -340,15 +341,26 @@ export function useSeatingGenerator() {
 
   /**
    * Loads the open class anew. `replaced`: what is stored is no longer what
-   * this window showed — another window wrote it.
+   * this window showed — another window wrote it. `openClassGone`: the class
+   * on screen was deleted. Rejects when the classes cannot be read.
    */
   const applyClassReload = useCallback(
-    async (options?: { replaced?: boolean }) => {
+    async (options?: { replaced?: boolean; openClassGone?: boolean }) => {
       const openBefore = activeClass?.id ?? null;
+      const openClassGone =
+        options?.replaced === true || options?.openClassGone === true;
       setIsClassReloading(true);
       try {
         const snapshot = await reloadCurrentClassData({
           keepOpenClass: !options?.replaced,
+          openClassGone,
+        }).catch((error: unknown) => {
+          // No class is open now; what the undo holds belonged to one.
+          if (openClassGone) {
+            resetSeatingHistory();
+            resetStudentHistory();
+          }
+          throw error;
         });
         // The same class read back as this window wrote it — another class
         // was created or deleted beside it — keeps its undo steps and what
@@ -377,6 +389,16 @@ export function useSeatingGenerator() {
       resetSeatingHistory,
       resetStudentHistory,
     ],
+  );
+
+  // After a read that failed, the workspace asks for the classes again.
+  useEffect(
+    () =>
+      registerClassLoadRetry(async () => {
+        await applyClassReload({ replaced: true });
+        setReloadGeneration((count) => count + 1);
+      }),
+    [applyClassReload],
   );
 
   // Another window of the app may have changed the open class while this one

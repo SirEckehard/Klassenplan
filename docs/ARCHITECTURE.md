@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** current · **Last reviewed:** 2026-12-12 · **Maintainer:** Eike
+> **Status:** current · **Last reviewed:** 2027-01-02 · **Maintainer:** Eike
 > Schäfer · **Describes:** Klassenplan 3.1.2
 
 This is the entry point for anyone who wants to understand _why_ Klassenplan is
@@ -265,6 +265,12 @@ sequenceDiagram
   pers->>pers: applyPersistedState: bump versions, then class data and class id in one flushSync
   gen->>gen: another class open: reset undo stacks, sync snapshot
 ```
+
+A read that fails puts nothing empty on screen: the class a switch wanted to
+leave stays open, and the repository goes back to it; where nothing on screen
+stands for a stored class any more — at start-up, after another window wrote it,
+after a restore or a deletion — no class is open, nothing is written, and the
+workspace offers to load again (`classLoadStatus`, `ClassLoadErrorStage`).
 
 The class id never changes ahead of the class data. `useClassManagement` only
 records the choice in the repository and reloads; `applyPersistedState` then

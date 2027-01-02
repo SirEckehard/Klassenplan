@@ -15,7 +15,10 @@ export { usePersistErrorHandling } from './usePersistErrorHandling';
 export type { PersistErrorHandlingReturn } from './usePersistErrorHandling';
 export { usePersistQueue } from './usePersistQueue';
 export type { PersistQueueReturn } from './usePersistQueue';
-export { useClassDataPersistence } from './useClassDataPersistence';
+export {
+  readErrorOf,
+  useClassDataPersistence,
+} from './useClassDataPersistence';
 export { useAllDataActions } from './useAllDataActions';
 export type {
   ClassDataState,

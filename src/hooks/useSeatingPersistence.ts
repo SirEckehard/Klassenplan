@@ -26,7 +26,6 @@ import {
   DEFAULT_CLASS_MIX_SETTINGS,
   errorHandlers,
   logError,
-  logDebug,
   logWarn,
   generateId,
   stableStringify,
@@ -68,13 +67,24 @@ import {
   usePersistQueue,
   useClassDataPersistence,
   useAllDataActions,
+  readErrorOf,
   type LoadedSnapshot,
 } from './persistence';
+import { setClassLoadFailed } from './persistence/classLoadStatus';
 
 /**
  * Persist seating data to IndexedDB and provide load/save utilities.
  * @param state Shared seating state
  */
+
+/** A load that leaves no class open. */
+const NO_CLASS_OPEN: LoadedSnapshot = {
+  classCollectionResult: { success: true },
+  activeClassSnapshotResult: {
+    success: false,
+    error: { type: RepositoryErrorType.NO_ACTIVE_CLASS },
+  },
+};
 
 /** What opening a saved plan put on screen. */
 export type OpenedPlan = {
@@ -250,6 +260,7 @@ export function useSeatingPersistence(state: SeatingState) {
         nextActiveClassId !== null &&
         nextActiveClassId === activeClassIdRef.current;
 
+      setClassLoadFailed(false);
       isRestoringRef.current = true;
       if (nextActiveClassId) {
         activeClassIdRef.current = nextActiveClassId;
@@ -271,28 +282,6 @@ export function useSeatingPersistence(state: SeatingState) {
             );
           });
         }
-      }
-
-      if (!classCollectionResult.success) {
-        logError(
-          'Failed to load class collection',
-          { error: classCollectionResult.error },
-          'useSeatingPersistence',
-        );
-      }
-
-      if (!activeClassSnapshotResult.success) {
-        // No class open is the first visit, not a fault (`NO_ACTIVE_CLASS`).
-        const { error } = activeClassSnapshotResult;
-        const logger =
-          error?.type === RepositoryErrorType.NO_ACTIVE_CLASS
-            ? logDebug
-            : logError;
-        logger(
-          'Failed to load active class snapshot from repository',
-          { error },
-          'useSeatingPersistence',
-        );
       }
 
       // CRITICAL: Increment persist versions to invalidate any queued jobs
@@ -427,7 +416,9 @@ export function useSeatingPersistence(state: SeatingState) {
             });
           }
         } else {
-          // Fallback to safe empty state when no active class snapshot is available
+          // No class is open: the first visit, the last class deleted, or a
+          // read that failed (`handleLoadFailure`) — never a class of its own
+          // that reads as empty, which the next change would be written over.
           setStudents([]);
           setSeatingHistory([]);
           setMixHistory([]);
@@ -484,6 +475,21 @@ export function useSeatingPersistence(state: SeatingState) {
     ],
   );
 
+  /**
+   * What is stored could not be read. A class that stays valid on screen —
+   * the one a switch wanted to leave — stays; otherwise no class is open, and
+   * the workspace offers to load again (`classLoadStatus`).
+   */
+  const handleLoadFailure = useCallback(
+    ({ openClassGone }: { openClassGone: boolean }) => {
+      if (activeClassIdRef.current !== null && !openClassGone) return;
+      applyPersistedState(NO_CLASS_OPEN);
+      activeClassIdRef.current = null;
+      setClassLoadFailed(true);
+    },
+    [applyPersistedState],
+  );
+
   // Load persisted data on mount using Repository Pattern
   useEffect(() => {
     let cancelled = false;
@@ -505,6 +511,16 @@ export function useSeatingPersistence(state: SeatingState) {
         if (cancelled) return;
         const snapshot = await fetchPersistedState();
         if (cancelled) return;
+        const loadError = readErrorOf(snapshot);
+        if (loadError) {
+          logError(
+            'Failed to load the classes',
+            { error: loadError },
+            'useSeatingPersistence',
+          );
+          handleLoadFailure({ openClassGone: true });
+          return;
+        }
         applyPersistedState(snapshot);
         if (snapshot.classCollectionResult.success) {
           sweepOrphans(
@@ -522,7 +538,13 @@ export function useSeatingPersistence(state: SeatingState) {
     return () => {
       cancelled = true;
     };
-  }, [applyPersistedState, fetchPersistedState, repository, sweepOrphans]);
+  }, [
+    applyPersistedState,
+    fetchPersistedState,
+    handleLoadFailure,
+    repository,
+    sweepOrphans,
+  ]);
 
   // Use extracted class data persistence hook for auto-persist effects
   const { reloadCurrentClassData } = useClassDataPersistence(
@@ -545,6 +567,7 @@ export function useSeatingPersistence(state: SeatingState) {
     fetchPersistedState,
     applyPersistedState,
     isRestoringRef,
+    handleLoadFailure,
   );
 
   const saveSeatingPlan = useCallback(

@@ -96,7 +96,12 @@ describe('useClassManagement', () => {
     });
 
     expect(switched).toBe(false);
-    expect(calls).toEqual(['setActiveClass:class-b', 'reload']);
+    // The class on screen stays open, so the repository goes back to it.
+    expect(calls).toEqual([
+      'setActiveClass:class-b',
+      'reload',
+      'setActiveClass:class-a',
+    ]);
     expect(showToast).toHaveBeenLastCalledWith(
       'error',
       TOAST_MESSAGES.CLASS_SWITCH_ERROR,

@@ -26,9 +26,10 @@ type UseClassManagementProps = {
    * still queued for the class that was open, then sets the new class's data
    * and its id in one state update. Nothing here sets the active class on its
    * own, so the id never runs ahead of the data (docs/ARCHITECTURE.md,
-   * "Switching classes").
+   * "Switching classes"). Rejects when the classes cannot be read: the class
+   * that was open stays, unless it is gone (`openClassGone`).
    */
-  applyClassReload: () => Promise<void>;
+  applyClassReload: (options?: { openClassGone?: boolean }) => Promise<void>;
   /**
    * Puts a class's new name, school year or notes into the summaries and,
    * for the open class, into the active class — nothing else about a class
@@ -59,6 +60,20 @@ export function useClassManagement({
     [t],
   );
 
+  // The class on screen stays open when the next one cannot be read, so the
+  // repository goes back to it too.
+  const returnToOpenClass = useCallback(async () => {
+    if (!activeClass.id) return;
+    const result = await repository.setActiveClass(activeClass.id);
+    if (!result.success) {
+      logError(
+        'Failed to go back to the open class',
+        { error: result.error },
+        'useClassManagement',
+      );
+    }
+  }, [activeClass.id, repository]);
+
   const selectClass = useCallback(
     async (classId: string) => {
       if (!classId || classId === activeClass.id) {
@@ -86,6 +101,7 @@ export function useClassManagement({
           { error, classId },
           'useClassManagement',
         );
+        await returnToOpenClass();
         showToast('error', TOAST_MESSAGES.CLASS_SWITCH_ERROR);
         return false;
       }
@@ -108,6 +124,7 @@ export function useClassManagement({
       hasPendingStudentUpdates,
       hasUnsavedSeatingChanges,
       repository,
+      returnToOpenClass,
       t,
     ],
   );
@@ -147,7 +164,18 @@ export function useClassManagement({
         showToast('error', TOAST_MESSAGES.CLASS_CREATE_ERROR);
         return null;
       }
-      await applyClassReload();
+      try {
+        await applyClassReload();
+      } catch (error) {
+        logError(
+          'Failed to load the classes after creating one',
+          { error },
+          'useClassManagement',
+        );
+        if (shouldActivate) await returnToOpenClass();
+        showToast('error', TOAST_MESSAGES.CLASS_LOAD_ERROR);
+        return result.data.id;
+      }
       const message = shouldActivate
         ? t('toast:class.createdActivatedName', {
             name: formatClassLabel(result.data.name),
@@ -169,6 +197,7 @@ export function useClassManagement({
       hasPendingStudentUpdates,
       hasUnsavedSeatingChanges,
       repository,
+      returnToOpenClass,
       t,
     ],
   );
@@ -216,7 +245,17 @@ export function useClassManagement({
         );
         return false;
       }
-      await applyClassReload();
+      try {
+        await applyClassReload({ openClassGone: classId === activeClass.id });
+      } catch (error) {
+        logError(
+          'Failed to load the classes after deleting one',
+          { error, classId },
+          'useClassManagement',
+        );
+        showToast('error', TOAST_MESSAGES.CLASS_LOAD_ERROR);
+        return true;
+      }
       announce(
         target
           ? t('toast:class.deletedName', {
@@ -226,7 +265,14 @@ export function useClassManagement({
       );
       return true;
     },
-    [applyClassReload, classSummaries, formatClassLabel, repository, t],
+    [
+      activeClass.id,
+      applyClassReload,
+      classSummaries,
+      formatClassLabel,
+      repository,
+      t,
+    ],
   );
 
   return {

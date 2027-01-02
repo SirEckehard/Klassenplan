@@ -22,6 +22,7 @@ import type {
   Student,
 } from '@/types';
 import type { CircleLayout } from '@/types/Circle';
+import { RepositoryErrorType } from '@/repositories';
 import { logError } from '@/utils';
 import { ensureStoragePersistence } from '@/utils/data';
 import type { PersistQueueReturn } from './usePersistQueue';
@@ -58,10 +59,19 @@ export interface ReloadClassDataOptions {
    * that the class list changed since the last mix stay.
    */
   keepOpenClass?: boolean;
+  /**
+   * What is on screen no longer stands for a stored class — it was replaced
+   * or deleted — so a load that fails may not leave it there: no class is
+   * open then (`classLoadStatus`). Otherwise it stays as it is.
+   */
+  openClassGone?: boolean;
 }
 
 export interface ClassDataPersistenceReturn {
-  /** Reload current class data from storage */
+  /**
+   * Reload current class data from storage. Rejects when it cannot be read;
+   * nothing stored is touched and nothing empty is put on screen for it.
+   */
   reloadCurrentClassData: (options?: ReloadClassDataOptions) => Promise<{
     /** The class open after the reload, or null without one. */
     classId: string | null;
@@ -98,6 +108,25 @@ export interface LoadedSnapshot {
 }
 
 /**
+ * Why a load could not read what is stored, or null when it could. No class
+ * open is a state, not a fault (`NO_ACTIVE_CLASS`).
+ */
+export function readErrorOf(snapshot: LoadedSnapshot): unknown {
+  const { classCollectionResult, activeClassSnapshotResult } = snapshot;
+  if (!classCollectionResult.success) {
+    return classCollectionResult.error ?? new Error('unknown');
+  }
+  if (
+    !activeClassSnapshotResult.success &&
+    activeClassSnapshotResult.error?.type !==
+      RepositoryErrorType.NO_ACTIVE_CLASS
+  ) {
+    return activeClassSnapshotResult.error ?? new Error('unknown');
+  }
+  return null;
+}
+
+/**
  * Hook for auto-persisting class data and managing class data lifecycle.
  *
  * @param state - Current class data state
@@ -105,6 +134,7 @@ export interface LoadedSnapshot {
  * @param fetchPersistedState - Function to fetch persisted state
  * @param applyPersistedState - Function to apply loaded state
  * @param isRestoringRef - Ref indicating if restore is in progress
+ * @param handleLoadFailure - Called when what is stored could not be read
  * @returns Class data persistence operations
  */
 export function useClassDataPersistence(
@@ -116,6 +146,7 @@ export function useClassDataPersistence(
     options?: { keepOpenClass?: boolean },
   ) => void,
   isRestoringRef: MutableRefObject<boolean>,
+  handleLoadFailure: (options: { openClassGone: boolean }) => void,
 ): ClassDataPersistenceReturn {
   const {
     students,
@@ -228,13 +259,27 @@ export function useClassDataPersistence(
         // to prevent data loss during class switches
         if (!options?.discardPending) {
           await flushPersistQueue();
+        } else {
+          clearQueue();
+        }
+
+        const snapshot = await fetchPersistedState();
+        const loadError = readErrorOf(snapshot);
+        if (loadError) {
+          handleLoadFailure({
+            openClassGone:
+              options?.openClassGone === true ||
+              options?.discardPending === true,
+          });
+          throw new Error('The open class could not be read', {
+            cause: loadError,
+          });
         }
 
         // CRITICAL: Clear queue again after flush to prevent any jobs
-        // that were added during flush from being written
+        // that were added during flush from being written. Only now: a class
+        // that stays open because the read failed keeps what is still queued.
         clearQueue();
-
-        const snapshot = await fetchPersistedState();
         applyPersistedState(snapshot, {
           keepOpenClass: options?.keepOpenClass,
         });
@@ -267,6 +312,7 @@ export function useClassDataPersistence(
       clearQueue,
       fetchPersistedState,
       flushPersistQueue,
+      handleLoadFailure,
       isRestoringRef,
     ],
   );

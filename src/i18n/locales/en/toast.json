@@ -96,6 +96,7 @@
     "updateError": "Could not update class.",
     "deleteSuccess": "Class deleted.",
     "deleteError": "Could not delete class.",
+    "loadError": "The classes could not be loaded just now. Reload the page to try again.",
     "switchError": "Could not switch class.",
     "switchUnsaved": "There were unsaved changes in the previous class – they have been saved.",
     "unnamed": "this class",

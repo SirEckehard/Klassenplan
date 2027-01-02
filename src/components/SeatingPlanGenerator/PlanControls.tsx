@@ -6,6 +6,8 @@ import StudentListErrorFallback from '@/components/errors/StudentListErrorFallba
 import SeatingPlanErrorFallback from '@/components/errors/SeatingPlanErrorFallback';
 import StudentListSkeleton from '@/components/ui/feedback/StudentListSkeleton';
 import CanvasSkeleton from '@/components/ui/feedback/CanvasSkeleton';
+import ClassLoadErrorStage from '@/components/errors/ClassLoadErrorStage';
+import { useClassLoadFailed } from '@/hooks/persistence/classLoadStatus';
 import {
   useSeatingPlanState,
   useSeatingPlanActions,
@@ -180,6 +182,9 @@ export default function PlanControls() {
     students.length,
     step,
   ];
+
+  const classLoadFailed = useClassLoadFailed();
+  if (classLoadFailed) return <ClassLoadErrorStage />;
 
   return (
     <div ref={layerRef} className="flex flex-1 flex-col lg:min-h-0">

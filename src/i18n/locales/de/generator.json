@@ -431,6 +431,10 @@
       "lastTogether": "Zuletzt"
     }
   },
+  "classLoadError": {
+    "title": "Deine Klassen ließen sich gerade nicht laden",
+    "body": "Sie sind weiter auf diesem Gerät gespeichert. Hilft „Erneut versuchen“ nicht, lade die Seite neu."
+  },
   "classActions": {
     "emptyState": {
       "title": "Füge eine Klasse hinzu!",

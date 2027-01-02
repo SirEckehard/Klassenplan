@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A class that cannot be read for a moment no longer shows up empty and is never overwritten
 - Names to color in no longer show stray lines inside their letters
 
 ## [3.5.1] - 2026-12-11
