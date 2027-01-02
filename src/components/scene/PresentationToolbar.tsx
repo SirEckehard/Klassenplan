@@ -57,7 +57,7 @@ const barBaseClass =
  * wide for one line even on a wide screen; under it, a button grows from 44
  * to about 60px.
  */
-const barIconButtonClass = `${barBaseClass} min-w-14 shrink-0 flex-col gap-1 px-2 text-xs font-medium leading-none`;
+const barIconButtonClass = `${barBaseClass} min-w-14 shrink-0 flex-col gap-1 px-2 max-2xl:min-w-11 max-2xl:px-1.5 text-xs font-medium leading-none`;
 
 const quietClass =
   'bg-(--present-bar-surface) text-(--present-bar-text) hover:bg-(--present-bar-surface-hover)';
@@ -75,7 +75,7 @@ function BarSeparator() {
   return (
     <span
       aria-hidden="true"
-      className="mx-1.5 h-7 w-px shrink-0 bg-(--present-bar-border)"
+      className="mx-1.5 h-7 w-px shrink-0 max-2xl:mx-0.5 bg-(--present-bar-border)"
     />
   );
 }
@@ -92,9 +92,8 @@ function BarSegment<T extends string>({
   value: T;
   options: ReadonlyArray<{
     value: T;
+    /** The word under the icon, which is the button's name too. */
     label: string;
-    /** The word under the icon, where `label` is too long for it. */
-    short?: string;
     title: string;
     icon: Icon;
   }>;
@@ -116,7 +115,6 @@ function BarSegment<T extends string>({
             type="button"
             onClick={() => onChange(option.value)}
             aria-pressed={isActive}
-            aria-label={option.label}
             title={option.title}
             className={`${barIconButtonClass} h-10 ${
               isActive
@@ -127,7 +125,7 @@ function BarSegment<T extends string>({
             }`}
           >
             <option.icon size={18} aria-hidden />
-            <span>{option.short ?? option.label}</span>
+            <span>{option.label}</span>
           </button>
         );
       })}
@@ -289,15 +287,13 @@ const BarControls = React.memo(function BarControls({
         options={[
           {
             value: 'table',
-            label: t('mode.table'),
-            short: t('present.planShort'),
+            label: t('present.planShort'),
             title: t('mode.tableView'),
             icon: GridNineIcon,
           },
           {
             value: 'circle',
-            label: t('mode.circle'),
-            short: t('present.circleShort'),
+            label: t('present.circleShort'),
             title: t('mode.circleView'),
             icon: CircleDashedIcon,
           },
@@ -311,7 +307,7 @@ const BarControls = React.memo(function BarControls({
           type="button"
           onClick={onPick}
           title={t('present.pickTitle')}
-          className={`${barIconButtonClass} ${quietClass} px-3`}
+          className={`${barIconButtonClass} ${quietClass} 2xl:px-3`}
         >
           <HandPointingIcon size={18} aria-hidden />
           <span>{t('present.pick')}</span>
@@ -326,7 +322,7 @@ const BarControls = React.memo(function BarControls({
           aria-haspopup="dialog"
           aria-expanded={absentOpen}
           title={t('present.absent.listTitle')}
-          className={`${barIconButtonClass} ${absentOpen ? pressedClass : quietClass} px-3`}
+          className={`${barIconButtonClass} ${absentOpen ? pressedClass : quietClass} 2xl:px-3`}
         >
           <UserMinusIcon size={18} aria-hidden />
           <span>{t('present.absent.count', { count: absentCount })}</span>
@@ -337,7 +333,7 @@ const BarControls = React.memo(function BarControls({
           type="button"
           onClick={onOpenGroups}
           title={t('present.groupsTitle')}
-          className={`${barIconButtonClass} ${quietClass} px-3`}
+          className={`${barIconButtonClass} ${quietClass} 2xl:px-3`}
         >
           <UsersThreeIcon size={18} aria-hidden />
           <span>{t('present.groups')}</span>
@@ -348,7 +344,7 @@ const BarControls = React.memo(function BarControls({
           type="button"
           onClick={onOpenDuties}
           title={t('present.dutiesTitle')}
-          className={`${barIconButtonClass} ${quietClass} px-3`}
+          className={`${barIconButtonClass} ${quietClass} 2xl:px-3`}
         >
           <BroomIcon size={18} aria-hidden />
           <span>{t('present.duties')}</span>
@@ -644,12 +640,14 @@ function PresentationToolbar({
       ref={rootRef}
       className="relative flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] bar-compact:px-2 bar-compact:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
-      <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-panel border border-(--present-bar-border) bg-(--present-bar-bg) p-2 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.3)] bar-compact:w-full bar-compact:flex-nowrap bar-compact:p-1.5">
-        {/* Everything but the way out. On a phone five rows of it took a third
+      <div className="flex max-w-full items-center justify-center gap-1.5 max-2xl:gap-1 rounded-panel border border-(--present-bar-border) bg-(--present-bar-bg) p-2 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.3)] bar-compact:w-full bar-compact:gap-1.5 bar-compact:p-1.5">
+        {/* Everything but the way out. Short of room it breaks into a second
+            row, with "Beenden" beside both rather than alone in one of its
+            own. On a phone five rows of it took a third
             of the screen, so there it is one row that scrolls sideways, and
             "Beenden" stays in sight beside it. */}
         <div
-          className="contents bar-compact:flex bar-compact:min-w-0 bar-compact:flex-1 bar-compact:items-center bar-compact:gap-1.5 bar-compact:overflow-x-auto bar-compact:scrollbar-none"
+          className="flex min-w-0 flex-wrap items-center justify-center gap-1.5 max-2xl:gap-1 bar-compact:flex-1 bar-compact:flex-nowrap bar-compact:justify-start bar-compact:gap-1.5 bar-compact:overflow-x-auto bar-compact:scrollbar-none"
           onScroll={menuOpen ? followCount : undefined}
         >
           <BarControls
@@ -664,7 +662,7 @@ function PresentationToolbar({
             the buttons beside it carry their word. A row that scrolls has no
             place for a slider, which a swipe would drag; there two fingers
             and the wheel set the size. */}
-          <div className="flex h-11 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-(--present-bar-surface) px-3 bar-compact:hidden">
+          <div className="flex h-11 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-(--present-bar-surface) px-3 max-2xl:px-2 bar-compact:hidden">
             <input
               id="present-zoom"
               type="range"
@@ -676,7 +674,7 @@ function PresentationToolbar({
               title={t('present.zoomTitle')}
               // Taller on a touch screen, so a finger finds the track and not
               // only its 16px thumb.
-              className="h-4 w-28 cursor-pointer accent-(--button-primary-bg) pointer-coarse:h-6 pointer-coarse:w-32"
+              className="h-4 w-28 max-2xl:w-20 cursor-pointer accent-(--button-primary-bg) pointer-coarse:h-6 pointer-coarse:w-32"
             />
             <span className="flex items-center gap-1.5 text-xs leading-none">
               <label

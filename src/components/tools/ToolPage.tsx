@@ -8,6 +8,7 @@ import HelpButton from '@/components/ui/buttons/HelpButton';
 import type { HelpTopic } from '@/components/help/HelpTopicList';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useScrollEdges } from '@/hooks/ui/useScrollEdges';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useBackThroughHistory } from '@/hooks/useReturnToApp';
 import { primaryButtonClass } from '@/utils';
@@ -54,6 +55,8 @@ export default function ToolPage({
 }) {
   const { t } = useTranslation('generator');
   const metadata = usePageSeo(route);
+  const scrollerRef = React.useRef<HTMLDivElement | null>(null);
+  const { needsFocus } = useScrollEdges(scrollerRef);
 
   // Back is where the tool was opened from: the workspace's toolbar, or the
   // projection whose bar offers "Gruppen bilden" — which then comes back as it
@@ -83,7 +86,17 @@ export default function ToolPage({
       <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col">
         <Seo {...metadata} />
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        <div
+          ref={scrollerRef}
+          // What only shows — the plan of "Wer kommt dran?" — has nothing to
+          // focus; on a low window the keyboard scrolls the page itself.
+          {...(needsFocus && {
+            tabIndex: 0,
+            role: 'group',
+            'aria-label': title,
+          })}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
+        >
           {children}
         </div>
 

@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - A class that cannot be read for a moment no longer shows up empty and is never overwritten
+- Speech input finds "Plan" and "Circle" in the presentation by the words they show
+- On laptops, "End" in the presentation no longer drops into a line of its own, and the toolbar shows when there is more to scroll to
 - "Backup" says when something could not be read or restored instead of reporting success
 - A sheet printed or saved right after choosing another view is the one chosen, not the one before
 - Names to color in no longer show stray lines inside their letters

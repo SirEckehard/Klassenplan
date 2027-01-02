@@ -1,6 +1,6 @@
 # The Interface
 
-> **Status:** current · **Last reviewed:** 2026-12-17 · **Source of truth:**
+> **Status:** current · **Last reviewed:** 2027-01-02 · **Source of truth:**
 > `src/components/shell/`, `src/components/SeatingPlanGenerator/`,
 > `src/contexts/InspectorContext.tsx`
 
@@ -253,7 +253,10 @@ afterwards.
   provider, keeps its own state and its own switch, and names its column widths
   through `widths`.
 
-## The export page and "Bibliothek"
+## The export page and "Bibliothek" Where a
+
+window is too short for a layer's entries, they scroll above the foot and fade
+out at the edge that hides more (`useScrollEdges`).
 
 - **The export page wears the shell too.** `/export` renders `AppShell` with the
   header's export variant (`SeatingPlanHeader view="export"`: no layer is
@@ -1062,8 +1065,10 @@ afterwards.
   seats — and has no way back of its own: that is "Beenden" in the bar, within
   reach at the board. Every button there carries its word under its icon
   (`barIconButtonClass`), so the bar stays on one line: at the board no tooltip
-  explains an icon to a finger, and the word stays part of the button's
-  accessible name. A window with no room to spare, a phone upright or held
+  explains an icon to a finger, and the word is in the button's accessible name
+  ("Plan", "Kreis"), by which speech input finds it. Below `2xl` the buttons
+  stand closer, which keeps one line down to 1280 px; narrower it breaks into
+  two rows with "Beenden" beside both, never alone in the second. A window with no room to spare, a phone upright or held
   sideways (`bar-compact`: below `md`, or lower than 32rem), keeps it to one row
   too, which scrolls sideways with "Beenden" in sight beside it and leaves out
   the size slider a swipe would drag; two fingers, the wheel and `+`/`−` set the

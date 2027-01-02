@@ -82,9 +82,9 @@ export default function ClassEmptyState({
             <SparkleIcon className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="space-y-3 text-sm leading-relaxed">
-            <h3 className="text-lg font-semibold">
+            <h2 className="text-lg font-semibold">
               {t('classActions.emptyState.title')}
-            </h3>
+            </h2>
             <p className="text-(--text-muted)">
               {t('classActions.emptyState.description')}
             </p>

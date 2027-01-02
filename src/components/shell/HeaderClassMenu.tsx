@@ -134,7 +134,7 @@ export default function HeaderClassMenu() {
         aria-expanded={open}
         title={buttonLabel}
         aria-label={buttonLabel}
-        className={`${secondaryButtonClass} h-9 max-w-full gap-1.5 px-2.5 text-sm md:gap-2 md:px-3`}
+        className={`${secondaryButtonClass} h-9 max-w-full gap-1.5 px-2 text-sm sm:px-2.5 md:gap-2 md:px-3`}
       >
         {/* A small tablet in portrait — an iPad mini at 744px — has no room
             for the name beside the layers, which carry their words from `sm`

@@ -771,7 +771,7 @@
     "backToClassShortcut": "Zurück zur Klasse (Alt/⌥+←)",
     "cards": {
       "view": "Namensschilder",
-      "count_one": "{{count}} Schilder",
+      "count_one": "{{count}} Schild",
       "count_other": "{{count}} Schilder",
       "pages_one": "{{count}} Seite",
       "pages_other": "{{count}} Seiten",

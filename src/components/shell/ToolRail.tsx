@@ -36,6 +36,7 @@ import {
   supportsAutoBackup,
   useAutoBackupState,
 } from '@/hooks/persistence/autoBackupStatus';
+import { useScrollEdges } from '@/hooks/ui/useScrollEdges';
 import { useGuardedPlanExits } from '@/components/shell/PlanExits';
 import {
   formatDateAndTime,
@@ -87,23 +88,16 @@ const DensityContext = React.createContext<ToolRailDensity>('comfortable');
  */
 const RailScrollsContext = React.createContext(false);
 
-/** Watches a scroll container for being taller inside than out. */
-function useScrolls(ref: React.RefObject<HTMLElement | null>): boolean {
-  const [scrolls, setScrolls] = React.useState(false);
-  React.useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element || typeof ResizeObserver === 'undefined') return undefined;
-    const measure = () =>
-      setScrolls(element.scrollHeight > element.clientHeight + 1);
-    measure();
-    // The box changes with the window, the content with the layer's entries.
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    for (const child of Array.from(element.children)) observer.observe(child);
-    return () => observer.disconnect();
-  }, [ref]);
-  return scrolls;
-}
+/**
+ * The rail fades out where entries lie out of sight: an icon cut in half was
+ * all that said there was more (review of 2027-01-02, K49).
+ */
+const edgeFade = (above: boolean, below: boolean): string | undefined =>
+  above || below
+    ? `linear-gradient(to bottom, ${above ? 'transparent, black 2.5rem' : 'black'}, ${
+        below ? 'black calc(100% - 2.5rem), transparent' : 'black'
+      })`
+    : undefined;
 
 /**
  * The open panel of an entry. Its own component so the `close` it hands down
@@ -144,7 +138,7 @@ export function ToolRail({
   // Where the status bar has room for presenting, the foot does not repeat it.
   const barPresents = useBreakpointUp('sm');
   const scrollerRef = React.useRef<HTMLDivElement | null>(null);
-  const scrolls = useScrolls(scrollerRef);
+  const { scrolls, above, below, needsFocus } = useScrollEdges(scrollerRef);
 
   return (
     <DensityContext.Provider value={density}>
@@ -158,7 +152,11 @@ export function ToolRail({
               ring. */}
           <div
             ref={scrollerRef}
-            className={`-mx-2 -mt-3 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pt-3 pb-1 ${
+            // Without a class every entry is greyed out, and the keyboard
+            // would have no way to scroll to the rest.
+            tabIndex={needsFocus ? 0 : undefined}
+            style={{ maskImage: edgeFade(above, below) }}
+            className={`-mx-2 -mt-3 min-h-0 flex-1 scroll-py-10 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pt-3 pb-1 ${
               isCompact
                 ? 'flex flex-col items-center gap-1'
                 : 'flex flex-col gap-2'

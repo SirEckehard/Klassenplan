@@ -60,7 +60,9 @@ describe('PresentationToolbar', () => {
     }
   });
 
-  it('keeps the long name for the screen reader where the word is short', () => {
+  // What speech input says is what the button shows (WCAG 2.5.3); its title
+  // says the rest.
+  it('names the two shapes by the words they show', () => {
     renderBar();
 
     expect(
@@ -69,7 +71,7 @@ describe('PresentationToolbar', () => {
       }),
     ).toHaveTextContent(/Beenden|End/);
     expect(
-      screen.getByRole('button', { name: /^(Sitzplan|Seating Plan)$/ }),
+      screen.getByRole('button', { name: /^Plan$/ }),
     ).toHaveTextContent(/^Plan$/);
   });
 

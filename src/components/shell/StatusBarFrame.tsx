@@ -493,7 +493,9 @@ export default function StatusBarFrame({
 
         {middle}
 
-        <div className="flex flex-1 items-center justify-end gap-2">
+        {/* With nothing in it — no class yet — a phone gives its half to the
+            words on the left, which were cut beside empty paper. */}
+        <div className="flex flex-1 items-center justify-end gap-2 max-sm:empty:hidden">
           {end}
           {showsInspectorSwitch && (
             <>

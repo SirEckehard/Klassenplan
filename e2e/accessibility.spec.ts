@@ -117,3 +117,64 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   });
 }
+
+// What the journey above leaves out, and where the review of 2027-01-02 found
+// rules broken (N57): the projection, English, and a low window, in which
+// whatever scrolls has to be in the keyboard's reach.
+test('the projection, English and a low window break no axe rule', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+
+  await test.step('the first screen', async () => {
+    await page.goto('/generator');
+    await expect(
+      page.getByRole('button', { name: 'Klasse anlegen' }),
+    ).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
+  await test.step('the projection', async () => {
+    await loadSampleClass(page);
+    await page
+      .getByRole('group', { name: /Ebene/ })
+      .getByRole('button', { name: 'Sitzplan' })
+      .click();
+    await page.getByRole('button', { name: 'Präsentieren' }).click();
+    const exit = page.getByRole('button', { name: 'Präsentation beenden' });
+    await expect(exit).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+
+    // Short of room the bar breaks into two rows, never with the way out
+    // alone in the second.
+    const bar = exit.locator('..');
+    const [exitBox, barBox] = [
+      await exit.boundingBox(),
+      await bar.boundingBox(),
+    ];
+    expect(exitBox && barBox).toBeTruthy();
+    const middle = (box: { y: number; height: number }) =>
+      box.y + box.height / 2;
+    expect(Math.abs(middle(exitBox!) - middle(barBox!))).toBeLessThan(2);
+  });
+
+  await test.step('"Wer kommt dran?"', async () => {
+    await page.goto('/wer-kommt-dran');
+    await expect(page.getByRole('button', { name: 'Ziehen' })).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
+  await test.step('the class and the room in English', async () => {
+    await page.goto('/en/generator');
+    const layers = page.getByRole('group', { name: 'Switch layer' });
+    await expect(
+      page.getByRole('button', { name: 'Next: room' }),
+    ).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    await layers.getByRole('button', { name: 'Room' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Next: seating plan' }),
+    ).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+});
