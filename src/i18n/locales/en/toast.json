@@ -38,8 +38,7 @@
       "cardFiles": "the name cards' font and picture",
       "circles": "circles"
     },
-    "photosLost_one": "{{count}} photo from the backup could not be stored.",
-    "photosLost_other": "{{count}} photos from the backup could not be stored.",
+    "partsLost": "These could not be stored from the backup: {{parts}}. Everything else is here – restore it again if you need them.",
     "webCryptoImportError": "Decryption not possible: your browser does not support encryption.",
     "decryptFailed": "Decryption failed.",
     "importSuccess": "Data imported.",

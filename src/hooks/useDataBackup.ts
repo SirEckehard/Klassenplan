@@ -10,6 +10,7 @@ import {
   BackupExportError,
   BackupValidationError,
   type BackupExport,
+  type BackupPart,
 } from '@/utils/validation/backupLimits';
 import {
   describeBackupContents,
@@ -133,10 +134,13 @@ function showBackupExportRefusal(error: BackupExportError) {
   );
 }
 
-/** Photos a restore could not store: the classes are there without them. */
-function warnOfLostPhotos(count: number) {
-  if (count === 0) return;
-  showToast('warning', i18n.t('toast:backup.photosLost', { count }));
+/** What a restore could not store: the classes are there without it. */
+function warnOfLostParts(lost: readonly BackupPart[]) {
+  if (lost.length === 0) return;
+  showToast(
+    'warning',
+    i18n.t('toast:backup.partsLost', { parts: describeMissingParts(lost) }),
+  );
 }
 
 export default function useDataBackup({
@@ -314,7 +318,7 @@ export default function useDataBackup({
         } else {
           showToast('success', TOAST_MESSAGES.BACKUP_IMPORT_SUCCESS);
         }
-        warnOfLostPhotos(outcome.lostPhotos);
+        warnOfLostParts(outcome.lost);
       } catch (err) {
         if (err instanceof WebCryptoUnavailableError) {
           handleWebCryptoUnavailable('import', err);

@@ -186,11 +186,12 @@ function mutate(
 }
 
 /** Replace the whole record behind the chain — a full restore reads nothing. */
-function replaceData(next: PlanUsageData): Promise<void> {
+function replaceData(next: PlanUsageData): Promise<boolean> {
+  let written = false;
   return enqueue(async () => {
-    await writeData(next);
+    written = await writeData(next);
     notifyListeners();
-  });
+  }).then(() => written);
 }
 
 /** Usage records of one class, most recently seen last. */
@@ -633,6 +634,7 @@ export async function sweepOrphanPlanUsage(
  * @param options `merge` keeps existing records; otherwise the store is
  *   replaced. `resetAtByClass` holds the resets the backup carries,
  *   `manualClassIds` the classes that mark their plans by hand.
+ * @returns Whether the store holds them now
  */
 export async function restorePlanUsage(
   byClass: Record<string, PlanUsage[]> | undefined,
@@ -641,15 +643,15 @@ export async function restorePlanUsage(
     resetAtByClass?: Record<string, string>;
     manualClassIds?: string[];
   },
-): Promise<void> {
-  if (!hasIndexedDB()) return;
+): Promise<boolean> {
+  if (!hasIndexedDB()) return false;
 
   const restored = byClass ?? {};
   const restoredResets = options?.resetAtByClass ?? {};
   const restoredManual = options?.manualClassIds ?? [];
 
   if (!options?.merge) {
-    await replaceData({
+    return replaceData({
       version: 1,
       byClass: restored,
       // A class reset with no record since has an empty bucket — or none in
@@ -660,10 +662,10 @@ export async function restorePlanUsage(
       resetAtByClass: { ...restoredResets },
       manualClassIds: [...new Set(restoredManual)],
     });
-    return;
   }
 
-  await mutate((data) => {
+  let nothingToAdd = false;
+  const written = await mutate((data) => {
     const added = Object.keys(restored).filter((id) => !data.byClass[id]);
     // A class that marks by hand may have no records yet; it is new here as
     // long as it has none on this device either.
@@ -671,7 +673,8 @@ export async function restorePlanUsage(
     const addedManual = restoredManual.filter(
       (id) => !data.byClass[id] && !current.includes(id),
     );
-    if (added.length === 0 && addedManual.length === 0) return null;
+    nothingToAdd = added.length === 0 && addedManual.length === 0;
+    if (nothingToAdd) return null;
 
     const byClassNext = { ...data.byClass };
     const resetsNext = { ...data.resetAtByClass };
@@ -687,6 +690,7 @@ export async function restorePlanUsage(
       manualClassIds: [...current, ...addedManual],
     };
   });
+  return written || nothingToAdd;
 }
 
 /**

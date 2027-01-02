@@ -38,8 +38,7 @@
       "cardFiles": "Schrift und Bild der Namensschilder",
       "circles": "Sitzkreise"
     },
-    "photosLost_one": "{{count}} Foto aus dem Backup ließ sich nicht speichern.",
-    "photosLost_other": "{{count}} Fotos aus dem Backup ließen sich nicht speichern.",
+    "partsLost": "Aus dem Backup ließen sich nicht speichern: {{parts}}. Alles andere ist da – spiele es noch einmal ein, wenn du sie brauchst.",
     "webCryptoImportError": "Entschlüsselung nicht möglich: Browser unterstützt keine Verschlüsselung.",
     "decryptFailed": "Entschlüsselung fehlgeschlagen.",
     "importSuccess": "Daten importiert.",

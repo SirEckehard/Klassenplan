@@ -386,7 +386,8 @@ describe('importAllFromJson', () => {
         addedClasses: 1,
         addedTemplates: 0,
         leftOutPresets: 0,
-        lostPhotos: 0,
+        // Their stores are not there in this file.
+        lost: ['planUsage', 'duties', 'mixPresets'],
       });
       expect(setters.setClassCollection).toHaveBeenCalledTimes(1);
       const [merged] = setters.setClassCollection.mock.calls[0];
@@ -456,7 +457,7 @@ describe('importAllFromJson', () => {
         addedClasses: 0,
         addedTemplates: 0,
         leftOutPresets: 0,
-        lostPhotos: 0,
+        lost: [],
       });
       expect(setters.setClassCollection).not.toHaveBeenCalled();
       expect(setters.setTemplates).not.toHaveBeenCalled();

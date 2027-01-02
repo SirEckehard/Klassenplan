@@ -153,16 +153,20 @@ function dataUrlBytes(dataUrl: string): ArrayBuffer {
 /**
  * Restore the files from a backup. A full import replaces them, so a backup
  * without them leaves none; a merge only fills a kind this device has none of.
+ *
+ * @returns Whether every file is stored now
  */
 export async function restoreCardFiles(
   value: BackupCardFiles | undefined,
   options?: { merge?: boolean },
-): Promise<void> {
+): Promise<boolean> {
+  let complete = true;
   for (const kind of CARD_FILE_KINDS) {
     const incoming = value?.[kind];
     if (options?.merge) {
       if (!incoming) continue;
       const present = await getCardFile(kind);
+      if (!present.success) complete = false;
       if (!present.success || present.data) continue;
     }
     let written: Result<void>;
@@ -180,9 +184,11 @@ export async function restoreCardFiles(
         { kind, error },
         'cardFileStore',
       );
+      complete = false;
       continue;
     }
     if (!written.success) {
+      complete = false;
       logError(
         'Failed to restore a card file',
         { kind, error: written.error },
@@ -190,4 +196,5 @@ export async function restoreCardFiles(
       );
     }
   }
+  return complete;
 }

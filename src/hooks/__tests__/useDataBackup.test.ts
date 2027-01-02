@@ -304,7 +304,7 @@ describe('useDataBackup', () => {
   };
 
   it('replaces existing data when the restore dialog returns "replace"', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lost: [] });
     mockPromptRestoreMode.mockResolvedValue('replace');
 
     await runImport(importFn);
@@ -323,7 +323,7 @@ describe('useDataBackup', () => {
   // The dialog tries the password and stays open on a wrong one; the backup
   // it opened is the one restored (decision 0037).
   it('lets the password dialog try a wrong password, then the right one', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lost: [] });
     decryptSpy.mockRejectedValueOnce(new Error('wrong password'));
     const answers: Array<string | null> = [];
     mockPromptPassword.mockImplementation(async (_mode, check) => {
@@ -348,7 +348,7 @@ describe('useDataBackup', () => {
   });
 
   it('restores a file handed over directly, as the installed app does', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lost: [] });
     const { result } = renderHook(() =>
       useDataBackup({
         exportAllAsJson: vi.fn(),
@@ -465,7 +465,7 @@ describe('useDataBackup', () => {
   it('merges into existing data when the restore dialog returns "merge"', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
-      lostPhotos: 0,
+      lost: [],
       addedClasses: 2,
       addedTemplates: 1,
       leftOutPresets: 0,
@@ -487,7 +487,7 @@ describe('useDataBackup', () => {
   it('names the templates when a merge brought templates but no class', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
-      lostPhotos: 0,
+      lost: [],
       addedClasses: 0,
       addedTemplates: 1,
       leftOutPresets: 0,
@@ -507,7 +507,7 @@ describe('useDataBackup', () => {
   it('says so when a merge found nothing this device lacks', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
-      lostPhotos: 0,
+      lost: [],
       addedClasses: 0,
       addedTemplates: 0,
       leftOutPresets: 0,
@@ -531,7 +531,7 @@ describe('useDataBackup', () => {
   it('says how many own presets the limit kept out', async () => {
     const importFn = vi.fn().mockResolvedValue({
       merge: true,
-      lostPhotos: 0,
+      lost: [],
       addedClasses: 1,
       addedTemplates: 0,
       leftOutPresets: 3,
@@ -549,7 +549,7 @@ describe('useDataBackup', () => {
   });
 
   it('does not import when the restore dialog is cancelled', async () => {
-    const importFn = vi.fn().mockResolvedValue({ merge: false, lostPhotos: 0 });
+    const importFn = vi.fn().mockResolvedValue({ merge: false, lost: [] });
     mockPromptRestoreMode.mockResolvedValue(null);
 
     await runImport(importFn);

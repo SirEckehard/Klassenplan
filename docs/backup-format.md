@@ -178,7 +178,7 @@ name cards' files, circles — is left out when it cannot be read, and the
 teacher is told what is missing (`BackupContents.missing`); such a file does
 not count as a backup for the reminder, and the automatic backup removes no
 older file beside it. On the way in, templates that cannot be stored end the
-import, and photos that cannot are counted in the message after it.
+import, and whatever else could not is named in the message after it.
 
 - Maximum size of the decrypted JSON payload: **24 MB**, room for a subject
   teacher's school year of some 30 classes with photos.

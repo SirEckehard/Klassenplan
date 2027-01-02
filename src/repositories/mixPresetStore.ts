@@ -265,22 +265,25 @@ export async function getMixPresetsForBackup(): Promise<
  * what is here: an own preset of the backup joins when neither its id nor its
  * name is taken — as templates join — and while the device holds fewer than
  * `MAX_MIX_PRESETS`; a change to a shipped preset only where this device has
- * none. Resolves to the number of the backup's presets the limit kept out.
+ * none.
+ *
+ * @returns Whether the store holds them now, and how many of the backup's
+ *   presets the limit kept out
  */
 export async function restoreMixPresets(
   value: MixPresetData | undefined,
   options?: { merge?: boolean },
-): Promise<number> {
+): Promise<{ stored: boolean; leftOut: number }> {
   const restored = normalizeMixPresetData(value);
 
   if (!options?.merge) {
     // Replaces the store, so nothing is read first.
-    await enqueue(() => writeData(restored));
-    return 0;
+    const stored = await enqueue(() => writeData(restored));
+    return { stored, leftOut: 0 };
   }
 
   let leftOut = 0;
-  await mutate((data) => {
+  const stored = await mutate((data) => {
     const ids = new Set(data.presets.map((preset) => preset.id));
     const names = new Set(data.presets.map((preset) => preset.name));
     const added: OwnMixPreset[] = [];
@@ -306,5 +309,5 @@ export async function restoreMixPresets(
     if (added.length === 0 && !overridden) return null;
     return { ...data, overrides, presets: [...data.presets, ...added] };
   });
-  return leftOut;
+  return { stored, leftOut };
 }

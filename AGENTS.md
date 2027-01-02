@@ -417,6 +417,12 @@ must read, stored mix settings — is tested with fast-check
 A failing property prints its seed and the smallest value that breaks it: that
 is a bug to fix, not a flake to retry.
 
+**Storage that fails: every access once.** `src/__tests__/storageFaults.test.tsx`
+runs start-up, the backup and the restore against storage again and again, each
+time with the next single read or write failing. A failed access is never
+"nothing there" and never "done": a new store, or a journey that writes stored
+data, is added there.
+
 ### Modern Test Patterns (Preferred)
 
 **When writing or modifying tests, use semantic accessibility-first queries:**

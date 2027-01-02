@@ -73,7 +73,7 @@ describe('restoring the classes from before the update', () => {
       json: JSON.stringify({ version: 3, classroomTemplates: ['kept'] }),
       contents: { classes: 2, templates: 1, photos: 0, missing: [] },
     });
-    importAllFromJson.mockResolvedValue({ merge: false, lostPhotos: 0 });
+    importAllFromJson.mockResolvedValue({ merge: false, lost: [] });
   });
 
   it('replaces the classes and keeps everything else', async () => {

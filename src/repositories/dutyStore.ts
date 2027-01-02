@@ -210,20 +210,21 @@ export async function sweepOrphanDuties(
  * A full import replaces the store, as it replaces everything else. A merge
  * only adds the duties of classes that have none yet — the classes a merge
  * adds are new on this device.
+ *
+ * @returns Whether the store holds them now
  */
 export async function restoreDuties(
   byClass: Record<string, ClassDuties> | undefined,
   options?: { merge?: boolean },
-): Promise<void> {
+): Promise<boolean> {
   const restored = byClass ?? {};
 
   if (!options?.merge) {
     // Replaces the store, so nothing is read first.
-    await enqueue(() => writeData({ version: 1, byClass: restored }));
-    return;
+    return enqueue(() => writeData({ version: 1, byClass: restored }));
   }
 
-  await mutate((data) => {
+  return mutate((data) => {
     const added = Object.keys(restored).filter((id) => !data.byClass[id]);
     if (added.length === 0) return null;
     const next = { ...data.byClass };

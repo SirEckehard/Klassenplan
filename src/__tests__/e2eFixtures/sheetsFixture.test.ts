@@ -203,7 +203,7 @@ describe.skipIf(!process.env.WRITE_SHEET_FIXTURE)('sheets fixture', () => {
     const { result } = renderHook(() =>
       useDataBackup({
         exportAllAsJson: async () => json,
-        importAllFromJson: async () => ({ merge: false, lostPhotos: 0 }),
+        importAllFromJson: async () => ({ merge: false, lost: [] }),
       }),
     );
     await act(async () => {

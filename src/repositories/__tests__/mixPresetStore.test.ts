@@ -175,12 +175,12 @@ describe('mixPresetStore', () => {
       }));
     await restoreMixPresets({ version: 1, overrides: {}, presets: own('a') });
 
-    const leftOut = await restoreMixPresets(
+    const outcome = await restoreMixPresets(
       { version: 1, overrides: {}, presets: own('b') },
       { merge: true },
     );
 
-    expect(leftOut).toBe(10);
+    expect(outcome).toEqual({ stored: true, leftOut: 10 });
     expect((await loadMixPresets()).presets).toHaveLength(MAX_MIX_PRESETS);
   });
 

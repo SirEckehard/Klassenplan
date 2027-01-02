@@ -169,13 +169,13 @@ async function collectStudentPhotosForExport(): Promise<{
  *
  * @param allowedIds When provided (merge import), only photos for these student
  *   ids are restored; otherwise every embedded photo is restored.
- * @returns How many of them could not be stored
+ * @returns Whether all of them are stored
  */
 async function restoreStudentPhotos(
   studentPhotos: Record<string, string> | undefined,
   allowedIds?: Set<string>,
-): Promise<number> {
-  if (!studentPhotos) return 0;
+): Promise<boolean> {
+  if (!studentPhotos) return true;
   const entries = Object.entries(studentPhotos).filter(
     ([id]) => !allowedIds || allowedIds.has(id),
   );
@@ -203,7 +203,7 @@ async function restoreStudentPhotos(
       }
     }),
   );
-  return restored.filter((stored) => !stored).length;
+  return restored.every(Boolean);
 }
 
 /**
@@ -315,8 +315,8 @@ export async function exportAllAsJson(
 
 /** What an import did, for the message after it. */
 export type BackupImportOutcome = {
-  /** Photos of the backup that could not be stored on this device. */
-  lostPhotos: number;
+  /** What the backup holds beside the classes that could not be stored. */
+  lost: BackupPart[];
 } & (
   | { merge: false }
   | {
@@ -327,6 +327,12 @@ export type BackupImportOutcome = {
       leftOutPresets: number;
     }
 );
+
+/** The parts whose store said it does not hold them, for the message. */
+const partsNotStored = (
+  stored: Partial<Record<BackupPart, boolean>>,
+): BackupPart[] =>
+  (Object.keys(stored) as BackupPart[]).filter((part) => !stored[part]);
 
 /**
  * Import all data from a JSON string.
@@ -471,19 +477,28 @@ export async function importAllFromJson(
     }
     clearPhotoCache();
     clearPhotoTrash();
-    const lostPhotos = await restoreStudentPhotos(data.studentPhotos);
+    const photos = await restoreStudentPhotos(data.studentPhotos);
 
     // Plan usage records (export version ≥ 2). They are replaced as well: an
     // older backup without them leaves none, and its saved plans stand in.
-    await restorePlanUsage(data.planUsage, {
+    const planUsage = await restorePlanUsage(data.planUsage, {
       merge: false,
       resetAtByClass: data.planUsageResetAt,
       manualClassIds: data.planUsageManualClassIds,
     });
-    await restoreDuties(data.duties, { merge: false });
-    await restoreMixPresets(data.mixPresets, { merge: false });
-    await restoreCardFiles(data.cardFiles, { merge: false });
-    return { merge: false, lostPhotos };
+    const duties = await restoreDuties(data.duties, { merge: false });
+    const presets = await restoreMixPresets(data.mixPresets, { merge: false });
+    const cardFiles = await restoreCardFiles(data.cardFiles, { merge: false });
+    return {
+      merge: false,
+      lost: partsNotStored({
+        photos,
+        planUsage,
+        duties,
+        mixPresets: presets.stored,
+        cardFiles,
+      }),
+    };
   } catch (error) {
     logError('Import failed while applying backup', { error }, 'dataBackup');
     if (error instanceof BackupValidationError) {
@@ -541,7 +556,7 @@ async function mergeIntoStored(
       addedClasses: 0,
       addedTemplates,
       leftOutPresets: 0,
-      lostPhotos: 0,
+      lost: [],
     };
   }
 
@@ -561,28 +576,31 @@ async function mergeIntoStored(
       .flatMap((entry) => entry.students.map((student) => student.id))
       .filter((id) => !knownStudentIds.has(id)),
   );
-  const lostPhotos = await restoreStudentPhotos(
-    data.studentPhotos,
-    newStudentIds,
-  );
+  const photos = await restoreStudentPhotos(data.studentPhotos, newStudentIds);
 
   // A merge only adds the records of classes that have none yet.
-  await restorePlanUsage(data.planUsage, {
+  const planUsage = await restorePlanUsage(data.planUsage, {
     merge: true,
     resetAtByClass: data.planUsageResetAt,
     manualClassIds: data.planUsageManualClassIds,
   });
-  await restoreDuties(data.duties, { merge: true });
-  const leftOutPresets = await restoreMixPresets(data.mixPresets, {
+  const duties = await restoreDuties(data.duties, { merge: true });
+  const presets = await restoreMixPresets(data.mixPresets, {
     merge: true,
   });
-  await restoreCardFiles(data.cardFiles, { merge: true });
+  const cardFiles = await restoreCardFiles(data.cardFiles, { merge: true });
   return {
     merge: true,
     addedClasses: addedClassIds.length,
     addedTemplates,
-    leftOutPresets,
-    lostPhotos,
+    leftOutPresets: presets.leftOut,
+    lost: partsNotStored({
+      photos,
+      planUsage,
+      duties,
+      mixPresets: presets.stored,
+      cardFiles,
+    }),
   };
 }
 
