@@ -825,6 +825,37 @@ describe('PlanLibrary when a change is not made', () => {
     );
   });
 
+  it('says when a template could not be renamed', async () => {
+    const user = userEvent.setup();
+    let stored: ClassroomTemplate[] = [];
+    mocks.actions.loadTemplate = vi.fn(async () => stored);
+    mocks.actions.saveTemplate = vi.fn(async (name, scene) => {
+      stored = [{ id: 9, name, scene }];
+      return { success: true };
+    });
+    mocks.actions.renameTemplate = vi.fn(async () => ({
+      success: false,
+      error: 'storage',
+    }));
+    renderPage();
+
+    await screen.findByRole('option', { name: /^Oktober/ });
+    await user.click(
+      screen.getByRole('button', {
+        name: /^(Neue Raumvorlage|New room template)$/,
+      }),
+    );
+    const field = await screen.findByRole('textbox', {
+      name: /Name der Vorlage|Template name/,
+    });
+    await user.clear(field);
+    await user.type(field, 'Labor{Enter}');
+
+    await waitFor(() =>
+      expect(toasts.map((toast) => toast.type)).toEqual(['error']),
+    );
+  });
+
   it('says a template is deleted only when it was', async () => {
     const user = userEvent.setup();
     const template: ClassroomTemplate = {

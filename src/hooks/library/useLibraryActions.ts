@@ -751,7 +751,10 @@ export function useLibraryActions({
       setTemplatesRevision((count) => count + 1);
       return null;
     }
-    return result.error === 'duplicate' ? 'taken' : null;
+    if (result.error === 'duplicate') return 'taken';
+    if (result.error === 'empty') return 'empty';
+    showToast('error', 'toast:errors.storage');
+    return null;
   };
 
   return {
