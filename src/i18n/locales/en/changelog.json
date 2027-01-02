@@ -1,4 +1,16 @@
 {
+  "v3_5_2": {
+    "0": "At group tables, mixing balances genders better: two of the smaller group sit together instead of one alone among the others",
+    "1": "\"Language support\", \"Restlessness\", \"Distractibility\", \"Height\", \"Social roles\", \"Preferred Partners\" and \"Repetition\" read 100 % once a plan is as good as the class allows",
+    "2": "\"Backup\" says how many classes, templates and photos it saved",
+    "3": "On name cards with photos, the motifs say which children they reach, and \"For coloring in\" grays out the photos and the paper instead of hiding them",
+    "4": "A class that cannot be read for a moment no longer shows up empty and is never overwritten",
+    "5": "\"Backup\" says when something could not be read or restored instead of reporting success",
+    "6": "A sheet printed or saved right after choosing another view is the one chosen, not the one before",
+    "7": "On laptops, \"End\" in the presentation no longer drops into a line of its own, and the toolbar shows when there is more to scroll to",
+    "8": "Names to color in no longer show stray lines inside their letters",
+    "9": "Other small fixes"
+  },
   "v3_5_1": {
     "0": "\"Mix\" asks once how a plan in use went before mixing it again, and you tap the tables where it did not work on the plan",
     "1": "On a phone, a long press in the class list no longer opens a cut-off card – the unfolded row explains the attributes",

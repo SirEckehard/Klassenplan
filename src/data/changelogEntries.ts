@@ -18,6 +18,22 @@ export interface ChangelogVersion {
 
 export const changelogVersions: ChangelogVersion[] = [
   {
+    version: '3.5.2',
+    date: '2027-01-02',
+    changes: [
+      { textKey: 'v3_5_2.0', type: 'improvement' },
+      { textKey: 'v3_5_2.1', type: 'improvement' },
+      { textKey: 'v3_5_2.2', type: 'improvement' },
+      { textKey: 'v3_5_2.3', type: 'improvement' },
+      { textKey: 'v3_5_2.4', type: 'bugfix' },
+      { textKey: 'v3_5_2.5', type: 'bugfix' },
+      { textKey: 'v3_5_2.6', type: 'bugfix' },
+      { textKey: 'v3_5_2.7', type: 'bugfix' },
+      { textKey: 'v3_5_2.8', type: 'bugfix' },
+      { textKey: 'v3_5_2.9', type: 'bugfix' },
+    ],
+  },
+  {
     version: '3.5.1',
     date: '2026-12-11',
     changes: [

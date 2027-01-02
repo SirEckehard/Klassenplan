@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.5.2] - 2027-01-02
+
 ### Improved
 
 - At group tables, mixing balances genders better: two of the smaller group sit together instead of one alone among the others
@@ -17,11 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - A class that cannot be read for a moment no longer shows up empty and is never overwritten
-- Speech input finds "Plan" and "Circle" in the presentation by the words they show
-- On laptops, "End" in the presentation no longer drops into a line of its own, and the toolbar shows when there is more to scroll to
 - "Backup" says when something could not be read or restored instead of reporting success
 - A sheet printed or saved right after choosing another view is the one chosen, not the one before
+- On laptops, "End" in the presentation no longer drops into a line of its own, and the toolbar shows when there is more to scroll to
 - Names to color in no longer show stray lines inside their letters
+- Other small fixes
 
 ## [3.5.1] - 2026-12-11
 
