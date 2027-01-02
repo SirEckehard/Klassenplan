@@ -18,7 +18,7 @@ vi.mock('idb-keyval', async () =>
 
 import { IndexedDBRepository } from '../IndexedDBRepository';
 import type { Result } from '../types';
-import { createMockStudent } from '@/__tests__/utils';
+import { createMockClassroomScene, createMockStudent } from '@/__tests__/utils';
 
 const expectData = <T>(result: Result<T>): T => {
   expect(result.success).toBe(true);
@@ -59,6 +59,24 @@ describe('two tabs on one database', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('keeps the room templates both save at the same moment', async () => {
+    const tabs = [new IndexedDBRepository(), new IndexedDBRepository()];
+    await Promise.all(
+      tabs.map((tab, id) =>
+        tab.saveTemplate({
+          id,
+          name: `Raum ${id}`,
+          scene: createMockClassroomScene(),
+        }),
+      ),
+    );
+    expect(
+      expectData(await tabs[0]!.loadTemplates())
+        .map(({ name }) => name)
+        .sort(),
+    ).toEqual(['Raum 0', 'Raum 1']);
   });
 
   it('keeps what one tab saved when the other saves another class', async () => {
